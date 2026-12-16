@@ -278,3 +278,8 @@ html.simple #top .cap,html.simple #top .keyArt img,html.simple .figure,html.simp
   #stops{width:100%;gap:4px;justify-content:space-between}#stops button{font-size:12px;padding:0 1px}
   .tourCopy dl{font-size:14px;gap:8px 4px}.tourLinks{gap:9px}.tourLinks>*{font-size:13px}#tryWork{padding:0 9px}
 }
+#tourCover{display:grid;position:relative;isolation:isolate;background:#ece9e2;min-width:0}
+#tourCover>*{grid-area:1/1}
+#tourCover span,#tourCover button{align-self:center;justify-self:center;font:500 14px var(--sans);z-index:1}
+#tourCover button{margin-top:86px;min-height:44px;padding:0 14px;color:#fff;background:var(--ink)}
+#tourCover img:not([data-ready]){visibility:hidden}

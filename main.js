@@ -351,8 +351,30 @@ function visit(index){
   const [id,q,experiment,scope]=routeNotes[index]
   const project=projects[id]
   stops.forEach((s,j)=>s.setAttribute('aria-pressed',String(j===index)))
-  $('#tourImage').src=cover(id)
-  $('#tourImage').alt=project.title+' · '+project.slides[0]
+  const frame=$('#tourCover'), notice=frame.querySelector('span'), retry=frame.querySelector('button')
+  function loadStation(){
+    frame.querySelector('img')?.remove()
+    retry.hidden=true
+    notice.textContent='正在加载 · '+project.title
+    const photo=new Image()
+    photo.id='tourImage'
+    photo.loading=$('#engineering').open?'eager':'lazy'
+    photo.alt=project.title+' · '+project.slides[0]
+    photo.onload=()=>{
+      if(!photo.isConnected)return
+      photo.dataset.ready='true'
+      notice.textContent=''
+    }
+    photo.onerror=()=>{
+      if(!photo.isConnected)return
+      notice.textContent=project.title+' · 配图加载失败'
+      retry.hidden=false
+    }
+    frame.append(photo)
+    photo.src=cover(id)
+  }
+  retry.onclick=loadStation
+  loadStation()
   $('#question').textContent=q
   $('#experiment').textContent=experiment
   $('#role').textContent=project.role
