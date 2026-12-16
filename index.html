@@ -1,11 +1,11 @@
 <!doctype html><html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="杨炜晨的个人作品集。探索电气工程、交互设计与视觉叙事，查看八件代表作、获奖经历和三维个人形象。">
+<meta name="description" content="杨炜晨的个人作品集。探索电气工程、交互设计与视觉叙事，查看创意项目与工程实践、获奖经历和三维个人形象。">
 <meta name="theme-color" content="#f7f6f2"><title>杨炜晨 · 个人作品集 | Weichen Yang</title>
 <link rel="icon" href="./face.svg"><link rel="preload" as="image" href="./art/board.webp" fetchpriority="high">
-  <script type="module" crossorigin src="./assets/index-B_P7MbjG.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-ueLZrBfh.css">
+  <script type="module" crossorigin src="./assets/index-DBKGyHuu.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Rsjhi0zG.css">
 </head><body>
 <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
  <symbol id="star" viewBox="0 0 32 32"><path d="M16 2v28M2 16h28M6.1 6.1 26 26M6.1 26 26 6.1" stroke-width="4.9" stroke-linecap="round"/></symbol>
@@ -14,6 +14,8 @@
  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
  <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
  <symbol id="refresh" viewBox="0 0 24 24"><path d="M3 5v6h6m-6 0a9 9 0 1 1 2 7"/></symbol>
+ <symbol id="list" viewBox="0 0 24 24"><path d="M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12"/></symbol>
+ <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.9"/><path d="m15 15 6 6"/></symbol>
  <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .85a11.4 11.4 0 0 0-3.6 22.2c.57.11.78-.25.78-.55v-2.17c-3.18.69-3.85-1.34-3.85-1.34-.52-1.32-1.27-1.67-1.27-1.67-1.03-.71.08-.7.08-.7 1.14.09 1.75 1.19 1.75 1.19 1.02 1.75 2.67 1.25 3.32.95.1-.74.4-1.25.72-1.53-2.54-.29-5.21-1.27-5.21-5.65 0-1.25.44-2.27 1.18-3.07-.12-.28-.51-1.44.11-3.03 0 0 .96-.31 3.14 1.17a10.86 10.86 0 0 1 5.72 0c2.18-1.48 3.14-1.17 3.14-1.17.62 1.59.23 2.75.11 3.03.74.8 1.18 1.82 1.18 3.07 0 4.39-2.68 5.36-5.22 5.64.41.36.78 1.06.78 2.14v3.14c0 .3.21.66.79.55A11.4 11.4 0 0 0 12 .85Z"/></symbol>
 </svg>
 <div id="opening" hidden>
@@ -34,23 +36,26 @@
  <div class="bar wrap">
   <a class="brand" href="#top" aria-label="杨炜晨 · 首页"><img src="./face.svg" width="51" height="51" alt=""><span>杨炜晨<small>WEICHEN YANG</small></span></a>
   <nav aria-label="主导航"><a href="#works" class="on">作品</a><a href="#honors">荣誉</a><a href="#about">关于我</a></nav>
-  <div class="extras"><button id="audio" aria-label="开启交互音效" aria-pressed="false" title="开启交互音效"><i></i><i></i><i></i><i></i><i></i></button>
+  <div class="extras"><button id="tour" aria-label="杨炜晨的 3D 导览"><img src="./art/guide.webp" alt="">带我逛逛</button><button id="audio" aria-label="开启交互音效" aria-pressed="false" title="开启交互音效"><i></i><i></i><i></i><i></i><i></i></button>
   <a class="git" href="https://github.com/yangwei251003" target="_blank" rel="noopener" aria-label="访问我的 GitHub"><svg aria-hidden="true"><use href="#github"/></svg><span>GitHub</span><svg aria-hidden="true"><use href="#out"/></svg></a></div>
  </div><div class="meter"></div>
 </header>
 <main>
 <section id="top" aria-label="精选作品轮播" aria-roledescription="轮播">
+ <div class="wash"></div>
  <div class="stage wrap">
   <div class="pitch" aria-live="polite">
-   <div class="eyebrow"><svg class="asterisk" aria-hidden="true"><use href="#star"/></svg>SELECTED WORKS<span class="line"></span><span id="kind">3D 交互网站</span></div>
-   <h1 id="heroTitle">动效观察室</h1>
-   <p id="intro">把 26 种网页动效，藏进一把机械键盘。<br>转动视角、试听按键，感受指尖下的交互反馈。</p>
+   <div class="eyebrow"><svg class="asterisk" aria-hidden="true"><use href="#star"/></svg><span id="plate">01 / 06</span><span class="line"></span><span id="kind">3D 交互网站</span></div>
+   <h1 id="heroTitle"><em>动效</em>观察室</h1>
+   <p id="intro">键帽落下，指腹知道它弹了回来。<br>隔着一层屏幕，怎么把这点手感还给你？</p>
    <div class="actions"><button class="primary" id="details">查看作品<svg aria-hidden="true"><use href="#right"/></svg></button>
     <a class="direct" id="original" href="https://yangwei251003.github.io/motion-observatory/" target="_blank" rel="noopener">访问原作<svg aria-hidden="true"><use href="#out"/></svg></a>
    </div>
   </div>
   <div class="exhibit">
    <div class="paper"></div>
+   <svg class="trail" viewBox="0 0 680 470" aria-hidden="true"><g></g></svg>
+   <button class="hostFace" aria-label="跟杨炜晨一起看作品"><img src="./art/guide.webp" alt=""><span>我来带路 ↗</span></button>
    <div class="orbit"><b></b><i></i></div>
    <div class="instrument">
     <button class="keyArt" aria-label="切换键盘视角" aria-pressed="false"><img fetchpriority="high" class="board" src="./art/board.webp" alt="暖白与石墨色的 K75 键盘展览模型，橙色回车键与音量旋钮"><img class="flat" src="./art/flat.webp" alt=""></button>
@@ -63,35 +68,45 @@
   </div>
   <div class="bottom">
    <div class="controls"><button class="circle prev" aria-label="上一件精选作品"><svg aria-hidden="true"><use href="#right"/></svg></button><button class="circle next" aria-label="下一件精选作品"><svg aria-hidden="true"><use href="#right"/></svg></button>
-    <div class="counter"><strong>01</strong><i><b></b></i>04</div>
+    <div class="counter"><strong>01</strong><i><b></b></i>06</div>
    </div>
-   <a href="#works" class="scroll"><span></span>向下探索</a>
-   <div class="thumbnails"></div>
+   <a href="#works" class="scroll">全部作品 <b>24</b> <svg aria-hidden="true"><use href="#grid"/></svg></a>
+   <div class="thumbnails" aria-label="精选放映带"></div>
   </div>
  </div>
 </section>
 <section id="works" class="block wrap">
- <div class="sectionHead"><div><small><svg class="asterisk" aria-hidden="true"><use href="#star"/></svg>WORK INDEX</small><h2>作品索引<sup>08</sup></h2></div>
- <div id="workFilters" class="filters" role="group" aria-label="作品分类"></div></div>
- <div class="grid" id="gallery"></div>
+ <div class="sectionHead"><div><small><svg class="asterisk" aria-hidden="true"><use href="#star"/></svg>01　 /　 PROJECT INDEX</small><h2>造物手记<sup id="count"></sup></h2></div>
+  <div class="find"><label><svg aria-hidden="true"><use href="#search"/></svg><input type="search" id="searchbox" placeholder="搜索作品或关键词" aria-label="搜索作品或关键词" autocomplete="off"></label>
+  <button id="tiles" aria-pressed="true" aria-label="图册视图"><svg aria-hidden="true"><use href="#grid"/></svg></button><button id="rows" aria-pressed="false" aria-label="列表视图"><svg aria-hidden="true"><use href="#list"/></svg></button></div></div>
+ <div id="workFilters" class="filters" role="group" aria-label="作品分类"></div>
+ <div class="grid" id="gallery"></div><div id="empty" hidden>没翻到这一页。<button>清空筛选</button></div>
  <a class="more" target="_blank" rel="noopener" href="https://github.com/yangwei251003?tab=repositories"><svg aria-hidden="true"><use href="#github"/></svg>浏览更多开源项目<svg aria-hidden="true"><use href="#out"/></svg></a>
 </section>
 <div class="honorWrap"><section class="block wrap" id="honors">
- <div class="sectionHead"><div><small><svg class="asterisk" aria-hidden="true"><use href="#star"/></svg>RECOGNITION</small><h2>荣誉档案<sup>16</sup></h2></div>
+ <div class="sectionHead"><div><small><svg class="asterisk" aria-hidden="true"><use href="#star"/></svg>02　 /　 RECOGNITION</small><h2>荣誉留影<sup>16</sup></h2></div>
  <div id="awardFilters" class="filters" role="group" aria-label="荣誉分类"></div></div>
- <div class="awards"></div>
+ <div class="shelf">
+   <div class="rack" role="group" aria-label="拖动切换荣誉，点正中证书放大"></div>
+   <div class="caption"><div aria-live="polite" class="captionText"></div>
+    <div class="rackTools"><button class="circle prev" aria-label="上一份荣誉"><svg aria-hidden="true"><use href="#right"/></svg></button><span></span><button class="circle next" aria-label="下一份荣誉"><svg aria-hidden="true"><use href="#right"/></svg></button><button class="look">查看证书 ↗</button></div>
+   </div>
+ </div><div class="awards" hidden></div>
  <button class="more" id="moreAwards" aria-expanded="false"></button>
 </section></div>
 <section class="block wrap" id="about">
- <div class="sectionHead"><div><small><svg class="asterisk" aria-hidden="true"><use href="#star"/></svg>ABOUT ME</small><h2>关于我</h2></div></div>
+ <div class="sectionHead"><div><small><svg class="asterisk" aria-hidden="true"><use href="#star"/></svg>03　 /　 ABOUT ME</small><h2>关于我</h2></div></div>
  <div class="biography">
-  <div class="figure">
+  <div id="homeBase"><div class="figure">
+   <div class="handle"><span>WEICHEN</span><small>3D</small></div>
    <div class="portrait" id="portrait"></div>
-   <div class="figureTools"><button class="circle prev" id="leftTurn" aria-label="向左旋转"><svg aria-hidden="true"><use href="#right"/></svg></button><span>拖动旋转 · 360°</span><button class="circle" id="rightTurn" aria-label="向右旋转"><svg aria-hidden="true"><use href="#right"/></svg></button><button class="circle" id="reset" aria-label="恢复正面"><svg aria-hidden="true"><use href="#refresh"/></svg></button></div>
-  </div>
+   <div class="figureTools"><button class="circle prev" id="leftTurn" aria-label="向左旋转"><svg aria-hidden="true"><use href="#right"/></svg></button><span>拖动旋转 · 轻点换道具</span><button class="circle" id="rightTurn" aria-label="向右旋转"><svg aria-hidden="true"><use href="#right"/></svg></button><button class="circle" id="reset" aria-label="恢复正面"><svg aria-hidden="true"><use href="#refresh"/></svg></button></div>
+   <div class="props" role="group" aria-label="选一件道具"></div>
+   <div class="guideText"></div>
+  </div></div>
   <article class="bio"><div class="identity"><div><h3>你好，我是杨炜晨<span>。</span></h3><p>广州科技职业技术大学<br>电气工程及其自动化 · 2024 级本科</p></div><img src="./art/yang.webp" alt="杨炜晨本人照片" loading="lazy"></div>
-   <p>我喜欢把抽象的原理做成能动手试的东西。学电气时，我想让同学拧动参数就能看见曲线变化。带孩子们做电学实验时，我也喜欢先让大家猜一猜，再一起验证。</p>
-   <p>在项目里，我负责调研、策划和任务拆解，用 AI 协作开发原型。我希望在无人机技术销售与产品演示中，继续把技术讲清楚，把需求变成方案。</p>
+   <p>给孩子们上电学课，我喜欢在接通电路前停一下，请大家猜猜灯会不会亮。</p>
+   <p>做网页时，我也舍不得省掉那一小段停顿。给你一块光伏板，一枚键帽，或者一盘没下完的棋。你先试，答案晚一点再来。</p><p>我学电气，做过无人机教学与调试。这里的作品由我调研、策划和拆解任务，和 AI 一起写代码、试原型。我想做无人机技术销售与产品演示，把客户的问题带到现场，边试边讲。</p>
    <dl>
     <dt>2026.09 至今</dt><dd>粤木木智能科技有限公司 · 实习<small>无人机教学、组装调试与宣传设计</small></dd>
     <dt>2026.09</dt><dd>无人机协会会长<small>参与组织 160 人协会的校园活动</small></dd>
@@ -103,7 +118,8 @@
  </div>
 </section>
 </main>
-<footer class="wrap"><span>© 2026 WEICHEN YANG</span><button id="replay"><svg aria-hidden="true"><use href="#refresh"/></svg>重播开场</button><a href="#top">回到顶部 <svg aria-hidden="true"><use href="#right"/></svg></a></footer>
+<footer class="wrap"><span>© 2026 WEICHEN YANG　<a href="https://github.com/yangwei251003/weichen-in-focus/blob/main/EXTRA-CREDITS.md" target="_blank" rel="noopener">图源与许可 ↗</a></span><button id="replay"><svg aria-hidden="true"><use href="#refresh"/></svg>重播开场</button><a href="#top">回到顶部 <svg aria-hidden="true"><use href="#right"/></svg></a></footer>
+<dialog id="tourRoom" aria-label="杨炜晨的三维导览"><button id="endTour" class="circle" aria-label="退出导览"><svg aria-hidden="true"><use href="#close"/></svg></button><div id="dock"></div></dialog>
 <dialog id="modal" aria-labelledby="modalTitle"><button class="close circle" aria-label="关闭"><svg aria-hidden="true"><use href="#close"/></svg></button><div class="inside"></div></dialog>
 </body>
 </html>
