@@ -243,7 +243,7 @@ function gallery(){
   $('#empty').hidden=!!items.length
   galleryBox.innerHTML=items.map(p=>'<button class="tile" data-id="'+p.id+'"><div class="visual" style="--tile:'+palette[p.id]+'"><img loading="lazy" decoding="async" src="'+cover(p.id)+'" alt="'+p.slides[0]+'"></div><div class="meta"><b>'+p.title+'</b>'+icon('out')+'</div><span class="tech"><i>'+num(p.id+1)+'</i>'+p.kind+'</span><p>'+p.brief+'</p></button>').join('')
   $$('.tile').forEach((el,i)=>{
-    el.onclick=()=>openProject(+el.dataset.id)
+    el.onclick=()=>openProject(+el.dataset.id,el)
     if(category||search.value)animate(el,[{opacity:.1,translate:'0 15px'},{opacity:1,translate:'0'}],380,Math.min(i,8)*35)
   })
   schedule()
@@ -373,10 +373,10 @@ filters($('#awardFilters'),honors.map(h=>h.category),type=>awards(type))
 
 const modal=$('#modal'),inside=$('.inside')
 let before, step=null
-function show(body,view){
+function show(body,view,trigger){
   inside.innerHTML=body
   if(!modal.open){
-    before={focus:document.activeElement,y:scrollY}
+    before={focus:trigger??document.activeElement,id:trigger?.dataset.id,y:scrollY}
     if(history.state?.view!==view)history.pushState({view},'', '#'+view)
     modal.showModal()
   }else history.replaceState({view},'','#'+view)
@@ -399,13 +399,17 @@ function restore(){
   inside.replaceChildren()
   modal.close()
   step=null
-  before.focus?.focus({preventScroll:true})
+  const trigger=before.id!==undefined?document.querySelector('#gallery [data-id="'+before.id+'"]'):before.focus
+  trigger?.focus({preventScroll:true})
+  requestAnimationFrame(()=>{
+    if(!modal.open && document.activeElement===document.body)trigger?.focus({preventScroll:true})
+  })
   window.scrollTo({top:before.y,behavior:'instant'})
 }
 modal.oncancel=e=>{e.preventDefault();dismiss()}
 $('.close').onclick=dismiss
 modal.onclick=e=>{if(e.target===modal)dismiss()}
-function openProject(i){
+function openProject(i,trigger){
   const p=projects[i]
   const link=(text,url,css)=>'<a class="'+css+'" href="'+url+'" target="_blank" rel="noopener">'+text+icon('out')+'</a>'
   const items=p.video?['播放短片',...p.slides]:p.slides
@@ -419,7 +423,7 @@ function openProject(i){
       <h2 id="modalTitle">${p.title}</h2></div>
       <div class="story"><p>${p.story}</p><h3>我做了什么</h3><p>${p.role}</p><h3>现在能体验到什么</h3><p>${p.result}</p></div>
       <div class="actions">${link([13,21].includes(i)?'开发记录':[15,16].includes(i)?'体验样例':'访问原作',p.url,'primary')}${link('GitHub 源码',p.repo,'smallLink')}</div>
-    </div></div>`,'work-'+p.slug)
+    </div></div>`,'work-'+p.slug,trigger)
   let selected=0
   function slide(j){
     selected=(j+items.length)%items.length
@@ -496,7 +500,24 @@ function openAward(index){
 function goToView(){
   const hash=location.hash.slice(1)
   const project=projects.find(p=>'work-'+p.slug===hash)
-  const record=honors[Number(hash.split('record-')[1])-1]
+  const record=/^record-[1-9][0-9]*$/.test(hash)?honors[Number(hash.slice(7))-1]:null
+  document.getElementById('missing-link')?.remove()
+  if(!record&&!project&&/^(work|record)-/.test(hash)){
+    restore()
+    const section=hash.startsWith('work-')?'#works':'#honors'
+    history.replaceState(null,'',location.pathname+location.search+section)
+    const note=document.createElement('div')
+    note.id='missing-link'
+    note.setAttribute('role','status')
+    note.textContent='链接指向的内容已找不到，请从下方列表重新选择。 '
+    const close=document.createElement('button')
+    close.textContent='关闭提示'
+    close.onclick=()=>note.remove()
+    note.append(close)
+    $(section).prepend(note)
+    $(section).scrollIntoView({behavior:'instant'})
+    return
+  }
   if((project||record)&&!history.state?.view&&!modal.open){
     history.replaceState(null,'',location.pathname+location.search+(project?'#works':'#honors'))
     $(project?'#works':'#honors').scrollIntoView({behavior:'instant'})
