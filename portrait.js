@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { makeMiniature, miniatureNames } from './portrait-props.js'
 
 // All dimensions below are measured from the eye line. Positive z faces the viewer.
 const { PI, sin, cos, exp, sqrt, abs, max, min } = Math
@@ -560,8 +561,18 @@ function lightRig(scene,low) {
   return key
 }
 
-// Three miniature exhibits. Each is built lazily and batched by finish.
+// Models are built on first presentation and cached within a small GPU budget.
+const props=new Set(['key','spark','snow',...miniatureNames])
+function releaseMeshes(root){
+  root.traverse(object=>{
+    if(object.isMesh){
+      object.geometry.dispose()
+      object.material.dispose()
+    }
+  })
+}
 function exhibit(name){
+  if(miniatureNames.includes(name))return makeMiniature(name)
   const group=new THREE.Group()
   const body=new Surface(group,0x5e5365,34)
   const detail=new Surface(group,0x8c8988,65)
@@ -678,7 +689,7 @@ function makeGlints(scene){
 
 // Drag sideways on touchscreens; vertical gestures are reserved for scrolling.
 // The caller controls the lifetime and can rotate the bust by an angle in radians.
-export function createPortrait(container,{reduced=false,full=false,onActivate}={}) {
+export function createPortrait(container,{reduced=false,full=false,onActivate,onProp,onReset}={}) {
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'})
   const gl=renderer.getContext()
   const debug=gl.getExtension('WEBGL_debug_renderer_info')
@@ -704,7 +715,9 @@ export function createPortrait(container,{reduced=false,full=false,onActivate}={
   let name='reset',age=30,wink=30,side=1,framing=0,track=0,swapDelay=0
   let smile=0,tilt=0,turn=0,nod=0
   let nextBlink=3.62,blink=2,depth=10.72
-  let dirty=true
+  let dirty=true,following=false,reaction=9,level=.5,goal=.5,hover=0,lastLook=-5000
+  const projected=new THREE.Vector3()
+  const cacheSize=low?3:6
   container.appendChild(canvas)
   const start=-.245
   let yaw=start,target=start,pitch=0,pitchGoal=0,last=0,speed=0,lastDrag=-5000
@@ -718,13 +731,17 @@ export function createPortrait(container,{reduced=false,full=false,onActivate}={
     raf=0
     if(!active || document.hidden || destroyed) return
     const dragging=!!drag
-    const performing=age<1.7||wink<1.23||blink<.31
+    const performing=age<1.7||wink<1.23||blink<.31||reaction<1.01||abs(goal-level)>.003||(software&&now-lastLook<1500)
     const moving=dirty||performing||dragging||abs(speed)>.002||abs(target-yaw)>.0005||abs(pitchGoal-pitch)>.0005
     const delta=now-last
     if(!quiet && !dirty && delta < (moving ? (low && !dragging ? 30 : 0) : (low ? 62 : 45))){queue();return}
     const dt=min(.083,delta/1000)
     last=now; elapsed+=dt; dirty=false
-    age+=dt; wink+=dt; blink+=dt
+    age+=dt; wink+=dt; blink+=dt; reaction+=dt
+    level=mix(level,goal,quiet||following?1:1-exp(-dt*17))
+    const pulse=quiet?0:smooth(reaction/.15)*(1-smooth((reaction-.24)/.54))
+    const dip=quiet?0:sin(clamp(reaction/.46)*tau)*exp(-reaction*5)
+    const deltaValue=level-.5
     if(!dragging && !reduced && abs(speed)>.002){
       target+=speed*dt
       speed*=exp(-6*dt)
@@ -735,12 +752,19 @@ export function createPortrait(container,{reduced=false,full=false,onActivate}={
     const lull=quiet||dragging?0:smooth((now-lastDrag-900)/1200)
     const idle=lull*smooth((age-.8)/.52)
     const show=exhibits.has(name)
+    const item=exhibits.get(name)
+    const over=show&&item.visible&&pointer.x<-.15&&inPropArea(pointer)
+    hover=mix(hover,over?1:0,quiet?1:1-exp(-dt*16))
+    if(!dragging)canvas.style.cursor=over?'pointer':'grab'
     const drift=quiet?0:elapsed
     const ease=quiet?1:1-exp(-dt*10)
     framing=mix(framing,show?1:0,ease)
     const cast=show?1:0
     const faceForward=smooth((cos(yaw)-.28)/.64)
-    track=mix(track,cast*faceForward,ease)
+    // Alternate between attending to the visitor and inspecting the exhibit.
+    const lookAway=quiet||over||dragging?0:1-smooth((now-lastLook-580)/700)
+    const attention=following?1:(1-.53*pulse)*(1-.94*lookAway)
+    track=mix(track,cast*faceForward*attention,ease)
     if(!dragging&&!quiet&&elapsed>nextBlink){
       nextBlink=elapsed+3.51+.93*sin(elapsed*.83)
       if(!performing)blink=0
@@ -754,13 +778,13 @@ export function createPortrait(container,{reduced=false,full=false,onActivate}={
       helloPose*.92*bell(age-.51,0,.079,1))
     const left=max(closing,side<0?winkPose:0)
     const right=max(closing,side>0?winkPose:0)
-    smile=mix(smile,max(helloPose,flash,track*.38),quiet?1:1-exp(-dt*16))
-    turn=mix(turn,-.361*track+.064*pointer.x*faceForward*(1-cast)+.061*helloPose,ease)
-    tilt=mix(tilt,helloPose*.122+flash*.081*side+.04*track,ease)
-    nod=mix(nod,greeting-.032*pointer.y*(1-cast)+track*(.061-.04*sin(drift*2.13)),quiet?1:1-exp(-dt*27))
+    smile=mix(smile,max(helloPose,flash,track*.38,pulse*.94,hover*.53),quiet?1:1-exp(-dt*16))
+    turn=mix(turn,(-.33-.045*hover)*track+.064*pointer.x*faceForward*(1-track)+.061*helloPose,ease)
+    tilt=mix(tilt,helloPose*.122+flash*.081*side+.04*track+.053*pulse,ease)
+    nod=mix(nod,greeting+.135*dip-.032*pointer.y*(1-track)+track*(.061-.04*sin(drift*2.13)-.122*deltaValue),quiet?1:1-exp(-dt*27))
     const gazeSpeed=quiet?1:1-exp(-dt*13)
-    gaze.x=mix(gaze.x,mix(pointer.x*.059,-.069,track),gazeSpeed)
-    gaze.y=mix(gaze.y,mix(pointer.y*.036,-.018+.012*sin(drift*2.13),track),gazeSpeed)
+    gaze.x=mix(gaze.x,mix(pointer.x*.059,-.069+.021*deltaValue,track),gazeSpeed)
+    gaze.y=mix(gaze.y,mix(pointer.y*.036,-.018+.012*sin(drift*2.13)+.045*deltaValue,track),gazeSpeed)
     express(gaze.x,gaze.y,left,right,smile)
     bust.rotation.set(pitch,yaw,0,'XYZ')
     bust.position.x=.417*framing
@@ -778,26 +802,43 @@ export function createPortrait(container,{reduced=false,full=false,onActivate}={
       // Let the previous miniature clear the sightline before the next enters.
       const k=chosen?(quiet?1:bounce):quiet?0:item.scale.x*exp(-dt*19)
       item.visible=k>.008
-      if(!item.visible) continue
-      item.scale.setScalar(max(.001,k))
+      if(!item.visible){item.scale.setScalar(.001);continue}
+      const lift=chosen?hover*.042+.041*pulse:0
+      item.scale.setScalar(k*(1+lift))
       const cycle=drift*2.13
       const offset=chosen?-.31:.275
-      item.position.set(-1.471+.026*cos(cycle*.5),-.264+.123*sin(cycle)+offset*(1-k),.76)
+      item.position.set(-1.471+.026*cos(cycle*.5),-.264+.077*sin(cycle)+offset*(1-k)+deltaValue*.32+dip*.12,.76)
       const sparkle=id==='spark'
       const roll=id==='key'&&chosen&&!quiet?tau*smooth((t-.046)/.803):0
       item.rotation.set(
         sparkle?.026+.072*cos(cycle*.68):.196+.155*cos(cycle*.68),
         (sparkle?.154+.162*sin(cycle*.76):.179+.398*sin(cycle*.76))+(chosen?(1-k)*1.21:0)+roll,
         id==='snow'?drift*.57:id==='key'?-.21+.145*sin(cycle):.103*sin(cycle))
+      if(item.userData.update){
+        const lean=id==='pen'?-.68:id==='orb'?.41:id==='book'?.09:id==='xiangqi'?-.062:0
+        item.rotation.set(.127+.11*cos(cycle*.56)+.17*deltaValue,
+          .146+.212*sin(cycle*.73)+.47*deltaValue+(chosen?(1-k)*.92:0),
+          lean+.083*sin(cycle*.82)+deltaValue*(id==='paper'?.92:.31)-.092*dip)
+        item.userData.update(level,dip,drift)
+      }else if(id==='key'){
+        item.rotation.x+=deltaValue*.42
+        item.position.y-=dip*.191
+      }else if(id==='spark'){
+        item.rotation.z+=deltaValue*.53
+        item.rotation.x-=dip*.16
+      }else if(id==='snow'){
+        item.rotation.z+=level*PI
+        item.rotation.y+=deltaValue*.33
+      }
       if(chosen){
         spill.position.copy(item.position)
         spill.position.x+=.12
         spill.position.z+=.25
-        spill.color.setHex(id==='snow'?0x7acfff:id==='spark'?0xffba44:0xff7a32)
-        spill.intensity=k*(sparkle?1.6+.38*sin(cycle*1.6):id==='snow'?1.23:.55)
+        spill.color.setHex(item.userData.hue||(id==='snow'?0x7acfff:id==='spark'?0xffba44:0xff7a32))
+        spill.intensity=k*(1+.42*pulse+.12*hover)*(sparkle?.92+level*1.17+.23*sin(cycle*1.6):id==='snow'?1.1:.55)
       }
     }
-    const twinkle=min(wink,hello?age:30)
+    const twinkle=min(wink,reaction,hello?age:30)
     glints(show?-1.38:1.32,show?.31:.502,quiet?-1:twinkle)
     renderer.render(scene,camera)
     const settling=abs(target-yaw)>.0005||abs(pitchGoal-pitch)>.0005||abs(speed)>.002
@@ -824,64 +865,108 @@ export function createPortrait(container,{reduced=false,full=false,onActivate}={
   sizes.observe(container)
   seen.observe(container)
   measure()
+  function locationOf(e){
+    const r=canvas.getBoundingClientRect()
+    return new THREE.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height)
+  }
+  function inPropArea(pt){
+    const item=exhibits.get(name)
+    if(!item?.visible)return false
+    // Provide a forgiving hit target even inside the holes of a snowflake.
+    projected.copy(item.position).project(camera)
+    const dx=(pt.x-projected.x)*canvas.clientWidth*.5
+    const dy=(pt.y-projected.y)*canvas.clientHeight*.5
+    const radius=max(22,canvas.clientHeight*1.16/(camera.position.z-item.position.z))
+    return dx*dx+dy*dy<radius*radius
+  }
   function down(e){
-    if(drag || e.button!==0 || !e.isPrimary) return
+    if(!e.isPrimary){
+      if(drag && e.pointerType==='touch')drag.cancelled=true
+      return
+    }
+    if(drag || e.button!==0) return
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,yaw,pitch,moved:false}
     pointer.set(0,0)
-    canvas.setPointerCapture(e.pointerId)
-    canvas.style.cursor='grabbing'
-    speed=0; target=yaw;pitchGoal=pitch
+    lastLook=-5000
+    if(e.pointerType==='mouse')canvas.setPointerCapture(e.pointerId)
+    speed=0; target=yaw; pitchGoal=pitch
     lastDrag=performance.now()
     queue()
   }
   function move(e){
     if(!drag){
       if(quiet || e.pointerType!=='mouse') return
-      const box=canvas.getBoundingClientRect()
-      pointer.set(2*(e.clientX-box.left)/box.width-1,1-2*(e.clientY-box.top)/box.height)
+      pointer.copy(locationOf(e))
+      lastLook=performance.now()
       dirty=true
       queue()
       return
     }
-    if(e.pointerId!==drag.id) return
-    if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6) return
-    drag.moved=true
+    if(e.pointerId!==drag.id||drag.cancelled)return
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+    if(!drag.moved){
+      if(Math.hypot(dx,dy)<6)return
+      if(e.pointerType==='touch'&&abs(dx)<1.22*abs(dy)){
+        drag.cancelled=true
+        return
+      }
+      canvas.setPointerCapture(e.pointerId)
+      drag.moved=true
+      canvas.style.cursor='grabbing'
+    }
     const scale=tau/max(280,canvas.clientWidth*1.12)
-    const next=drag.yaw+(e.clientX-drag.x)*scale
+    const next=drag.yaw+dx*scale
     const dt=max(8,e.timeStamp-drag.t)
     speed=reduced?0:clamp((next-target)*1000/dt,-6,6)*.55+speed*.45
     target=next
-    if(e.pointerType==='mouse') pitchGoal=clamp(drag.pitch+(e.clientY-drag.y)*.004,-.26,.26)
+    if(e.pointerType==='mouse')pitchGoal=clamp(drag.pitch+dy*.004,-.26,.26)
     drag.t=e.timeStamp
     queue()
   }
   function up(e){
     if(e.pointerId!==drag?.id) return
-    const tap=!drag.moved&&e.type==='pointerup'&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6
-    if(e.timeStamp-drag.t>90 || e.type!=='pointerup') speed=0
+    const tap=!drag.cancelled&&!drag.moved&&e.type==='pointerup'&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6
+    if(drag.cancelled||e.timeStamp-drag.t>90||e.type!=='pointerup')speed=0
     drag=null
     canvas.style.cursor='grab'
     lastDrag=performance.now()
     queue()
     if(tap)tapAt(e)
   }
-  function activate(direction=1){
+  function activate(direction=1,part='character'){
     side=direction
-    dirty=true
-    if(typeof onActivate==='function')onActivate()
+    const action=onProp||onActivate
+    if(typeof action==='function')action(name,part)
+    else if(exhibits.has(name))react(level,false)
     else cue('hello')
-    wink=0
+    if(part==='character')wink=0
+    else reaction=0
+    dirty=true
     queue()
   }
   function tapAt(e){
-    const r=canvas.getBoundingClientRect()
-    pick.setFromCamera(new THREE.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),camera)
-    const hit=pick.intersectObject(bust,true)[0]
+    const point=locationOf(e),item=exhibits.get(name)
+    pick.setFromCamera(point,camera)
+    if(item?.visible&&(inPropArea(point)||pick.intersectObject(item,true).length)){
+      activate(-1,'prop')
+      return
+    }
+    const hit=pick.intersectObject(bust,true).find(h=>h.object.visible)
     if(hit)activate(head.worldToLocal(hit.point).x<0?-1:1)
   }
   function leave(){
     pointer.set(0,0)
+    lastLook=-5000
+    dirty=true
     if(!quiet)queue()
+  }
+  function react(value,progress=false){
+    if(destroyed||!Number.isFinite(value))return
+    goal=clamp(value)
+    following=!!progress
+    reaction=following?9:0
+    dirty=true
+    queue()
   }
   function rotate(delta){
     if(!Number.isFinite(delta))return
@@ -891,28 +976,43 @@ export function createPortrait(container,{reduced=false,full=false,onActivate}={
     queue()
   }
   function cue(next){
-    if(destroyed||!['hello','key','spark','snow','reset'].includes(next))return
-    if(!['hello','reset'].includes(next)&&!exhibits.has(next)){
-      const item=exhibit(next)
-      item.scale.setScalar(.001)
+    if(destroyed||(!props.has(next)&&next!=='hello'&&next!=='reset'))return
+    if(props.has(next)){
+      const item=exhibits.get(next)||exhibit(next)
+      if(!exhibits.has(next)){
+        item.scale.setScalar(.001)
+        scene.add(item)
+      }
+      exhibits.delete(next)
       exhibits.set(next,item)
-      scene.add(item)
+      if(exhibits.size>cacheSize){
+        const [old,expired]=exhibits.entries().next().value
+        scene.remove(expired)
+        exhibits.delete(old)
+        releaseMeshes(expired)
+      }
     }
-    if(next==='reset'){wink=blink=30}
-    const selected=exhibits.get(next)
-    swapDelay=selected && next!==name && exhibits.has(name) ? .143 : 0
-    if(selected) selected.scale.setScalar(.001)
+    if(drag&&canvas.hasPointerCapture(drag.id))canvas.releasePointerCapture(drag.id)
+    drag=null
+    speed=0
+    level=goal=.5
+    following=false
+    wink=blink=reaction=30
+    hover=0
+    canvas.style.cursor='grab'
+    swapDelay=props.has(next)&&next!==name&&props.has(name)?.143:0
     name=next
     age=0
     pointer.set(0,0)
+    lastLook=-5000
     dirty=true
     // Take the shortest path to the new presentation angle after a long drag.
-    const direction=next==='hello'?-.089:start
+    const direction=next==='reset'?0:next==='hello'?-.089:start
     target=yaw+Math.atan2(sin(direction-yaw),cos(direction-yaw))
     pitchGoal=0
     rotate(0)
   }
-  function reset(){cue('reset')}
+  function reset(){cue('reset');onReset?.()}
   function keydown(e){
     if(e.key==='Enter'||e.key===' '){if(!e.repeat)activate()}
     else if(e.key==='ArrowLeft') rotate(-PI/6)
@@ -931,10 +1031,11 @@ export function createPortrait(container,{reduced=false,full=false,onActivate}={
     sizes.disconnect();seen.disconnect()
     for(const [key,fn] of Object.entries(listeners)) canvas.removeEventListener(key,fn)
     document.removeEventListener('visibilitychange',queue)
-    scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}})
+    releaseMeshes(scene)
+    exhibits.clear()
     key.shadow.dispose()
     renderer.dispose()
     canvas.remove()
   }
-  return {rotate,reset,dispose,cue}
+  return {rotate,reset,dispose,cue,react}
 }

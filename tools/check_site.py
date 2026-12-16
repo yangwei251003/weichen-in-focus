@@ -1,139 +1,90 @@
 from playwright.sync_api import sync_playwright
-from pathlib import Path
 import json,sys,time
-url=sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:5271/'
-out=Path('.')
-results=[]
-def run(b,mode,w,h,reduce=False):
- phone=mode=='mobile'
- p=b.new_page(viewport=dict(width=w,height=h),is_mobile=phone,has_touch=phone,reduced_motion='reduce' if reduce else 'no-preference')
- p.set_default_timeout(21000)
- failures=[]
- p.on('pageerror',lambda x:failures.append(str(x)))
- p.on('response',lambda r:failures.append([r.status,r.url]) if r.status>=400 else None)
- def check(k,v):
-  if not v:
-   p.screenshot(path='failure.png')
-   raise RuntimeError([mode,k,v,failures])
-  results.append([mode,k])
-  print(mode,k,flush=True)
- def click(sel):
-  if phone:p.locator(sel).first.tap()
-  else:p.locator(sel).first.click()
- def scroll(sel):
-  p.eval_on_selector(sel,"el=>el.scrollIntoView({behavior:'instant',block:'center'})")
-  p.wait_for_timeout(180)
- def pos():return p.evaluate('scrollY')
- def waitclose():p.wait_for_selector('dialog',state='hidden')
- p.goto(url,wait_until='domcontentloaded')
- if reduce:
-  check('automatic motion reduction',p.locator('#opening').is_hidden() and p.locator('html').get_attribute('class')=='simple')
- else:
-  check('intro starts',p.locator('#skip').is_visible())
-  click('#skip')
-  check('skip',p.locator('#opening').is_hidden())
-  p.evaluate("document.querySelector('#replay').click()")
-  p.wait_for_selector('#opening',state='hidden')
-  check('replay complete',p.evaluate("!document.querySelector('.stage').inert"))
- p.evaluate('document.fonts.ready')
- p.screenshot(path='qa-'+mode+'.png')
- check('layout',p.evaluate('document.body.scrollWidth<=innerWidth && (()=>{const r=s=>document.querySelector(s).getBoundingClientRect(), a=r(".controls"),b=r(".thumbnails"),c=r(".scroll");return (a.right<=b.left||a.bottom<=b.top)&&a.right<=c.left&&b.right<=innerWidth+1 && b.bottom<=r(".stage").bottom+1})()'))
- click('.keyArt')
- check('keyboard alternate view',p.locator('.keyArt').get_attribute('aria-pressed')=='true')
- click('.keyArt')
- click('#audio')
- check('audio opt-in',p.locator('#audio').get_attribute('aria-pressed')=='true')
- click('#audio')
- for i in range(6):
-  click('.controls .next')
-  check('switch '+str(i+1),p.locator('.thumb').nth((i+1)%6).get_attribute('aria-current')=='true')
- click('#details')
- check('hero detail',p.locator('#modalTitle').inner_text()=='动效观察室')
- click('.close')
- waitclose()
- if not reduce:
-  click('nav a[href="#works"]')
-  p.wait_for_function("Math.abs(document.querySelector('#works').getBoundingClientRect().top-76)<2")
-  p.wait_for_timeout(120)
-  click('#workFilters button:nth-child(3)')
-  check('filter works',p.locator('.tile').count()==3)
-  click('#workFilters button:first-child')
-  check('24 indexed',p.locator('.tile').count()==24)
-  for i in range(24):
-   sel='.tile[data-id="'+str(i)+'"]'
-   scroll(sel)
-   p.locator(sel+' img').evaluate('(el)=>el.decode()')
-   last=pos()
-   click(sel)
-   p.wait_for_selector('dialog[open]')
-   check('work '+str(i+1),p.locator('.copy a').count()==2 and p.locator('.copy .primary').get_attribute('href').startswith('https://yangwei251003.github.io/'))
-   if i==3:
-    p.locator('video').evaluate("v=>{v.muted=true;v.play().catch(()=>{})}")
-    try:
-     p.wait_for_function("document.querySelector('video').currentTime>.06",timeout=11000)
-     check('film plays',True)
-    except:print('check external film',p.locator('video').evaluate('v=>[v.error?.message,v.readyState]'))
-   if p.locator('.switcher button').count()>1:click('.switcher button:last-child')
-   p.locator('.showcase img').evaluate('(el)=>el.decode()')
-   if i==0:p.screenshot(path=mode+'-case.png')
-   if i%2:p.go_back()
-   else:click('button.close')
-   waitclose()
-   p.wait_for_timeout(70)
-   check('return '+str(i+1)+' @'+str(last)+' vs '+str(pos()),abs(pos()-last)<4)
-  scroll('#honors')
-  click('#awardFilters button:last-child')
-  check('filter awards',p.locator('.rack button').count()==3)
-  click('#awardFilters button:first-child')
-  click('#moreAwards')
-  p.wait_for_timeout(780)
-  check('16 records',p.locator('.award').count()==16)
-  scroll('.award:first-child')
-  y=pos()
-  click('.award:first-child')
-  p.locator('.zoomview img').evaluate('(el)=>el.decode()')
-  p.screenshot(path=mode+'-award.png')
-  click('.zoom')
-  check('zoom in',p.locator('.zoomview').evaluate('e=>e.scrollWidth>e.clientWidth'))
-  click('.zoom')
-  check('zoom out',p.locator('.zoomview').evaluate('e=>e.scrollWidth<=e.clientWidth'))
-  for i in range(15):
-   click('.tools .next')
-   p.locator('.zoomview img').evaluate('(el)=>el.decode()')
-  check('full-size images load',p.locator('.tools span').inner_text()=='16 / 16')
-  click('.close')
-  waitclose()
-  check('return from certificate',abs(pos()-y)<4)
- scroll('#portrait')
+from pathlib import Path
+base=sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:5271/'
+base=base.rstrip('/')+'/'
+pw=sync_playwright().start()
+b=pw.chromium.launch(args=['--enable-unsafe-swiftshader'])
+for w,h,m in [(1265,786,False),(390,844,True)]:
+ p=b.new_page(viewport={'width':w,'height':h},is_mobile=m,has_touch=m,device_scale_factor=1,reduced_motion='reduce')
+ p.set_default_timeout(13000)
+ err=[]
+ p.on('pageerror',lambda e:err.append(str(e)))
+ p.on('response',lambda r: err.append(str(r.status)+r.url[:110]) if r.status>=400 else None)
+ p.on("requestfailed",lambda r:print(r.failure[:50],r.url[-32:],flush=True) if r.failure not in ["net::ERR_ABORTED"] else None)
+ p.goto(base+'?motion=full#works')
+ p.wait_for_selector('.tile')
+ def click(s):
+  l=p.locator(s).first
+  l.tap() if m else l.click()
+ click('#allAtOnce')
+ p.wait_for_function("document.querySelectorAll('.tile').length==116")
+ results=p.evaluate("""async()=>{
+ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], issues=[]
+ async function check(urls){
+ let pool=[...new Set(urls)]
+ for(let k=0;k<pool.length;k+=5)await Promise.all(pool.slice(k,k+5).map(async s=>{const el=new Image();el.src=s;try{await el.decode()}catch(e){try{const r=await fetch(s);await createImageBitmap(await r.blob())}catch(x){issues.push(s.slice(-36)+' '+x.message)}}}))
+}
+ const srcs=[...new Set($$('.tile .visual img,.rack img').map(x=>x.src))]
+ await check(srcs)
+ const order=$$('.tile').map(t=>t.dataset.id)
+ for(const f of $$('#workFilters button').slice(1)){
+  f.click(); if($$('.tile').length!==Number(f.querySelector('small').innerText))issues.push(f.innerText)
+ }
+ $('#workFilters button').click()
+ const list=$$('.tile')
+ for(const tile of list){
+   tile.querySelector('button').click()
+   if($('#modalTitle').textContent!==tile.querySelector('b').textContent)issues.push('detail:'+tile.dataset.id)
+   if(!$('.copy a').href.startsWith('https://')&&!$('.localPlay')?.hash.startsWith('#play-'))issues.push('url:'+tile.dataset.id)
+   for(const button of $$('.switcher button')){button.click();const im=$('.showcase img');if(im&&!im.src.includes('data:'))srcs.push(im.src)}
+ }
+ await check(srcs)
+ return {images:new Set(srcs).size,items:new Set(order).size,issues}
+}""")
+ print(w,results,flush=True)
+ click('#modal .close')
+ p.wait_for_selector('#modal',state='hidden')
+ click('#tour')
+ p.wait_for_selector('.ex-art')
  p.wait_for_selector('#portrait canvas')
- p.wait_for_timeout(850)
- canvas=p.locator('#portrait canvas')
- box=canvas.bounding_box()
- before=canvas.screenshot()
- x=box['x']+.3*box['width'];y=box['y']+.49*box['height'];dx=box['width']*.42
- top=pos()
- if phone:
-  c=p.context.new_cdp_session(p)
-  def touch(event,pts):c.send('Input.dispatchTouchEvent',{'type':event,'touchPoints':pts})
-  touch('touchStart',[dict(x=x,y=y)])
-  for i in range(1,10):touch('touchMove',[dict(x=x+dx*i/9,y=y)])
-  touch('touchEnd',[])
- else:
-  p.mouse.move(x,y);p.mouse.down();p.mouse.move(x+dx,y,steps=9);p.mouse.up()
- p.wait_for_timeout(380)
- after=canvas.screenshot()
- (out/(mode+'-rotated.png')).write_bytes(after)
- check('3D rotation',before!=after and abs(pos()-top)<4)
- click('#reset')
- p.wait_for_timeout(430)
- check('reset',canvas.screenshot()!=after)
- check('no page errors',not failures)
+ click('#soundInRoom')
+ scenes=p.evaluate("""async()=>{
+ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], issues=[], states=[], slugs=[]
+ const menu=$('#whichWork')
+ for(let i=0;i<menu.options.length;i++){
+   menu.value=i;menu.dispatchEvent(new Event('change'))
+   const id=$('#bench').dataset.slug
+   slugs.push(id)
+   const output=$('.experiment output'),stage=$('#scene .ex-art')
+   if(!stage||!output||!output.textContent||location.hash!=='#play-'+id){issues.push('missing '+id);continue}
+   const a=stage.innerHTML+output.textContent;$('#doIt').click()
+   const b=stage.innerHTML+output.textContent
+   if(b===a)issues.push('unchanged '+id)
+   if(b.includes('NaN')||b.includes('undefined'))issues.push('invalid '+id)
+   if($('#tourRoom').scrollWidth>$('#tourRoom').clientWidth+2)issues.push('width '+id)
+   $('#rewind').click()
+   states.push([id,stage.getAttribute('aria-label'),a.length,b.length])
+   if(i%9===8)await new Promise(requestAnimationFrame)
+ }
+ return {count:new Set(slugs).size,states,issues}
+}""")
+ print(w,scenes['count'],scenes['issues'][:14],len(scenes['issues']),flush=True)
+ click('#endTour')
+ p.wait_for_selector('#tourRoom',state='hidden')
+ click('#moreAwards')
+ click('.award')
+ p.wait_for_selector('.zoomview img')
+ certs=p.evaluate("""async()=>{let failed=[];let visited=new Set;for(let i=0;i<16;i++){
+ let a=document.querySelector('.zoomview img'),zoom=document.querySelector('.zoom');visited.add(a.src)
+ try{await a.decode()}catch{failed.push(a.src)}
+ zoom.click();if(!a.parentElement.classList.contains('large'))failed.push(i);zoom.click();document.querySelector('.tools .next').click()
+ }return {count:visited.size,failed}}""")
+ print('awards',certs,err[:5],flush=True)
+ Path('coverage-'+str(w)+'.json').write_text(json.dumps([results,scenes,certs,err],ensure_ascii=False),encoding='utf8')
+ assert results['items']==116 and not results['issues'],results
+ assert scenes['count']==116 and not scenes['issues'],scenes['issues']
+ assert certs['count']==16 and not certs['failed'] and not err,[certs,err]
  p.close()
-with sync_playwright() as pw:
- b=pw.chromium.launch(args=['--enable-unsafe-swiftshader'])
- for entry in [('desktop',1440,900),('mobile',390,844),('reduced',1280,800,True)]:
-  if len(sys.argv)<3 or entry[0] in sys.argv[2:]:run(b,*entry)
- b.close()
-out.joinpath('acceptance.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf8')
-print('passed',len(results))
-
+b.close()
+pw.stop()

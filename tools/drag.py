@@ -48,12 +48,12 @@ with sync_playwright() as pw:
    print('restored',v.evaluate(vals))
    if v.evaluate(vals)[0]:p.screenshot(path='drag-fail.png')
    assert not v.evaluate(vals)[0]
-  for index in [1,3,7]:
-   sel='.tile[data-id="'+str(index)+'"]'
+  for index in [1,6,7]:
+   sel='.tile[data-id="'+str(index)+'"] .open-card'
    move(sel);last=p.evaluate('scrollY')
    click(sel)
    p.wait_for_timeout(430)
-   p.screenshot(path=name+'-v2-'+str(index)+'.png')
+   p.screenshot(path=name+'-v3-'+str(index)+'.png')
    assert p.locator('.inside').evaluate('e=>e.scrollTop')==0
    if index==1:drag('.showcase','.inspect')
    p.locator('.inside').evaluate('e=>e.scrollTop=500')

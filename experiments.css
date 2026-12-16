@@ -1,0 +1,26 @@
+.experiment{--ex-dark:#252420;--ex-paper:#fffdf7;--ex-hot:#ef5327;--ex-red:#ac3413;color:var(--ex-dark);width:100%;min-width:0;container-type:inline-size;text-align:left;isolation:isolate;font-family:var(--sans,system-ui,sans-serif)}
+.experiment .ex-screen{height:clamp(142px,46cqi,184px);position:relative;overflow:hidden;background-color:var(--ex-paper);background-image:radial-gradient(#b1a38243 .65px, transparent .85px);background-size:13px 13px;background-position:center;cursor:pointer;user-select:none;touch-action:pan-y;border:1px solid #dfd9cd;border-radius:8px;-webkit-tap-highlight-color:transparent}
+.experiment .ex-screen:active{cursor:grabbing}
+.experiment .ex-screen svg.ex-art{display:block;width:100%;height:100%;stroke:none;stroke-width:0;fill:none;stroke-linejoin:round;stroke-linecap:round;pointer-events:none;transition:transform .12s ease-out}
+.experiment .ex-input{display:flex;align-items:stretch;gap:4px;justify-content:center;min-height:38px;margin-top:7px;padding:0}
+.experiment .ex-input button{position:relative;display:inline-flex;justify-content:center;align-items:center;flex:1;min-width:0;min-height:36px;line-height:1.2;padding:5px 2px;background-color:#ece9df;color:var(--ex-dark);border:1px solid #ded9cc;border-radius:5px;font:600 clamp(12px,4.2cqi,14px)/1.3 var(--sans,system-ui,sans-serif);white-space:normal;cursor:pointer;transition:background-color .16s,transform .16s;touch-action:manipulation;user-select:none}
+.experiment .ex-input button[aria-pressed=true]{background-color:var(--ex-dark);color:var(--ex-paper);border-color:var(--ex-dark)}
+.experiment .ex-input button:hover{border-color:var(--ex-hot)}
+.experiment .ex-input button:active{transform:translateY(2px);background-color:var(--ex-hot);color:var(--ex-dark)}
+.experiment .ex-input input[type=range]{flex:1;min-width:36px;width:0;margin:1px 10px;height:36px;accent-color:var(--ex-red);cursor:ew-resize;touch-action:pan-y}
+.experiment .ex-input span{align-self:center;font-size:12px;font-weight:600}
+.experiment .ex-result{display:block;position:relative;margin-top:6px;min-height:39px;padding:0 2px 0 14px;font:500 clamp(12px,4.1cqi,13px)/1.5 var(--sans,system-ui,sans-serif);color:#544f43;overflow-wrap:anywhere}
+.experiment .ex-result:before{content:"";position:absolute;left:0;top:.5em;width:6px;height:6px;border-radius:50%;background-color:var(--ex-hot)}
+.experiment :focus-visible{outline:2px solid var(--ex-red);outline-offset:1px}
+.experiment .ex-haze{opacity:.53}
+.experiment .ex-pop,.experiment .ex-bounce,.experiment [class^=ex-in]{transform-box:fill-box;transform-origin:center;animation:ex-arrive .32s cubic-bezier(.22,.8,.4,1.25) both}
+.experiment .ex-bounce{animation-name:ex-bounce}
+.experiment .ex-in0{animation-name:ex-slide}
+.experiment .ex-in2{animation-name:ex-spin}
+.experiment .ex-in3{animation-name:ex-uncover}
+@keyframes ex-arrive{from{opacity:.45;scale:.6}to{opacity:1;scale:1}}
+@keyframes ex-slide{from{translate:-63px 0}to{translate:0}}
+@keyframes ex-spin{from{rotate:-100deg}to{rotate:0deg}}
+@keyframes ex-uncover{from{clip-path:inset(100% 0 0)}to{clip-path:inset(0)}}
+@keyframes ex-bounce{from{translate:0 18px}55%{translate:0 -4px}to{translate:0}}
+@media (prefers-reduced-motion:reduce){html:not(.full) .experiment *{animation:none!important;transition:none!important}}

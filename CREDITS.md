@@ -1,6 +1,6 @@
 # 作品来源与许可
 
-新增 16 项见[延伸展区与原始许可](EXTRA-CREDITS.md)。
+第 9 至 24 项见[延伸展区与原始许可](EXTRA-CREDITS.md)，另外 92 项见[作品与原图出处](CATALOG-CREDITS.md)。
 
 本站展示杨炜晨在 GitHub 账号 [yangwei251003](https://github.com/yangwei251003) 发布的作品。项目截图、模型和演示内容的来源如下。各项目的第三方软件及资料仍按各自许可使用，本站源码许可不改变它们的归属。
 
