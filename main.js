@@ -268,7 +268,7 @@ function goToView(){
   }
   else if(modal.open)restore()
 }
-window.addEventListener('popstate',()=>{if(history.state?.view)goToView();else restore()})
+window.addEventListener('popstate',goToView)
 window.addEventListener('keydown',e=>{
   if(playing){finish();if(e.key!=='Tab')e.preventDefault();return}
   if(e.target.matches('input,video,canvas') || e.altKey||e.metaKey||e.ctrlKey)return
