@@ -8,7 +8,7 @@ import { play as tone, enable, hush } from './foley.js'
 import { jacket } from './print.js'
 const projects=[...original,...extra,...catalog].map((p,id)=>{
   const [subject,prop,action,reaction,sound]=scenes[p.slug]
-  return {...p,id,subject,prop,action,reaction,sound,art:p.art??p.slides.length,
+  return {...p,artId:p.id??id,id,subject,prop,action,reaction,sound,art:p.art??p.slides.length,
     title:p.slug==='liberty-go-dojo'?'弈间 · 围棋':p.title,
     state:p.state||([13,21].includes(id)?'开发记录':[15,16].includes(id)?'体验样例':'访问原作')}
 })
@@ -21,7 +21,7 @@ function stored(name,defaultValue){
 }
 function remember(name,value){try{localStorage.setItem(shelfKey+name,JSON.stringify(value))}catch{}}
 let recent=indexOfSlug.get(stored('last',''))||projects[0]
-const poster=p=>p.art?'./works/'+p.id+'-0.webp':jacket(p)
+const poster=p=>p.art?'./works/'+p.artId+'-0.webp':jacket(p)
 const pool=subjects.map(s=>projects.filter(p=>p.subject===s))
 const sequenceList=[]
 // Cycle through fields instead of pinning six entries to the front of the reel.
@@ -644,7 +644,6 @@ function openProject(i,trigger){
        <details><summary>展开做法与成果</summary>
         ${p.tech?'<p class="stack">'+esc(p.tech)+'</p>':''}<h3>我做了什么</h3><p>${esc(p.role)}</p>
         <h3>可以验证什么</h3><p>${esc(p.result)}</p>
-        ${i===7?link('旧版兼容入口','https://github.com/yangwei251003/algorithm-wonderland-site','smallLink'):''}
        </details>
       </div>
       <div class="actions">${p.url?link(p.state,p.url,'primary'):'<a class="primary localPlay" href="#play-'+p.slug+'">站内演示 '+icon('right')+'</a>'}${p.repo!==p.url?link('GitHub 源码',p.repo,'smallLink'):''}</div>
@@ -677,7 +676,7 @@ function openProject(i,trigger){
     media.parentElement.querySelector('.inspect')?.remove()
     media.scrollTo(0,0)
     const index=p.video?selected-1:selected
-    media.innerHTML=index<0?'<video controls playsinline preload="none" poster="'+cover(i)+'" src="'+p.video+'"></video>':'<img alt="'+esc(items[selected])+'" src="'+cover(i,index)+'">'
+    media.innerHTML=index<0?'<video controls playsinline preload="none" poster="'+cover(p.artId)+'" src="'+p.video+'"></video>':'<img alt="'+esc(items[selected])+'" src="'+cover(p.artId,index)+'">'
     if(index>=0){
       const zoom=document.createElement('button')
       zoom.className='inspect'

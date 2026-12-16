@@ -106,8 +106,8 @@ export const catalog = [
     "story": "有些软件早已提供命令行，只是入口藏在文档里。",
     "role": "我把寻找现成命令与设计新命令分开，先核实可用范围，再确定该补什么。",
     "result": "交付两条可复用的操作路径，所需第三方软件另行安装。",
-    "url": "https://github.com/yangwei251003/cli-anything-local",
-    "repo": "https://github.com/yangwei251003/cli-anything-local",
+    "url": "https://github.com/yangwei251003/yangwei-skills/tree/main/skills/cli-anything-local",
+    "repo": "https://github.com/yangwei251003/yangwei-skills/tree/main/skills/cli-anything-local",
     "tech": "Markdown",
     "state": "查阅仓库",
     "art": 0
@@ -512,8 +512,8 @@ export const catalog = [
     "story": "源码和已发布的软件包能回答的问题不同，分析前也要分别核对授权。",
     "role": "我为 REA 整理任务入口，让源码阅读与授权范围内的程序行为分析各走适用路径。",
     "result": "仓库保存分流规则与调用说明。专业分析能力由外部工具提供。",
-    "url": "https://github.com/yangwei251003/rea-local",
-    "repo": "https://github.com/yangwei251003/rea-local",
+    "url": "https://github.com/yangwei251003/yangwei-skills/tree/main/skills/rea-local",
+    "repo": "https://github.com/yangwei251003/yangwei-skills/tree/main/skills/rea-local",
     "tech": "Markdown",
     "state": "查阅仓库",
     "art": 0
@@ -558,28 +558,6 @@ export const catalog = [
     "result": "留下可查阅的分析笔记。原始数据和对应程序未随笔记发布。",
     "url": "https://github.com/yangwei251003/rural-revitalization-analysis",
     "repo": "https://github.com/yangwei251003/rural-revitalization-analysis",
-    "tech": "Markdown",
-    "state": "查阅仓库",
-    "art": 0
-  },
-  {
-    "id": 49,
-    "title": "历史技能编排",
-    "en": "WorkBuddy Archive",
-    "type": "协作工具",
-    "kind": "工具编排",
-    "slug": "skill-orchestration-brain",
-    "intro": [
-      "好几类工具都能接手，先交给谁？",
-      "报告里一张图的上游可能是数据清洗，下游还有版式检查。"
-    ],
-    "brief": "好几类工具都能接手，先交给谁？",
-    "slides": [],
-    "story": "报告里一张图的上游可能是数据清洗，下游还有版式检查。",
-    "role": "我按领域整理 WorkBuddy 历史工具目录，为复合任务标出次序和交付检查。",
-    "result": "保留一套编排思路，调用前需核对当前可用工具。",
-    "url": "https://github.com/yangwei251003/skill-orchestration-brain",
-    "repo": "https://github.com/yangwei251003/skill-orchestration-brain",
     "tech": "Markdown",
     "state": "查阅仓库",
     "art": 0
@@ -808,8 +786,8 @@ export const catalog = [
     "story": "简历编辑页需要哪些信息，要看前面的经历整理和后面的投递场景。",
     "role": "我为职映整理需求、页面、设计系统与架构的阶段模板，给开发和自检留出检查项。",
     "result": "可单独查阅求职网站的开发流程。另收录 Vite 与 Next.js 两款网站。",
-    "url": "https://github.com/yangwei251003/zhiying-site-builder",
-    "repo": "https://github.com/yangwei251003/zhiying-site-builder",
+    "url": "https://github.com/yangwei251003/yangwei-skills/tree/main/skills/zhiying-site-builder",
+    "repo": "https://github.com/yangwei251003/yangwei-skills/tree/main/skills/zhiying-site-builder",
     "tech": "Markdown",
     "state": "查阅仓库",
     "art": 0
@@ -830,8 +808,8 @@ export const catalog = [
     "story": "需求还没理清时，直接跳到部署会漏掉哪些准备工作？",
     "role": "我把需求、设计、技术、开发、测试和部署写成六个状态，为每步配上指令与模板。",
     "result": "命令行原型可显示阶段并在内存中切换。构建和发布服务尚未接入。",
-    "url": "https://github.com/yangwei251003/zhiying-webdev-skill",
-    "repo": "https://github.com/yangwei251003/zhiying-webdev-skill",
+    "url": "https://github.com/yangwei251003/yangwei-skills/tree/main/skills/zhiying-webdev",
+    "repo": "https://github.com/yangwei251003/yangwei-skills/tree/main/skills/zhiying-webdev",
     "tech": "Python",
     "state": "查阅仓库",
     "art": 0
@@ -1484,30 +1462,6 @@ export const catalog = [
     "art": 0
   },
   {
-    "id": 88,
-    "title": "BrainBoost · Flutter",
-    "en": "BrainBoost Flutter",
-    "type": "交互设计",
-    "kind": "跨端起步实验",
-    "slug": "brainboost-flutter",
-    "intro": [
-      "按一下加号，确认界面状态跟着改变。",
-      "我用一个最小计数器记录跨端工程的起点。"
-    ],
-    "brief": "按一下加号，确认界面状态跟着改变。",
-    "slides": [
-      "Flutter 计数器"
-    ],
-    "story": "我用一个最小计数器记录跨端工程的起点。",
-    "role": "我整理 Flutter 初始化模板，保留平台目录和可直接打开的网页预览。",
-    "result": "目前仅实现基础计数，脑力小游戏由另一套网页工程提供。",
-    "url": "https://yangwei251003.github.io/brainboost-flutter/",
-    "repo": "https://github.com/yangwei251003/brainboost-flutter",
-    "tech": "Flutter / Dart",
-    "state": "打开原作",
-    "art": 1
-  },
-  {
     "id": 89,
     "title": "BrainBoost · 网页",
     "en": "BrainBoost Web",
@@ -1797,30 +1751,6 @@ export const catalog = [
     "tech": "",
     "state": "站内演示",
     "art": 0
-  },
-  {
-    "id": 101,
-    "title": "个人作品导航",
-    "en": "Portfolio Lite",
-    "type": "交互设计",
-    "kind": "轻量个人站",
-    "slug": "personal-portfolio-lite",
-    "intro": [
-      "给第一次到访的人，留三个清楚的入口。",
-      "有时访客只有几十秒，只想知道我学什么、做过什么。"
-    ],
-    "brief": "给第一次到访的人，留三个清楚的入口。",
-    "slides": [
-      "项目导航"
-    ],
-    "story": "有时访客只有几十秒，只想知道我学什么、做过什么。",
-    "role": "我把简介、实践方向、项目链接和 GitHub 主页收进一张浅色单页。",
-    "result": "三个公开项目可直接访问，页面无需框架和本地服务。",
-    "url": "https://yangwei251003.github.io/personal-portfolio-lite/",
-    "repo": "https://github.com/yangwei251003/personal-portfolio-lite",
-    "tech": "HTML / CSS",
-    "state": "打开原作",
-    "art": 1
   },
   {
     "id": 102,
