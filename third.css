@@ -253,7 +253,16 @@ html.simple #top .cap,html.simple #top .keyArt img,html.simple .figure,html.simp
 #playThree{font:550 15px var(--sans);padding:14px 0 0;color:#a83210}
 .tourTop,#stops,.tourLinks{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 .tourTop{justify-content:space-between;margin-bottom:18px}
-.tourTop h3{font:800 30px var(--book);margin:0}
+#engineering summary span{margin-left:20px}
+#engineering[open] summary span{display:none}
+#engineering .tourTop{justify-content:flex-start;margin:12px 0}
+#engineering .tourCopy dd{line-height:1.72;font-weight:400}
+@media(max-width:700px){
+  #engineering summary span{margin:6px 0 0 24px;display:block}
+  #engineering[open] summary span{display:none}
+  #engineering .tourCopy dl{gap:6px}
+  #engineering .tourCopy dt{padding:0}
+}
 #stops button,.tourLinks>*{min-height:44px;font:550 14px var(--sans);display:flex;align-items:center}
 #stops button{border-bottom:2px solid transparent}
 #stops [aria-pressed=true]{border-color:var(--accent);color:#ac2d08}
