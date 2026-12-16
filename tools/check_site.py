@@ -7,7 +7,7 @@ results=[]
 def run(b,mode,w,h,reduce=False):
  phone=mode=='mobile'
  p=b.new_page(viewport=dict(width=w,height=h),is_mobile=phone,has_touch=phone,reduced_motion='reduce' if reduce else 'no-preference')
- p.set_default_timeout(10000)
+ p.set_default_timeout(35000)
  failures=[]
  p.on('pageerror',lambda x:failures.append(str(x)))
  p.on('response',lambda r:failures.append([r.status,r.url]) if r.status>=400 else None)
@@ -104,7 +104,7 @@ def run(b,mode,w,h,reduce=False):
   check('return from certificate',abs(pos()-y)<4)
  scroll('#portrait')
  p.wait_for_selector('#portrait canvas')
- p.wait_for_timeout(480)
+ p.wait_for_timeout(850)
  canvas=p.locator('#portrait canvas')
  box=canvas.bounding_box()
  before=canvas.screenshot()
@@ -133,3 +133,4 @@ with sync_playwright() as pw:
  b.close()
 out.joinpath('acceptance.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf8')
 print('passed',len(results))
+

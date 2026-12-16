@@ -89,9 +89,14 @@ for(const event of ['wheel','touchmove','pointerdown'])window.addEventListener(e
 $('#replay').onclick=()=>{change(0);window.scrollTo({top:0,behavior:'instant'});play(true)}
 if(!location.hash && !simple && !scrollY && performance.getEntriesByType('navigation')[0]?.type!=='back_forward')play()
 const keyboard=$('.keyArt')
+for(const item of $$('.cap,.keyArt,.thumb,.circle')){
+  if(item.getAttribute('aria-label'))item.title=item.getAttribute('aria-label')
+}
 keyboard.onclick=()=>{
   feedback()
-  keyboard.setAttribute('aria-pressed',keyboard.getAttribute('aria-pressed')!=='true')
+  const flat=keyboard.getAttribute('aria-pressed')!=='true'
+  keyboard.setAttribute('aria-pressed',flat)
+  keyboard.title=flat?'回到倾斜视角':'切换至俯视角度'
 }
 $('.spark').onclick=()=>{
   if(simple){keyboard.click();return}
@@ -119,6 +124,7 @@ function change(index) {
   $$('.thumb').forEach((b,i)=>b.setAttribute('aria-current',current===i))
   instrument.hidden=!!current
   keyboard.setAttribute('aria-pressed','false')
+  keyboard.title='切换至俯视角度'
   art.hidden=!current
   if(current) art.innerHTML='<img src="'+cover(current)+'" alt="查看'+p.title+'详情">'
   animate($('.pitch'),[{opacity:.1,translate:'0 22px'},{opacity:1,translate:'0'}],480)
@@ -161,16 +167,19 @@ function gallery(type=''){
   const items=projects.filter(p=>!type||p.type===type)
   $('#gallery').innerHTML=items.map(p=>'<button class="tile" data-id="'+p.id+'"><div class="visual '+([2,3,5].includes(p.id)?'full':'')+'" style="--tile:'+palette[p.id]+'"><img loading="lazy" src="'+cover(p.id)+'" alt="'+p.slides[0]+'"></div><div class="meta"><b>'+p.title+'</b><span>'+p.kind+' ↗</span></div><p>'+p.brief+'</p></button>').join('')
   $$('.tile').forEach((el,i)=>{
+    if([2,3].includes(+el.dataset.id))el.classList.add('wideArt')
     el.onclick=()=>openProject(+el.dataset.id)
     if(type)animate(el,[{opacity:.1,translate:'0 15px'},{opacity:1,translate:'0'}],380,i*40)
   })
   frame()
 }
-let expanded=false,list=honors,awardType=''
+const highlights=[0,1,6,9]
+const curated=[...highlights.map(i=>honors[i]),...honors.filter((_,i)=>!highlights.includes(i))]
+let expanded=false,list=curated,awardType=''
 function awards(type=awardType,showAll=false){
   awardType=type
   expanded=showAll
-  list=honors.filter(h=>!type||h.category===type)
+  list=type?honors.filter(h=>h.category===type):curated
   const group=expanded?list:list.slice(0,4)
   $('.awards').innerHTML=group.map(h=>'<button class="award"><div class="certificate"><img alt="'+h.title+'展图" loading="lazy" src="'+h.thumb+'"></div><div class="stats"><b>'+h.level+'</b>'+h.date+'</div><strong>'+h.title+'</strong><p>'+h.award+'</p><small>'+h.issuer+'</small></button>').join('')
   $$('.award').forEach((b,i)=>b.onclick=()=>openAward(i))
@@ -178,6 +187,7 @@ function awards(type=awardType,showAll=false){
   more.hidden=list.length<=4
   more.textContent=expanded?'收起档案 ↑':'展开全部 '+list.length+' 份档案 ↓'
   more.setAttribute('aria-expanded',expanded)
+  schedule()
 }
 $('#moreAwards').onclick=()=>{
   awards(awardType,!expanded)
@@ -185,18 +195,18 @@ $('#moreAwards').onclick=()=>{
 }
 filters($('#workFilters'),projects.map(p=>p.type),gallery)
 filters($('#awardFilters'),honors.map(h=>h.category),type=>awards(type))
-awards()
 
 const modal=$('#modal'),inside=$('.inside')
 let before, step=null
 function show(body,view){
   inside.innerHTML=body
-  inside.scrollTop=0
   if(!modal.open){
     before={focus:document.activeElement,y:scrollY}
     if(history.state?.view!==view)history.pushState({view},'', '#'+view)
     modal.showModal()
   }else history.replaceState({view},'','#'+view)
+  inside.scrollTo({top:0,behavior:'instant'})
+  modal.scrollTop=0
 }
 function dismiss(){
   if(!modal.open)return
@@ -218,13 +228,34 @@ function openProject(i){
   const p=projects[i]
   const link=(text,url,css)=>'<a class="'+css+'" href="'+url+'" target="_blank" rel="noopener">'+text+icon('out')+'</a>'
   const items=p.video?['播放短片',...p.slides]:p.slides
-  show('<div class="showcase"></div><div class="switcher">'+items.map(label=>'<button>'+label+'</button>').join('')+'</div><div class="copy"><div class="eyebrow">'+num(i+1)+' / '+p.en.toUpperCase()+' · '+p.kind+'</div><h2 id="modalTitle">'+p.title+'</h2><p>'+p.story+'</p><h3>我的工作</h3><p>'+p.role+'</p><h3>项目成果</h3><p>'+p.result+'</p><div class="actions">'+link('访问原作',p.url,'primary')+link('GitHub 源码',p.repo,'smallLink')+'</div></div>','work-'+p.slug)
+  show(`<div class="caseStudy" style="--mat:${palette[i]}">
+    <div class="mediaPanel">
+      <div class="showcase"></div>
+      <div class="switcher">${items.map(label=>'<button>'+label+'</button>').join('')}</div>
+    </div>
+    <div class="copy">
+      <div class="caseHeading"><div class="eyebrow">${num(i+1)} / ${p.en.toUpperCase()}</div>
+      <h2 id="modalTitle">${p.title}</h2></div>
+      <div class="story"><p>${p.story}</p><h3>我的工作</h3><p>${p.role}</p><h3>项目成果</h3><p>${p.result}</p></div>
+      <div class="actions">${link('访问原作',p.url,'primary')}${link('GitHub 源码',p.repo,'smallLink')}</div>
+    </div></div>`,'work-'+p.slug)
   let selected=0
   function slide(j){
     selected=(j+items.length)%items.length
     const media=$('.showcase')
+    media.classList.remove('large')
+    media.parentElement.querySelector('.inspect')?.remove()
+    media.scrollTo(0,0)
     const index=p.video?selected-1:selected
     media.innerHTML=index<0?'<video controls playsinline preload="none" poster="'+cover(i)+'" src="'+p.video+'"></video>':'<img alt="'+items[selected]+'" src="'+cover(i,index)+'">'
+    if(index>=0){
+      const zoom=document.createElement('button')
+      zoom.className='inspect'
+      zoom.textContent='放大 ＋'
+      zoom.setAttribute('aria-pressed','false')
+      media.after(zoom)
+      enableZoom(media,zoom)
+    }
     $$('.switcher button').forEach((b,k)=>b.setAttribute('aria-pressed',k===selected))
     animate(media.firstChild,[{opacity:.3},{opacity:1}],260)
   }
@@ -235,6 +266,49 @@ function openProject(i){
   step=d=>slide(selected+d)
   slide(0)
 }
+function enableZoom(box,button){
+  const img=box.querySelector('img')
+  img.draggable=false
+  let drag=null,moved=false
+  function zoom(e){
+    if(moved && e.currentTarget===img){moved=false;return}
+    const rect=img.getBoundingClientRect()
+    const center=e.currentTarget===button
+    const x=center ? .5 : (e.clientX-rect.left)/rect.width
+    const y=center ? .42 : (e.clientY-rect.top)/rect.height
+    const large=box.classList.toggle('large')
+    button.textContent=large?'还原 －':'放大 ＋'
+    button.setAttribute('aria-pressed',large)
+    if(large){
+      box.scrollLeft=x*img.offsetWidth-box.clientWidth/2
+      box.scrollTop=y*img.offsetHeight-box.clientHeight/2
+    }else box.scrollTo(0,0)
+  }
+  // A browser can suppress the first synthetic click immediately after panning.
+  button.addEventListener('touchend',e=>{
+    if(!e.cancelable||e.changedTouches.length!==1)return
+    const finger=e.changedTouches[0]
+    const r=button.getBoundingClientRect()
+    if(finger.clientX<r.left||finger.clientX>r.right||finger.clientY<r.top||finger.clientY>r.bottom)return
+    // Resizing the image moves the toolbar. Avoid a second tap on the image below it.
+    e.preventDefault()
+    zoom(e)
+  },{passive:false})
+  button.onclick=img.onclick=zoom
+  img.onpointerdown=e=>{
+    moved=false
+    if(!box.classList.contains('large')||!e.isPrimary||e.button!==0)return
+    drag={x:e.clientX,y:e.clientY,l:box.scrollLeft,t:box.scrollTop}
+    img.setPointerCapture(e.pointerId)
+  }
+  img.onpointermove=e=>{
+    if(!drag||!img.hasPointerCapture(e.pointerId))return
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+    if(Math.abs(dx)+Math.abs(dy)>4)moved=true
+    if(moved){box.scrollLeft=drag.l-dx;box.scrollTop=drag.t-dy}
+  }
+  img.onpointerup=img.onpointercancel=()=>{drag=null}
+}
 function openAward(index){
   index=(index+list.length)%list.length
   const h=list[index]
@@ -242,16 +316,7 @@ function openAward(index){
   step=d=>openAward(index+d)
   $('.tools .prev').onclick=()=>step(-1)
   $('.tools .next').onclick=()=>step(1)
-  const box=$('.zoomview'), zoom=$('.zoom')
-  zoom.onclick=box.querySelector('img').onclick=e=>{
-    const rect=box.getBoundingClientRect()
-    const large=box.classList.toggle('large')
-    zoom.textContent=large?'还原 －':'放大 ＋'
-    zoom.setAttribute('aria-pressed',large)
-    const x=e.target===zoom ? .5 : (e.clientX-rect.left)/rect.width
-    box.scrollLeft=(box.scrollWidth-box.clientWidth)*x
-    box.scrollTop=(box.scrollHeight-box.clientHeight)*(e.target===zoom ? .28 : Math.max(0,(e.clientY-rect.top)/rect.height))
-  }
+  enableZoom($('.zoomview'),$('.zoom'))
 }
 function goToView(){
   const hash=location.hash.slice(1)
@@ -301,6 +366,7 @@ function frame(){
 function schedule(){if(!ticking){ticking=true;requestAnimationFrame(frame)}}
 window.addEventListener('scroll',schedule,{passive:true})
 window.addEventListener('resize',schedule)
+awards()
 gallery()
 goToView()
 const holder=$('#portrait')

@@ -480,8 +480,11 @@ function lightRig(scene,low) {
 // Drag sideways on touchscreens; vertical gestures are reserved for scrolling.
 // The caller controls the lifetime and can rotate the bust by an angle in radians.
 export function createPortrait(container,{reduced=false}={}) {
-  const low=reduced || navigator.hardwareConcurrency<=4 || navigator.deviceMemory<=4
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'})
+  const gl=renderer.getContext()
+  const debug=gl.getExtension('WEBGL_debug_renderer_info')
+  const software=debug && /swiftshader|llvmpipe|basic render/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL))
+  const low=reduced || software || navigator.hardwareConcurrency<=4 || navigator.deviceMemory<=4
   const canvas=renderer.domElement
   canvas.setAttribute('role','group')
   canvas.setAttribute('aria-label','杨炜晨的三维肖像，拖动或按左右方向键旋转，按 Home 键复位')
@@ -577,7 +580,12 @@ export function createPortrait(container,{reduced=false}={}) {
     lastDrag=performance.now()
     queue()
   }
-  function reset(){target=start;pitchGoal=0;rotate(0)}
+  function reset(){
+    // Find the nearest equivalent orientation after multiple complete turns.
+    target=yaw+Math.atan2(sin(start-yaw),cos(start-yaw))
+    pitchGoal=0
+    rotate(0)
+  }
   function keydown(e){
     if(e.key==='ArrowLeft') rotate(-PI/6)
     else if(e.key==='ArrowRight') rotate(PI/6)
