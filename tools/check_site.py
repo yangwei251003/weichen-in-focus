@@ -7,7 +7,7 @@ results=[]
 def run(b,mode,w,h,reduce=False):
  phone=mode=='mobile'
  p=b.new_page(viewport=dict(width=w,height=h),is_mobile=phone,has_touch=phone,reduced_motion='reduce' if reduce else 'no-preference')
- p.set_default_timeout(35000)
+ p.set_default_timeout(21000)
  failures=[]
  p.on('pageerror',lambda x:failures.append(str(x)))
  p.on('response',lambda r:failures.append([r.status,r.url]) if r.status>=400 else None)
@@ -22,7 +22,7 @@ def run(b,mode,w,h,reduce=False):
   else:p.locator(sel).first.click()
  def scroll(sel):
   p.eval_on_selector(sel,"el=>el.scrollIntoView({behavior:'instant',block:'center'})")
-  p.wait_for_timeout(130)
+  p.wait_for_timeout(180)
  def pos():return p.evaluate('scrollY')
  def waitclose():p.wait_for_selector('dialog',state='hidden')
  p.goto(url,wait_until='domcontentloaded')
@@ -37,16 +37,16 @@ def run(b,mode,w,h,reduce=False):
   check('replay complete',p.evaluate("!document.querySelector('.stage').inert"))
  p.evaluate('document.fonts.ready')
  p.screenshot(path='qa-'+mode+'.png')
- check('layout',p.evaluate('document.body.scrollWidth<=innerWidth && document.querySelector(".counter").getBoundingClientRect().right+5<document.querySelector(".thumbnails").getBoundingClientRect().left'))
+ check('layout',p.evaluate('document.body.scrollWidth<=innerWidth && (()=>{const r=s=>document.querySelector(s).getBoundingClientRect(), a=r(".controls"),b=r(".thumbnails"),c=r(".scroll");return (a.right<=b.left||a.bottom<=b.top)&&a.right<=c.left&&b.right<=innerWidth+1 && b.bottom<=r(".stage").bottom+1})()'))
  click('.keyArt')
  check('keyboard alternate view',p.locator('.keyArt').get_attribute('aria-pressed')=='true')
  click('.keyArt')
  click('#audio')
  check('audio opt-in',p.locator('#audio').get_attribute('aria-pressed')=='true')
  click('#audio')
- for i in range(4):
+ for i in range(6):
   click('.controls .next')
-  check('switch '+str(i+1),p.locator('.thumb').nth((i+1)%4).get_attribute('aria-current')=='true')
+  check('switch '+str(i+1),p.locator('.thumb').nth((i+1)%6).get_attribute('aria-current')=='true')
  click('#details')
  check('hero detail',p.locator('#modalTitle').inner_text()=='动效观察室')
  click('.close')
@@ -58,7 +58,8 @@ def run(b,mode,w,h,reduce=False):
   click('#workFilters button:nth-child(3)')
   check('filter works',p.locator('.tile').count()==3)
   click('#workFilters button:first-child')
-  for i in range(8):
+  check('24 indexed',p.locator('.tile').count()==24)
+  for i in range(24):
    sel='.tile[data-id="'+str(i)+'"]'
    scroll(sel)
    p.locator(sel+' img').evaluate('(el)=>el.decode()')
@@ -72,7 +73,7 @@ def run(b,mode,w,h,reduce=False):
      p.wait_for_function("document.querySelector('video').currentTime>.06",timeout=11000)
      check('film plays',True)
     except:print('check external film',p.locator('video').evaluate('v=>[v.error?.message,v.readyState]'))
-   click('.switcher button:last-child')
+   if p.locator('.switcher button').count()>1:click('.switcher button:last-child')
    p.locator('.showcase img').evaluate('(el)=>el.decode()')
    if i==0:p.screenshot(path=mode+'-case.png')
    if i%2:p.go_back()
@@ -82,9 +83,10 @@ def run(b,mode,w,h,reduce=False):
    check('return '+str(i+1)+' @'+str(last)+' vs '+str(pos()),abs(pos()-last)<4)
   scroll('#honors')
   click('#awardFilters button:last-child')
-  check('filter awards',p.locator('.award').count()==3)
+  check('filter awards',p.locator('.rack button').count()==3)
   click('#awardFilters button:first-child')
   click('#moreAwards')
+  p.wait_for_timeout(780)
   check('16 records',p.locator('.award').count()==16)
   scroll('.award:first-child')
   y=pos()
@@ -129,7 +131,8 @@ def run(b,mode,w,h,reduce=False):
  p.close()
 with sync_playwright() as pw:
  b=pw.chromium.launch(args=['--enable-unsafe-swiftshader'])
- for entry in [('desktop',1440,900),('mobile',390,844),('reduced',1280,800,True)]:run(b,*entry)
+ for entry in [('desktop',1440,900),('mobile',390,844),('reduced',1280,800,True)]:
+  if len(sys.argv)<3 or entry[0] in sys.argv[2:]:run(b,*entry)
  b.close()
 out.joinpath('acceptance.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf8')
 print('passed',len(results))

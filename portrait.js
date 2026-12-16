@@ -98,6 +98,7 @@ class Surface {
       }
     }
     m.castShadow=m.receiveShadow=!this.params.transparent
+    this.mesh=m
     this.group.add(m)
     this.xyz=this.indices=this.color=null
   }
@@ -128,7 +129,7 @@ function face(x,y) {
   const c=sqrt(max(0,1-(x/w)**2))
   return (f+b)*.5 + (f-b)*.5*c*(1+.168*(1-c*c)) + relief(x,y)*c
 }
-function sculptFace(skin,ink,lip,eyes,glint,low) {
+function sculptFace(skin,ink,lip,eyes,lids,low) {
   const peach=rgb(0xffc097), rouge=rgb(0xf96962),rose=rgb(0xc3625a),umber=rgb(0x55292a)
   const brow=rgb(0x2b1f24),flush=rgb(0xe7876d),ear=rgb(0xfab18c)
   // Concentrate the vertices around the eyes and nose rather than the scalp.
@@ -170,28 +171,19 @@ function sculptFace(skin,ink,lip,eyes,glint,low) {
       const z=face(x,y)+.011+span*(.047+.055*(1-(2*v-1)**2))
       return [x,y,z]
     }
-    const sclera=rgb(0xfff5e8),iris=rgb(0x6d3e2f), pupil=rgb(0x180f18), rim=rgb(0x311e21)
-    eyes.grid(low?43:63,low?31:38,(u,v)=>{
-      const [x,y,z]=eye(u*2-1,v), dx=abs(x)-ec+.016,dy=y-.011, d=Math.hypot(dx,dy)
+    // White of the eye. Iris, pupil and catchlights move on this curved surface.
+    const sclera=rgb(0xfff5e8)
+    eyes.grid(low?26:36,low?18:24,(u,v)=>{
       const col=sclera.clone().lerp(rose,.44*abs(u*2-1)**4)
-      const ir=iris.clone().lerp(rim,smooth((dy+.087)/.13)).lerp(pupil,smooth((d-.111)/.024))
-        .lerp(pupil,1-smooth((d-.081)/.011))
-      col.lerp(ir,1-smooth((d-.138)/.006)).multiplyScalar(1-.52*smooth((v-.59)/.41))
-      return [x,y,z,col]
+      return [...eye(u*2-1,v),col.multiplyScalar(1-.52*smooth((v-.59)/.41))]
     },false,s<0)
     const path=(v,offset,r)=>Array.from({length:13},(_,i)=>{
       const a=i/6-1,[x,y,z]=eye(a,v), k=sin(PI*i/12)
       return [x,y+offset*k,z+.004,.001+r*k**.58]
     })
-    ink.sweep(path(1,.001,.02),brow,[0,0,1],34)
-    skin.sweep(path(0,-.004,.011),rgb(0xdc8f74),[0,0,1],34)
-    skin.sweep(path(1,.059,.009).map(([x,y,,r])=>[x,y,face(x,y)+.002,r]),rgb(0xd68668),[0,0,1],30)
-    const dot=(dx,dy,r,col)=>{
-      const a=(dx*s-.018)/ew, [x,y,z]=eye(a,(dy-.021*a)/(1-a*a)**.68/.229+.459)
-      glint.oval(col,x,y,z+.004,r,r,.012,0,16)
-    }
-    dot(-.042,.067,.033,rgb(0xffffff))
-    dot(.043,-.052,.014,rgb(0xffdbb3))
+    lids.sweep(path(1,.001,.02),brow,[0,0,1],34)
+    lids.sweep(path(0,-.004,.011),rgb(0xdc8f74),[0,0,1],34)
+    lids.sweep(path(1,.059,.009).map(([x,y,,r])=>[x,y,face(x,y)+.002,r]),rgb(0xd68668),[0,0,1],30)
     const arc=[[.151,.313,.007],[.206,.331,.037],[.363,.365,.043],[.528,.379,.037],
       [.65,.35,.023],[.753,.302,.003]]
     ink.sweep(arc.map(([x,y,r])=>[s*x,y,face(x,y)+.016,r,r*.46+.002]),brow,[0,0,1],34)
@@ -201,6 +193,97 @@ function sculptFace(skin,ink,lip,eyes,glint,low) {
     [.115,-.574,.019],[.198,-.543,.011],[.238,-.518,.001]],rgb(0xe77e6b))
   mouth([[-.236,-.522,.002],[-.201,-.542,.013],[-.104,-.558,.014],[0,-.562,.015],
     [.123,-.552,.014],[.2,-.534,.011],[.239,-.514,.002]],rgb(0x7d3733))
+}
+
+// Blend shapes are computed once at construction. Each lid closes along a
+// different arc and remains on the face, even in profile and during a wink.
+function expressions(head,eye,lids,lips,brows){
+  function targets(mesh,functions){
+    const g=mesh.geometry,p=g.attributes.position
+    g.morphTargetsRelative=true
+    g.morphAttributes.position=functions.map(fn=>{
+      const offset=new Float32Array(p.array.length)
+      for(let i=0;i<p.count;i++){
+        const [x,y,z]=fn(p.getX(i),p.getY(i),p.getZ(i),i)
+        offset.set([x,y,z],3*i)
+      }
+      return new THREE.BufferAttribute(offset,3)
+    })
+    mesh.updateMorphTargets()
+    return mesh.morphTargetInfluences
+  }
+  const closure=(s,lid)=>(x,y,z,i)=>{
+    if(s*x<0)return [0,0,0]
+    const t=clamp((abs(x)-.43)/.241,-1,1)
+    const arch=max(0,1-t*t)**.68
+    let y1=.006+.021*t+.048*arch
+    let z1=face(x,y1)-.012
+    if(lid){
+      // Use the parametric distance along the stroke, preserving both ends.
+      const j=i%(lids.geometry.attributes.position.count/2)
+      const kind=j<350?0:j<700?1:2
+      const along=Math.floor((j-kind*350)/10)/(kind===2?30:34)
+      const a=2*along-1,k=max(0,1-a*a)**.68
+      const line=.006+.021*a
+      const origin=line+(kind===1?-.105:.124)*k+[.001,-.004,.059][kind]*sin(PI*along)
+      y1=line+[.052,.05,.097][kind]*k+(y-origin)*[.94,.5,.7][kind]
+      z1=face(x,y1)+[.024,.011,.009][kind]+.37*(z-face(x,y))
+    }
+    return [0,y1-y,z1-z]
+  }
+  const irisBlink=targets(eye,[closure(-1,false),closure(1,false)])
+  const lashBlink=targets(lids,[closure(-1,true),closure(1,true)])
+  const look=new THREE.Vector2()
+  eye.material.customProgramCacheKey=()=>'curator-gaze'
+  eye.material.onBeforeCompile=shader=>{
+    shader.uniforms.gaze={value:look}
+    shader.vertexShader='varying vec2 eyePos;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\n eyePos=position.xy;')
+    shader.fragmentShader='varying vec2 eyePos; uniform vec2 gaze;\n'+shader.fragmentShader.replace(
+      '#include <color_fragment>', `
+        #include <color_fragment>
+        vec2 dxy=eyePos-vec2(sign(eyePos.x)*.414,.011)-gaze;
+        float d=length(dxy);
+        vec3 iris=mix(vec3(.16,.048,.029),vec3(.031,.013,.016),smoothstep(-.087,.042,dxy.y));
+        vec3 pupil=vec3(.009,.005,.009);
+        iris=mix(iris,pupil,smoothstep(.111,.135,d));
+        iris=mix(pupil,iris,smoothstep(.081,.090,d));
+        float aa=max(fwidth(d)*.6,.0015);
+        diffuseColor.rgb=mix(iris,diffuseColor.rgb,smoothstep(.137-aa,.137+aa,d));
+        float dotA=length(dxy-vec2(-.042,.05));
+        float dotB=length(dxy-vec2(.044,-.055));
+        totalEmissiveRadiance+=vec3(.99,.99,1.)*(1.-smoothstep(.033-aa,.033+aa,dotA));
+        totalEmissiveRadiance+=vec3(.94,.77,.58)*(1.-smoothstep(.014-aa,.014+aa,dotB));
+      `)
+  }
+  const arch=targets(brows,[(x,y)=>[0,(x>0?.051:.036)*(1-abs(x)*.6),-.002]])
+  const mouth=new Surface(head,0x0b0709,12)
+  mouth.grid(38,14,(u,v)=>{
+    const x=(u*2-1)*.247, a=1-(2*u-1)**2
+    const y=-.467-a*(.069+.112*(1-v))
+    const col=v>.667?0xfff8eb:v<.349&&abs(x)<.16?0xde6664:0x692330
+    return [x,y,face(x,y)+.01,rgb(col)]
+  })
+  mouth.finish()
+  const grin=targets(mouth.mesh,[(x,y,z)=>{
+    const dy=-.565+.045*(x/.247)**2-y
+    return [0,dy,face(x,y+dy)+.004-z]
+  }])
+  const lipsMove=targets(lips,[(x,y,z,i)=>{
+    const lower=i<lips.geometry.attributes.position.count/2
+    const x1=x*1.068,k=clamp((x1/.247)**2)
+    const y1=lower?y-.066+.128*k:y+.026+.022*k
+    return [x1-x,y1-y,face(x1,y1)-face(x,y)+.007]
+  }])
+  return (x,y,left,right,smile)=>{
+    look.set(x,y)
+    irisBlink[0]=lashBlink[0]=left
+    irisBlink[1]=lashBlink[1]=right
+    arch[0]=smile
+    lipsMove[0]=smile
+    mouth.mesh.visible=smile>.09
+    grin[0]=1-smile
+  }
 }
 
 // Curved clear lenses, eyebrow rims, thin lower wires, silver hinge details.
@@ -433,7 +516,7 @@ function makeBust(scene,low) {
   const lip=new Surface(head,0x180b09,31)
   const pupil=new Surface(head,0x261c19,66)
   const matte=new Surface(head,0x090707,24)
-  const spark=new Surface(head,0xffffff,96,{emissive:0xb9bdc4})
+  const lids=new Surface(head,0x120e0f,24)
   const frame=new Surface(head,0x615867,78)
   const metal=new Surface(head,0xbebfcc,86)
   const lens=new Surface(head,0x222229,60,{transparent:true,opacity:.062,depthWrite:false})
@@ -442,12 +525,12 @@ function makeBust(scene,low) {
   const cloth=new Surface(bust,0x10111b,17)
   const neck=new Surface(bust,0x1c1310,19)
   const pin=new Surface(bust,0xfcc987,62)
-  sculptFace(skin,matte,lip,pupil,spark,low)
+  sculptFace(skin,matte,lip,pupil,lids,low)
   spectacles(frame,metal,lens,flare)
   hairstyle(hair,low)
   wardrobe(neck,cloth,pin)
-  for(const layer of [skin,lip,pupil,matte,spark,frame,metal,lens,flare,hair,cloth,neck,pin]) layer.finish()
-  return {bust,head}
+  for(const layer of [skin,lip,pupil,matte,lids,frame,metal,lens,flare,hair,cloth,neck,pin]) layer.finish()
+  return {bust,head,express:expressions(head,pupil.mesh,lids.mesh,lip.mesh,matte.mesh)}
 }
 
 function lightRig(scene,low) {
@@ -468,7 +551,7 @@ function lightRig(scene,low) {
     key.shadow.mapSize.set(512,512)
     Object.assign(key.shadow.camera,{top:2.2,bottom:-2.65,left:-2.1,right:2.1,near:4,far:12})
     key.shadow.camera.updateProjectionMatrix()
-    key.shadow.radius=5
+    key.shadow.radius=7
     key.shadow.blurSamples=6
     key.shadow.intensity=.65
     key.shadow.normalBias=.018
@@ -477,28 +560,157 @@ function lightRig(scene,low) {
   return key
 }
 
+// Three miniature exhibits. Each is built lazily and batched by finish.
+function exhibit(name){
+  const group=new THREE.Group()
+  const body=new Surface(group,0x5e5365,34)
+  const detail=new Surface(group,0x8c8988,65)
+  const enamel=new Surface(group,0x262429,23,{emissive:0x27211e})
+  const cream=rgb(0xfff9ed)
+  if(name==='key'){
+    // Stepped keycap with a concave dish and an embossed studio mark.
+    const shell=[[-.194,.006,0],[-.193,.36,0],[-.177,.415,0],[-.146,.423,.25],
+      [-.109,.421,.2],[-.052,.399,.35],[.129,.349,.47],[.159,.326,.84],
+      [.173,.286,1],[.162,.212,1],[.151,.002,1]]
+    const rounded=x=>Math.sign(x)*abs(x)**.29
+    const floor=rgb(0xb92f0b),top=rgb(0xff6029)
+    body.grid(56,38,(u,v)=>{
+      const [z,r,k]=spline(shell,v)
+      return [rounded(cos(tau*u))*r,rounded(sin(tau*u))*r,z,floor.clone().lerp(top,k)]
+    },true)
+    for(let i=0;i<8;i++){
+      const a=i*PI/4
+      const nodes=[.049,.067,.103,.185,.209,.224].map((d,j)=>[
+        cos(a)*d,sin(a)*d,.157+.054*d,[.002,.028,.031,.031,.025,.001][j],.012])
+      enamel.sweep(nodes,cream,[0,0,1],12,10)
+    }
+    detail.oval(cream,0,0,.158,.023,.023,.014,0,12)
+    // Cross mount under the double-shot shell.
+    for(let i=0;i<2;i++)detail.sweep([-.195,-.12,.12,.195].map(d=>[d*i,d*(1-i),-.19,.046,.042]),
+      rgb(0xf48351),[0,0,1],9,8)
+  }
+  if(name==='spark'){
+    const globe=[[-.265,.121,0],[-.205,.159,.11],[-.127,.18,.26],[-.019,.266,.47],
+      [.094,.31,.71],[.224,.297,.86],[.34,.221,.98],[.414,.101,1],[.428,.002,1]]
+    const amber=rgb(0xff7813), honey=rgb(0xffc524)
+    body.grid(36,32,(u,v)=>{
+      const [y,r,k]=spline(globe,v)
+      return [sin(tau*u)*r,y,cos(tau*u)*r,amber.clone().lerp(honey,k)]
+    },true)
+    detail.oval(rgb(0x283042),0,-.352,0,.111,.113,.112)
+    detail.oval(rgb(0xa46829),0,-.317,0,.146,.127,.144)
+    for(let i=0;i<3;i++){
+      const r=.153-i*.011
+      detail.sweep(Array.from({length:18},(_,j)=>[sin(tau*j/18)*r,-.242-.062*i+.009*cos(tau*j/18),cos(tau*j/18)*r,.034]),
+        rgb(0xffc262),[0,1,0],24,8,true)
+    }
+    const flash=new THREE.Shape()
+    flash.moveTo(.055,.311)
+    for(const [x,y] of [[-.143,.066],[-.036,.066],[-.087,-.105],[.139,.151],[.032,.151],[.055,.311]]) flash.lineTo(x,y)
+    const glyph=new THREE.Mesh(new THREE.ExtrudeGeometry(flash,{depth:.017,bevelSegments:3,bevelSize:.009,bevelThickness:.006}),
+      new THREE.MeshPhongMaterial({color:0xfffce7,emissive:0xeee2b6}))
+    glyph.position.z=.316
+    group.add(glyph)
+    for(let i=0;i<7;i++){
+      const a=-PI/6+i*PI*2/9
+      const line=[.385,.411,.474,.506].map((r,j)=>[cos(a)*r,.115+sin(a)*r,0,j===0||j===3?.002:.024])
+      body.sweep(line,rgb(0xffa20a),[0,0,1],10,8)
+    }
+    enamel.sweep([[-.222,.156,.212,.003],[-.202,.222,.217,.021],[-.139,.29,.219,.024],
+      [-.105,.319,.206,.002]],cream,[0,0,1],12,8)
+  }
+  if(name==='snow'){
+    // Hexagonal prism, paired branches and cyan/white facets on both faces.
+    const blue=rgb(0x168dec),ice=rgb(0x85deff)
+    for(let i=0;i<6;i++){
+      const a=PI*i/3+PI/6
+      function point(r,h,z,w){return [r*cos(a)-h*sin(a),r*sin(a)+h*cos(a),z,w]}
+      const facet=(u,s,c)=>tint(blue.clone().lerp(ice,clamp(c*.81)),.85+.19*s+.12*u)
+      body.sweep([point(.006,0,0,.034),point(.12,0,0,.054),point(.3,0,0,.039),
+        point(.461,0,0,.033),point(.514,0,0,.002)],facet,[0,0,1],12,6)
+      for(const d of [-1,1]) for(const r of [.179,.313]){
+        body.sweep([point(r,0,0,.021),point(r+.046,d*.052,0,.031),
+          point(r+.099,d*.124,0,.025),point(r+.126,d*.148,0,.001)],facet,[0,0,1],9,6)
+      }
+      enamel.sweep([point(.092,0,.041,.005),point(.205,0,.045,.013),point(.426,0,.038,.003)],cream,[0,0,1],8,6)
+      detail.oval(ice,cos(a)*.453,sin(a)*.453,0,.049,.048,.049,0,8)
+    }
+    detail.grid(6,4,(u,v)=>{
+      const r=[.002,.112,.156,.112,.002][v*4]
+      return [cos(u*tau)*r,sin(u*tau)*r,.19*(v-.5),v>.5?ice:blue]
+    },true)
+    detail.oval(cream,0,0,.092,.055,.056,.04,0,8)
+  }
+  body.finish()
+  detail.finish()
+  enamel.finish()
+  group.traverse(o=>{o.castShadow=o.receiveShadow=false})
+  return group
+}
+
+function makeGlints(scene){
+  const root=new THREE.Group()
+  scene.add(root)
+  const points=[]
+  for(let i=0;i<3;i++){
+    const star=new THREE.Group()
+    const shape=new Surface(star,0x707071,40,{emissive:0x271711})
+    for(let j=0;j<4;j++){
+      const a=j*PI/2
+      shape.sweep([0,.024,.074,.132].map((r,k)=>[cos(a)*r,sin(a)*r,0,[.041,.025,.012,.001][k]]),
+        rgb(i===1?0xff8c3b:0xffbd30),[0,0,1],6,8)
+    }
+    shape.finish()
+    root.add(star)
+    points.push(star)
+  }
+  return (x,y,t)=>{
+    root.visible=t>=0&&t<1.07
+    if(!root.visible) return
+    points.forEach((star,i)=>{
+      const v=clamp((t-i*.103)/.74)
+      star.position.set(x+(i-1)*(.21+v*.21),y+[.01,.23,.083][i]+v*.18,.72)
+      star.rotation.z=v*.7-.36
+      star.scale.setScalar(max(.001,sin(v*PI)*[.56,1,.67][i]))
+    })
+  }
+}
+
 // Drag sideways on touchscreens; vertical gestures are reserved for scrolling.
 // The caller controls the lifetime and can rotate the bust by an angle in radians.
-export function createPortrait(container,{reduced=false}={}) {
+export function createPortrait(container,{reduced=false,full=false,onActivate}={}) {
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'})
   const gl=renderer.getContext()
   const debug=gl.getExtension('WEBGL_debug_renderer_info')
   const software=debug && /swiftshader|llvmpipe|basic render/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL))
   const low=reduced || software || navigator.hardwareConcurrency<=4 || navigator.deviceMemory<=4
   const canvas=renderer.domElement
-  canvas.setAttribute('role','group')
-  canvas.setAttribute('aria-label','杨炜晨的三维肖像，拖动或按左右方向键旋转，按 Home 键复位')
+  canvas.setAttribute('role','button')
+  canvas.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight Enter Space Home')
+  canvas.setAttribute('aria-label','杨炜晨的三维肖像，拖动或按左右方向键旋转，点击或按回车互动，按 Home 键复位')
   canvas.tabIndex=0
   Object.assign(canvas.style,{display:'block',cursor:'grab',width:'100%',height:'100%',touchAction:'pan-y pinch-zoom',userSelect:'none'})
   const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(24,1,.5,25)
   renderer.shadowMap.enabled=!low
   renderer.shadowMap.type=THREE.VSMShadowMap
   const key=lightRig(scene,low)
-  const {bust,head}=makeBust(scene,low)
+  const {bust,head,express}=makeBust(scene,low)
+  const glints=makeGlints(scene)
+  const spill=new THREE.PointLight(0xff9f29,0,3,1)
+  scene.add(spill)
+  const exhibits=new Map()
+  const pointer=new THREE.Vector2(),gaze=new THREE.Vector2()
+  const pick=new THREE.Raycaster()
+  let name='reset',age=30,wink=30,side=1,framing=0,track=0,swapDelay=0
+  let smile=0,tilt=0,turn=0,nod=0
+  let nextBlink=3.62,blink=2,depth=10.72
+  let dirty=true
   container.appendChild(canvas)
   const start=-.245
   let yaw=start,target=start,pitch=0,pitchGoal=0,last=0,speed=0,lastDrag=-5000
   let raf=0,active=true,drag=null,destroyed=false,elapsed=0
+  // Keep screen resolution and facial animation decisions independent.
+  const quiet=reduced || (low && !full)
   function queue(){
     if(active && !document.hidden && !raf && !destroyed) raf=requestAnimationFrame(tick)
   }
@@ -506,11 +718,13 @@ export function createPortrait(container,{reduced=false}={}) {
     raf=0
     if(!active || document.hidden || destroyed) return
     const dragging=!!drag
-    const moving=dragging||abs(speed)>.002||abs(target-yaw)>.0005||abs(pitchGoal-pitch)>.0005
+    const performing=age<1.7||wink<1.23||blink<.31
+    const moving=dirty||performing||dragging||abs(speed)>.002||abs(target-yaw)>.0005||abs(pitchGoal-pitch)>.0005
     const delta=now-last
-    if(!moving && !low && delta<45){queue();return}
+    if(!quiet && !dirty && delta < (moving ? (low && !dragging ? 30 : 0) : (low ? 62 : 45))){queue();return}
     const dt=min(.083,delta/1000)
-    last=now; elapsed+=dt
+    last=now; elapsed+=dt; dirty=false
+    age+=dt; wink+=dt; blink+=dt
     if(!dragging && !reduced && abs(speed)>.002){
       target+=speed*dt
       speed*=exp(-6*dt)
@@ -518,21 +732,86 @@ export function createPortrait(container,{reduced=false}={}) {
     const response=(reduced||dragging)?1:1-exp(-15*dt)
     yaw=mix(yaw,target,response)
     pitch=mix(pitch,pitchGoal,response)
-    const idle=low||dragging?0:smooth((now-lastDrag-1600)/1800)
+    const lull=quiet||dragging?0:smooth((now-lastDrag-900)/1200)
+    const idle=lull*smooth((age-.8)/.52)
+    const show=exhibits.has(name)
+    const drift=quiet?0:elapsed
+    const ease=quiet?1:1-exp(-dt*10)
+    framing=mix(framing,show?1:0,ease)
+    const cast=show?1:0
+    const faceForward=smooth((cos(yaw)-.28)/.64)
+    track=mix(track,cast*faceForward,ease)
+    if(!dragging&&!quiet&&elapsed>nextBlink){
+      nextBlink=elapsed+3.51+.93*sin(elapsed*.83)
+      if(!performing)blink=0
+    }
+    const hello=name==='hello'
+    const helloPose=hello?(quiet?.68:smooth(age/.24)*(1-smooth((age-1.22)/.46))):0
+    const greeting=quiet?0:helloPose*(.193*bell(age-.51,0,.171,1)-.072*bell(age-.77,0,.15,1))
+    const winkPose=quiet?0:smooth(wink/.101)*(1-smooth((wink-.244)/.165))
+    const flash=quiet?0:smooth(wink/.145)*(1-smooth((wink-.678)/.39))
+    const closing=quiet?0:max(smooth(blink/.096)*(1-smooth((blink-.121)/.124)),
+      helloPose*.92*bell(age-.51,0,.079,1))
+    const left=max(closing,side<0?winkPose:0)
+    const right=max(closing,side>0?winkPose:0)
+    smile=mix(smile,max(helloPose,flash,track*.38),quiet?1:1-exp(-dt*16))
+    turn=mix(turn,-.361*track+.064*pointer.x*faceForward*(1-cast)+.061*helloPose,ease)
+    tilt=mix(tilt,helloPose*.122+flash*.081*side+.04*track,ease)
+    nod=mix(nod,greeting-.032*pointer.y*(1-cast)+track*(.061-.04*sin(drift*2.13)),quiet?1:1-exp(-dt*27))
+    const gazeSpeed=quiet?1:1-exp(-dt*13)
+    gaze.x=mix(gaze.x,mix(pointer.x*.059,-.069,track),gazeSpeed)
+    gaze.y=mix(gaze.y,mix(pointer.y*.036,-.018+.012*sin(drift*2.13),track),gazeSpeed)
+    express(gaze.x,gaze.y,left,right,smile)
     bust.rotation.set(pitch,yaw,0,'XYZ')
-    head.rotation.y=idle*.054*sin(elapsed*1.05)
-    head.rotation.x=idle*.017*sin(elapsed*1.56)
-    head.rotation.z=idle*.014*sin(elapsed*.94)
+    bust.position.x=.417*framing
+    head.rotation.set(nod+idle*.017*sin(elapsed*1.56),turn+idle*.038*sin(elapsed*1.05),
+      tilt+idle*.014*sin(elapsed*.94),'YXZ')
+    head.position.set(-.29*tilt,-.036*abs(nod),.24*nod)
+    camera.position.z=depth+framing*max(.34,11.16/camera.aspect-depth)
+    camera.lookAt(0,-.28,0)
+    // The object remains in world space while the visitor turns the character.
+    spill.intensity=0
+    for(const [id,item] of exhibits){
+      const chosen=name===id
+      const t=quiet?1:max(0,age-swapDelay)
+      const bounce=1-exp(-9.4*t)*cos(t*10.3)
+      // Let the previous miniature clear the sightline before the next enters.
+      const k=chosen?(quiet?1:bounce):quiet?0:item.scale.x*exp(-dt*19)
+      item.visible=k>.008
+      if(!item.visible) continue
+      item.scale.setScalar(max(.001,k))
+      const cycle=drift*2.13
+      const offset=chosen?-.31:.275
+      item.position.set(-1.471+.026*cos(cycle*.5),-.264+.123*sin(cycle)+offset*(1-k),.76)
+      const sparkle=id==='spark'
+      const roll=id==='key'&&chosen&&!quiet?tau*smooth((t-.046)/.803):0
+      item.rotation.set(
+        sparkle?.026+.072*cos(cycle*.68):.196+.155*cos(cycle*.68),
+        (sparkle?.154+.162*sin(cycle*.76):.179+.398*sin(cycle*.76))+(chosen?(1-k)*1.21:0)+roll,
+        id==='snow'?drift*.57:id==='key'?-.21+.145*sin(cycle):.103*sin(cycle))
+      if(chosen){
+        spill.position.copy(item.position)
+        spill.position.x+=.12
+        spill.position.z+=.25
+        spill.color.setHex(id==='snow'?0x7acfff:id==='spark'?0xffba44:0xff7a32)
+        spill.intensity=k*(sparkle?1.6+.38*sin(cycle*1.6):id==='snow'?1.23:.55)
+      }
+    }
+    const twinkle=min(wink,hello?age:30)
+    glints(show?-1.38:1.32,show?.31:.502,quiet?-1:twinkle)
     renderer.render(scene,camera)
-    if(!low || (moving && !reduced && !dragging)) queue()
+    const settling=abs(target-yaw)>.0005||abs(pitchGoal-pitch)>.0005||abs(speed)>.002
+    // Software rasterizers finish each gesture, then wait for fresh input.
+    if((!quiet && (!software || performing)) || (!reduced && !dragging && settling)) queue()
   }
   function measure() {
     const w=container.clientWidth,h=container.clientHeight
     if(!w || !h) return
-    renderer.setPixelRatio(min(window.devicePixelRatio||1,low?1.25:2,1400/max(w,h)))
+    renderer.setPixelRatio(min(window.devicePixelRatio||1,software?Math.min(1,440/max(w,h)):low?1.25:2,1400/max(w,h)))
     renderer.setSize(w,h,false)
     camera.aspect=w/h
-    camera.position.set(0,.05,max(10.72,8.3/camera.aspect))
+    depth=max(10.72,9.02/camera.aspect)
+    camera.position.set(0,.05,depth)
     camera.lookAt(0,-.28,0)
     camera.updateProjectionMatrix()
     queue()
@@ -547,7 +826,8 @@ export function createPortrait(container,{reduced=false}={}) {
   measure()
   function down(e){
     if(drag || e.button!==0 || !e.isPrimary) return
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,yaw,pitch}
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,yaw,pitch,moved:false}
+    pointer.set(0,0)
     canvas.setPointerCapture(e.pointerId)
     canvas.style.cursor='grabbing'
     speed=0; target=yaw;pitchGoal=pitch
@@ -555,7 +835,17 @@ export function createPortrait(container,{reduced=false}={}) {
     queue()
   }
   function move(e){
-    if(e.pointerId!==drag?.id) return
+    if(!drag){
+      if(quiet || e.pointerType!=='mouse') return
+      const box=canvas.getBoundingClientRect()
+      pointer.set(2*(e.clientX-box.left)/box.width-1,1-2*(e.clientY-box.top)/box.height)
+      dirty=true
+      queue()
+      return
+    }
+    if(e.pointerId!==drag.id) return
+    if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6) return
+    drag.moved=true
     const scale=tau/max(280,canvas.clientWidth*1.12)
     const next=drag.yaw+(e.clientX-drag.x)*scale
     const dt=max(8,e.timeStamp-drag.t)
@@ -567,11 +857,31 @@ export function createPortrait(container,{reduced=false}={}) {
   }
   function up(e){
     if(e.pointerId!==drag?.id) return
+    const tap=!drag.moved&&e.type==='pointerup'&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6
     if(e.timeStamp-drag.t>90 || e.type!=='pointerup') speed=0
     drag=null
     canvas.style.cursor='grab'
     lastDrag=performance.now()
     queue()
+    if(tap)tapAt(e)
+  }
+  function activate(direction=1){
+    side=direction
+    dirty=true
+    if(typeof onActivate==='function')onActivate()
+    else cue('hello')
+    wink=0
+    queue()
+  }
+  function tapAt(e){
+    const r=canvas.getBoundingClientRect()
+    pick.setFromCamera(new THREE.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),camera)
+    const hit=pick.intersectObject(bust,true)[0]
+    if(hit)activate(head.worldToLocal(hit.point).x<0?-1:1)
+  }
+  function leave(){
+    pointer.set(0,0)
+    if(!quiet)queue()
   }
   function rotate(delta){
     if(!Number.isFinite(delta))return
@@ -580,20 +890,38 @@ export function createPortrait(container,{reduced=false}={}) {
     lastDrag=performance.now()
     queue()
   }
-  function reset(){
-    // Find the nearest equivalent orientation after multiple complete turns.
-    target=yaw+Math.atan2(sin(start-yaw),cos(start-yaw))
+  function cue(next){
+    if(destroyed||!['hello','key','spark','snow','reset'].includes(next))return
+    if(!['hello','reset'].includes(next)&&!exhibits.has(next)){
+      const item=exhibit(next)
+      item.scale.setScalar(.001)
+      exhibits.set(next,item)
+      scene.add(item)
+    }
+    if(next==='reset'){wink=blink=30}
+    const selected=exhibits.get(next)
+    swapDelay=selected && next!==name && exhibits.has(name) ? .143 : 0
+    if(selected) selected.scale.setScalar(.001)
+    name=next
+    age=0
+    pointer.set(0,0)
+    dirty=true
+    // Take the shortest path to the new presentation angle after a long drag.
+    const direction=next==='hello'?-.089:start
+    target=yaw+Math.atan2(sin(direction-yaw),cos(direction-yaw))
     pitchGoal=0
     rotate(0)
   }
+  function reset(){cue('reset')}
   function keydown(e){
-    if(e.key==='ArrowLeft') rotate(-PI/6)
+    if(e.key==='Enter'||e.key===' '){if(!e.repeat)activate()}
+    else if(e.key==='ArrowLeft') rotate(-PI/6)
     else if(e.key==='ArrowRight') rotate(PI/6)
     else if(e.key==='Home') reset()
     else return
     e.preventDefault()
   }
-  const listeners={pointerdown:down,pointermove:move,pointerup:up,pointercancel:up,lostpointercapture:up,keydown,webglcontextrestored:queue}
+  const listeners={pointerleave:leave,pointerdown:down,pointermove:move,pointerup:up,pointercancel:up,lostpointercapture:up,keydown,webglcontextrestored:queue}
   for(const [key,fn] of Object.entries(listeners)) canvas.addEventListener(key,fn)
   document.addEventListener('visibilitychange',queue)
   function dispose(){
@@ -608,5 +936,5 @@ export function createPortrait(container,{reduced=false}={}) {
     renderer.dispose()
     canvas.remove()
   }
-  return {rotate,reset,dispose}
+  return {rotate,reset,dispose,cue}
 }
