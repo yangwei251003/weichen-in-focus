@@ -334,11 +334,50 @@ function pin(key){
   if(onlySaved)gallery()
   else refreshList()
 }
+// A short, independent tour. Switching stops never resets the gallery.
+const routeNotes=[
+  [1,'阳光变弱时，功率峰值会怎样移动？','在光伏曲线实验固定温度，只改变光照，比较两次曲线的峰顶。','10 项为软件仿真，其余 38 项仅供预习。未核对实物测量。'],
+  [5,'同一段声音，怎样排成三种光纹？','使用合成信号，保持输入不变，切换灯效看光纹如何传播。','画面为数字预演。实板、供电与外壳配合仍待实测。'],
+  [4,'储能策略的费用差，发生在哪一刻？','在公开案例中比较两种策略，回到同一个 15 分钟时段核对充放电。','线上案例只读，重算需要本机环境。示例电价无法证明实际收益。']
+]
+const stops=routeNotes.map(([id],index)=>{
+  const button=document.createElement('button')
+  button.textContent=num(index+1)+' '+projects[id].title
+  button.onclick=()=>visit(index)
+  $('#stops').append(button)
+  return button
+})
+function visit(index){
+  const [id,q,experiment,scope]=routeNotes[index]
+  const project=projects[id]
+  stops.forEach((s,j)=>s.setAttribute('aria-pressed',String(j===index)))
+  $('#tourImage').src=cover(id)
+  $('#tourImage').alt=project.title+' · '+project.slides[0]
+  $('#question').textContent=q
+  $('#experiment').textContent=experiment
+  $('#role').textContent=project.role
+  $('#scope').textContent=scope
+  $('#tryWork').href=project.url
+  $('#tryWork').textContent='打开'+project.title+' ↗'
+  $('#detailWork').onclick=e=>openProject(id,e.currentTarget)
+  $('#nextWork').textContent=index===routeNotes.length-1?'回到首站 ↺':'下一站 →'
+  $('#nextWork').onclick=()=>visit((index+1)%routeNotes.length)
+}
+$('#playThree').onclick=()=>{
+  const line=routeNotes.map(([id])=>projects[id])
+  tour(line[0],line)
+}
+function revealRoute(){
+  if(location.hash==='#engineering')$('#engineering').open=true
+}
+window.addEventListener('hashchange',revealRoute)
+revealRoute()
+visit(0)
 function gallery(reset=true){
   if(reset)page=1
   const query=search.value.toLowerCase().trim().split(/\s+/)
   const arr=onlySaved?chosen.map(k=>indexOfSlug.get(k)):sequenceList
-  filtered=arr.filter(p=>(!category||p.subject===category)&&(!access||access===(p.url?(p.url===p.repo?2:1):3))&&query.every(q=>corpus[p.id].includes(q)))
+  filtered=arr.filter(p=>(category==='八件精选'?p.id<original.length:!category||p.subject===category)&&(!access||access===(p.url?(p.url===p.repo?2:1):3))&&query.every(q=>corpus[p.id].includes(q)))
   const n=filtered.length,last=Math.max(1,Math.ceil(n/PER_PAGE))
   page=Math.min(last,page)
   const start=allAtOnce?0:(page-1)*PER_PAGE,stop=allAtOnce?n:Math.min(n,start+PER_PAGE)
@@ -375,10 +414,10 @@ function gallery(reset=true){
   })
   schedule()
 }
-filters(workFilters,subjects,type=>{category=type;tone('filter');gallery()})
+filters(workFilters,['八件精选',...subjects],type=>{category=type;tone('filter');gallery()})
 Array.from(workFilters.children).forEach((b,i)=>{
   const n=document.createElement('small')
-  n.textContent=num(i?projects.filter(p=>p.subject===subjects[i-1]).length:projects.length)
+  n.textContent=num(i?(i===1?original.length:projects.filter(p=>p.subject===subjects[i-2]).length):projects.length)
   b.append(n)
 })
 const channels=$$('#channel button')

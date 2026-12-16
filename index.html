@@ -79,6 +79,22 @@
  <div class="sectionHead"><div><small><svg class="asterisk" aria-hidden="true"><use href="#star"/></svg>01　 /　 PROJECT INDEX</small><h2>造物手记<sup id="count"></sup></h2></div>
   <div class="find"><label><svg aria-hidden="true"><use href="#search"/></svg><input type="search" id="searchbox" placeholder="搜索作品或关键词" aria-label="搜索作品或关键词" autocomplete="off"></label>
   <button id="tiles" aria-pressed="true" aria-label="图册视图"><svg aria-hidden="true"><use href="#grid"/></svg></button><button id="rows" aria-pressed="false" aria-label="列表视图"><svg aria-hidden="true"><use href="#list"/></svg></button></div></div>
+ <details id="engineering"><summary>工程面试三站　<span>电气实训台 → 叶序灯 → 能策</span></summary>
+   <div class="tourTop"><h3>工程三站</h3><div id="stops" role="group" aria-label="选择一站"></div></div>
+   <div class="tourBody">
+     <img id="tourImage" loading="lazy" alt="">
+     <div class="tourCopy">
+       <div aria-live="polite" aria-atomic="true">
+         <h4 id="question"></h4>
+         <dl><dt>复现</dt><dd id="experiment"></dd>
+         <dt>分工</dt><dd id="role"></dd>
+         <dt>边界</dt><dd id="scope"></dd></dl>
+       </div>
+       <div class="tourLinks"><a id="tryWork" target="_blank" rel="noopener"></a><button id="detailWork">看手记</button><button id="nextWork"></button></div>
+     </div>
+   </div>
+    <button id="playThree">连续体验三站互动 ↗</button>
+ </details>
  <div id="workFilters" class="filters" role="group" aria-label="作品分类"></div>
  <div id="archiveTools">
  <div id="channel" class="tags" role="group" aria-label="入口类型"><button aria-pressed="true">所有入口</button><button aria-pressed="false">有主页</button><button aria-pressed="false">仅仓库</button><button aria-pressed="false">站内演示</button></div>
