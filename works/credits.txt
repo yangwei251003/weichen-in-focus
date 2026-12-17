@@ -1,16 +1,18 @@
 # 作品来源与许可
 
+另有 15 项见[延伸展区与原始许可](https://github.com/yangwei251003/weichen-in-focus/blob/main/EXTRA-CREDITS.md)，补充 75 项见[作品与原图出处](https://github.com/yangwei251003/weichen-in-focus/blob/main/CATALOG-CREDITS.md)。
+
 本站展示杨炜晨在 GitHub 账号 [yangwei251003](https://github.com/yangwei251003) 发布的作品。项目截图、模型和演示内容的来源如下。各项目的第三方软件及资料仍按各自许可使用，本站源码许可不改变它们的归属。
 
 | 作品 | 预览 | 原始仓库及版本 |
 | --- | --- | --- |
 | 动效观察室 · KEYFORM K75 | [在线体验](https://yangwei251003.github.io/motion-observatory/) | [motion-observatory · 430fd678](https://github.com/yangwei251003/motion-observatory/tree/430fd678585424b64e442b17dc781e1d480e81f1) |
 | 电气实训台 · Fieldwork Lab | [在线体验](https://yangwei251003.github.io/dianqi-practice-lab/) | [dianqi-practice-lab · e6e08e55](https://github.com/yangwei251003/dianqi-practice-lab/tree/e6e08e553d201ced95da7558f947c0f589ec6677) |
-| 泡泡蛙 · 校园漫游 | [在线体验](https://yangwei251003.github.io/pond-skip/) | [pond-skip · 665f7169](https://github.com/yangwei251003/pond-skip/tree/665f7169dc85dc6e6c6f149b6e40d906e34721b8) |
+| 泡泡蛙 · 校园漫游 | [在线体验](https://yangwei251003.github.io/motion-observatory/frog/) | [pond-skip · a78f6dd8](https://github.com/yangwei251003/motion-observatory/tree/a78f6dd82de76cad46e8b1f12a994b7774d559d4/cases/pond-skip) |
 | 能策 Pilot | [在线体验](https://yangwei251003.github.io/nengce-pilot/) | [nengce-pilot · 5859d5fc](https://github.com/yangwei251003/nengce-pilot/tree/5859d5fc7411857b6636bcaa3557a990f028b2b9) |
 | 算法奇境 · Algorithm Wonderland | [在线体验](https://yangwei251003.github.io/algorithm-wonderland/) | [algorithm-wonderland · 06b7cdaf](https://github.com/yangwei251003/algorithm-wonderland/tree/06b7cdaf487c9dfbcc750a260cad35f0ce42a99d) |
 | PHYLLO · 声音生长成光 | [在线体验](https://yangwei251003.github.io/phyllotaxis/) | [phyllotaxis · f72dbe0a](https://github.com/yangwei251003/phyllotaxis/tree/f72dbe0adc4e0acfc3f3b13f6699e39ccc28d38e) |
-| 雪花为什么有六个角 | [在线体验](https://yangwei251003.github.io/snowflake-hexagon-film/) | [snowflake-hexagon-film · 2dc0cb77](https://github.com/yangwei251003/snowflake-hexagon-film/tree/2dc0cb7759d2c544aac13c98d37c8d0999cd33cc) |
+| 雪花为什么有六个角 | [在线体验](https://yangwei251003.github.io/science-animation-skill-lab/cases/snowflake-hexagon-film/) | [snowflake-hexagon-film · b0e081ba](https://github.com/yangwei251003/science-animation-skill-lab/tree/b0e081ba77d10cc04025a49c7944474ebfacb939/cases/snowflake-hexagon-film) |
 | 弈间 · 围棋研习室 | [在线体验](https://yangwei251003.github.io/liberty-go-dojo/) | [liberty-go-dojo · 948bfd61](https://github.com/yangwei251003/liberty-go-dojo/tree/948bfd617e483a5ba187557494c2e17ae8a32b4c) |
 
 能策 Pilot 的钢厂负荷图表使用 V E, S., Shin, C., & Cho, Y. (2021). [Steel Industry Energy Consumption](https://doi.org/10.24432/C52G8C), UCI Machine Learning Repository, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。原项目将 15 分钟能量转换为平均功率，使用示例电价与储能参数回放。
