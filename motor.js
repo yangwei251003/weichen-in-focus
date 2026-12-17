@@ -255,5 +255,12 @@ export function mountDrive(root,{tone,simple,onSignal}){
   })
   preference.observe(document.documentElement,{attributeFilter:['class']})
   labels();draw()
-  return {toggle:()=>play.click(),setRate}
+  function run(start){
+    settle()
+    playing=start
+    clicks=0
+    labels()
+    schedule()
+  }
+  return {toggle:()=>play.click(),setRate,run}
 }

@@ -1,3 +1,4 @@
+import {buildAirspace} from './airspace.js'
 import {rigAircraft} from './aircraft.js'
 import * as THREE from 'three'
 import { makeMiniature, miniatureNames } from './portrait-props.js'
@@ -740,7 +741,17 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
   const key=lightRig(scene,low)
   const {bust,head,express}=makeBust(scene,low)
   const glints=makeGlints(scene)
-  let aircraft=null,flight=null
+  let aircraft=null,flight=null,airspace=null
+  function openSky(node){
+    if(!aircraft)return
+    if(!airspace)airspace=buildAirspace(node,aircraft,canvas,camera,lightRig,low,()=>{
+      // Update the original canvas on the transfer frame too. Otherwise a
+      // throttled portrait can leave a second aircraft behind for one frame.
+      if(active&&!destroyed)renderer.render(scene,camera)
+    })
+    home()
+    return airspace
+  }
   const defaultLabel=canvas.getAttribute('aria-label')
   function setFlight(data){
     if(destroyed)return
@@ -781,12 +792,34 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
   // Keep screen resolution and facial animation decisions independent.
   const quiet=reduced
   const onDemand=software||(low&&!full)
+  // Once the portrait leaves the viewport, reuse its renderer for a small
+  // live view of the very same head rig. Only draw a 120px square, at 15–24fps.
+  const copilot=new THREE.PerspectiveCamera(24,1,.5,25)
+  const remote=()=>!active&&flight?.trip?.feed&&!flight.trip.suspended
+  function renderCrew(feed){
+    const dpr=renderer.getPixelRatio()
+    const side=min(120,canvas.width,canvas.height),s=side/dpr
+    const x=bust.position.x
+    copilot.position.set(x,.1,8.35)
+    copilot.lookAt(x,-.15,0)
+    renderer.setScissorTest(true)
+    renderer.setScissor(0,0,s,s)
+    renderer.setViewport(0,0,s,s)
+    renderer.render(scene,copilot)
+    renderer.setScissorTest(false)
+    renderer.setViewport(0,0,canvas.width/dpr,canvas.height/dpr)
+    const ctx=feed.getContext('2d')
+    ctx.clearRect(0,0,120,120)
+    ctx.drawImage(canvas,0,canvas.height-side,side,side,0,0,120,120)
+    feed.hidden=false
+  }
   function queue(){
-    if(active && !document.hidden && !raf && !destroyed) raf=requestAnimationFrame(tick)
+    if((active||remote()) && !document.hidden && !raf && !destroyed) raf=requestAnimationFrame(tick)
   }
   function tick(now) {
     raf=0
-    if(!active || document.hidden || destroyed) return
+    if((!active&&!remote())||document.hidden||destroyed)return
+    if(remote()&&now-last<(low?66:41))return
     const dragging=!!drag
     const performing=age<1.7||wink<1.23||blink<.31||reaction<1.42||hintAge<1.95||abs(goal-level)>.003||
       (onDemand&&now-lastLook<1800)||rest<.65
@@ -892,20 +925,26 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
       sun=mix(sun,solar||light||name==='spark'?level:.42+.36*pulse,quiet||solar?1:ease)
     }else{
       const {lift,power,impulse,attention,dir,time}=flight
+      const watchFlight=flight.trip
+      const reach=watchFlight?.mix||0
+      const joy=quiet?0:watchFlight?.cheer||0
+      const followX=remote()?watchFlight.pan*(1-joy):watchFlight?.lookX||0
+      const followY=remote()?watchFlight.skyY*(1-joy):watchFlight?.lookY||0
       const chase=dragging?.55:1-.82*toVisitor
       const lean=quiet?0:impulse
       const watch=.22+.78*chase
-      const aim=-.66+.94*lift
+      const aim=mix(-.66+.94*lift,followY,reach)
       // The pupils saccade first, then the face and finally the shoulders.
       eyeY=mix(eyeY,aim,quiet?1:1-exp(-dt*19))
-      gaze.x=mix(gaze.x,-.078*chase+.016*dir*lean,gazeSpeed)
+      gaze.x=mix(gaze.x,mix(-.078*chase+.016*dir*lean,.08*followX,reach),gazeSpeed)
       gaze.y=mix(gaze.y,(-.032+.062*eyeY)*watch,gazeSpeed)
       const follow=quiet?1:1-exp(-dt*6)
-      turn=mix(turn,-.58*chase+.13*lean*dir,follow)
-      tilt=mix(tilt,.095+.12*lift-.12*lean,follow)
-      nod=mix(nod,.305-.397*lift-.155*lean+.025*sin(time*2.1),follow)
-      smile=mix(smile,min(1,.16+.7*lift+.32*attention),quiet?1:1-exp(-dt*13))
-      raise=mix(raise,min(1,.36*power+.69*attention),ease)
+      turn=mix(turn,mix(-.58*chase+.13*lean*dir,.62*followX,reach),follow)
+      tilt=mix(tilt,remote()?.105*followX+.16*joy:.095+.12*lift-.12*lean,follow)
+      nod=mix(nod,mix(.305-.397*lift-.155*lean,-.38*followY,reach)+.025*sin(time*2.1),follow)
+      const grin=remote()?.33+.27*power+.41*joy:.16+.7*lift+.32*attention
+      smile=mix(smile,min(1,grin),quiet?1:1-exp(-dt*13))
+      raise=mix(raise,min(1,.36*power+.69*attention+.43*reach),ease)
       focus=mix(focus,(1-lift)*.65+.25*attention,ease)
       sun=.32+power*.54
     }
@@ -996,11 +1035,11 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
       spill.position.y+=.12
       spill.position.z+=.12
       spill.color.setHex(flight.dir>0?0xffbb73:0x7bdeff)
-      spill.intensity=.035+.14*flight.power
+      spill.intensity=(.035+.14*flight.power)*(1-(flight.trip?.mix||0))
     }
     const twinkle=min(wink,motion==='discover'&&!board&&!cost?reaction:30,hello?age:30)
     glints(show?-1.38:1.32,show?.31:.502,quiet?-1:twinkle)
-    if(!low&&(quiet||dragging||now-shadowAt>(moving?42:155))){
+    if(!remote()&&!low&&(quiet||dragging||now-shadowAt>(moving?42:155))){
       if(key.shadow.camera.left!==(flight?-4.3:-2.1)){
         Object.assign(key.shadow.camera,{left:flight?-4.3:-2.1,right:flight?4.3:2.1})
         key.shadow.camera.updateProjectionMatrix()
@@ -1008,7 +1047,11 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
       renderer.shadowMap.needsUpdate=true
       shadowAt=now
     }
-    renderer.render(scene,camera)
+    if(remote())renderCrew(flight.trip.feed)
+    else{
+      if(flight?.trip?.feed)flight.trip.feed.hidden=true
+      renderer.render(scene,camera)
+    }
     const settling=abs(target-yaw)>.0005||abs(pitchGoal-pitch)>.0005||abs(speed)>.002
     // Software rasterizers finish each gesture, then wait for fresh input.
     if(!quiet&&(!onDemand||performing||!dragging&&settling))queue()
@@ -1028,6 +1071,7 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
   const sizes=new ResizeObserver(measure)
   const seen=new IntersectionObserver(entries=>{
     active=entries[0].isIntersecting
+    dirty=true
     queue()
   })
   sizes.observe(container)
@@ -1266,11 +1310,12 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
     sizes.disconnect();seen.disconnect()
     for(const [key,fn] of Object.entries(listeners)) canvas.removeEventListener(key,fn)
     document.removeEventListener('visibilitychange',queue)
+    airspace?.dispose()
     releaseMeshes(scene)
     exhibits.clear()
     key.shadow.dispose()
     renderer.dispose()
     canvas.remove()
   }
-  return {rotate,reset,dispose,cue,hint,react,setFlight}
+  return {rotate,reset,dispose,cue,hint,react,setFlight,openSky}
 }

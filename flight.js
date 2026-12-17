@@ -8,7 +8,7 @@ export function connectFlight({character,simple,tone}){
   const throttle=el('#throttle'),readout=el('#flightStrip output')
   const frame={time:0,lift:0,power:0,dir:1,step:0,wake:0,impulse:0,attention:0,angle:0,moving:false}
   let drive,command,raf=0,last=0,velocity=0,climb=0,airborne=false
-  const toggle=()=>drive.toggle()
+  const toggle=()=>{if(!frame.trip)drive.toggle()}
   const refresh=()=>{if(home.contains(status))character()?.setFlight(frame)}
   button.onclick=toggle
   throttle.oninput=()=>drive.setRate(+throttle.value)
@@ -17,20 +17,50 @@ export function connectFlight({character,simple,tone}){
     const {playing,dir}=command
     const stage=playing?(dir*velocity<-.03?'换向':frame.lift<.5?'起飞':dir<0?'反转演示':'悬停'):
       frame.lift>.008?'降落':frame.power>.04?'停桨':'待机'
+    if(frame.trip)return
     if(stage!==status.textContent){
       status.textContent=stage
       status.classList.toggle('live',stage!=='待机')
     }
   }
+  const active=()=>!document.hidden&&(frame.trip?!frame.trip.suspended:command.visible)
   function schedule(){
-    if(!raf&&command.visible)raf=requestAnimationFrame(tick)
+    if(!raf&&active())raf=requestAnimationFrame(tick)
+  }
+  function wake(){
+    if(active())schedule()
+    else{
+      cancelAnimationFrame(raf)
+      raf=last=0
+      rotorAudio(0)
+    }
+  }
+  document.addEventListener('visibilitychange',wake)
+  function begin(trip){
+    frame.trip=trip
+    drive.run(true)
+    schedule()
+  }
+  function end(hard=false){
+    frame.trip=null
+    drive.run(false)
+    if(hard){
+      velocity=climb=frame.lift=frame.power=frame.attention=frame.impulse=0
+      airborne=frame.moving=false
+      rotorAudio(0)
+    }
+    label()
+    refresh()
+    schedule()
   }
   function tick(t){
     raf=0
     const quiet=simple(),{rate,dir,playing}=command
+    if(quiet&&frame.trip&&last&&t-last<42){schedule();return}
     const dt=last?Math.min(.08,(t-last)*.001):.016
     last=t
-    const target=playing?dir*(.20+.39*rate):0
+    const thrust=frame.trip?.mix||0
+    const target=playing?dir*((.20+.39*rate)*(1-thrust)+thrust*(.52+.46*(frame.trip?.speed||0))):0
     // Ease through zero before changing the counter-rotating pairs' direction.
     velocity+=(target-velocity)*(quiet?1:1-Math.exp(-dt*(playing?4.6:2.7)))
     if(Math.abs(velocity)<.004&&!playing)velocity=0
@@ -60,10 +90,11 @@ export function connectFlight({character,simple,tone}){
     }
     frame.moving=!quiet&&(playing||!!velocity||frame.lift>0||frame.impulse>.01||frame.attention>.025)
     if(!playing&&!frame.moving)frame.impulse=frame.attention=0
+    frame.trip?.advance(dt,frame)
     label()
     refresh()
-    rotorAudio(frame.power,frame.dir)
-    if(frame.moving)schedule()
+    rotorAudio(frame.power,frame.dir,frame.trip)
+    if(frame.moving||frame.trip)schedule()
     else last=0
   }
   function receive(next){
@@ -84,12 +115,7 @@ export function connectFlight({character,simple,tone}){
         frame.attention=1
       }
     }
-    if(!next.visible){
-      if(raf)cancelAnimationFrame(raf)
-      raf=last=0
-      rotorAudio(0)
-      return
-    }
+    if(!active()){wake();return}
     if(!next.playing&&moved){
       const delta=(next.mechanical-prev.mechanical)*Math.PI/180
       frame.angle+=Math.atan2(Math.sin(delta),Math.cos(delta))
@@ -99,5 +125,5 @@ export function connectFlight({character,simple,tone}){
     frame.step=next.step
     if(change||moved||stepped||!prev?.visible||next.playing)schedule()
   }
-  return {receive,toggle,refresh,attach:d=>{drive=d}}
+  return {receive,toggle,refresh,begin,end,wake,attach:d=>{drive=d}}
 }

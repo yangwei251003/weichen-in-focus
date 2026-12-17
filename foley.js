@@ -315,7 +315,9 @@ function startRotors(){
   const {ctx,buses}=graph
   const mix=ctx.createGain(),sources=[],bands=[]
   mix.gain.value=0
-  mix.connect(buses.material)
+  const pan=ctx.createStereoPanner?.()
+  if(pan)mix.connect(pan).connect(buses.material)
+  else mix.connect(buses.material)
   for(const [ratio,amount] of [[.989,.43],[1.012,.37],[2.02,.19],[3.98,.072]]){
     const osc=ctx.createOscillator(),gain=ctx.createGain()
     gain.gain.value=amount
@@ -334,17 +336,22 @@ function startRotors(){
   air.connect(filter).connect(mix)
   sources.push(air)
   for(const s of sources)s.start()
-  return {ctx,mix,bands,filter,sources}
+  return {ctx,mix,bands,filter,sources,pan}
 }
-export function rotorAudio(power,dir=1){
+export function rotorAudio(power,dir=1,flight=null){
   if(power<.016||!volume||mode==='off'||graph?.ctx.state!=='running'||document.hidden){
     stopRotors()
     return
   }
   if(!rotor)rotor=startRotors()
   const {ctx,bands,mix,filter}=rotor,now=ctx.currentTime
-  const pitch=62+159*power
+  const travel=flight?.mix||0,speed=(flight?.speed||0)*travel
+  const near=flight?.near||0
+  if(rotor.pan)glideTo(rotor.pan.pan,(flight?.pan||0)*travel*.77,now,.075)
+  const pitch=(62+159*power)*(1+travel*(flight?.doppler||0)*.066)
   for(const {osc,ratio} of bands)glideTo(osc.frequency,pitch*ratio,now,.046)
-  glideTo(filter.frequency,(dir>0?475:330)+1330*power,now,.065)
-  glideTo(mix.gain,(mode==='light'?.019:.066)*Math.pow(power,.78),now,.048)
+  glideTo(filter.frequency,(dir>0?475:330)+1330*power+820*speed,now,.065)
+  // Pull back the motor when hovering over a work or sounding a waypoint.
+  const trim=db(travel*(-5+near*3+speed*3.5-(flight?.duck||0)*5))
+  glideTo(mix.gain,trim*(mode==='light'?.019:.066)*Math.pow(power,.78),now,.048)
 }

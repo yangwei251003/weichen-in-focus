@@ -1,0 +1,133 @@
+/* A pair of flight controls styled like the black keys of the opening work. */
+#flyNav,#homeBase #flyAway{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:640;white-space:nowrap}
+#flyNav{font-size:14px;min-height:40px}
+#flyNav svg,#flyAway svg{width:23px;height:23px;color:#c34415;transition:transform .27s}
+#flyNav:hover svg,#flyAway:hover svg{transform:translateY(-2px) rotate(-14deg)}
+#flyNav[aria-expanded=true] svg{color:var(--accent);transform:rotate(45deg)}
+#homeBase #flyAway{background:#28231f;color:#fff8eb;border-radius:40px;padding:0 18px;height:40px;font-size:14px}
+#homeBase #flyAway svg{color:#ff925c;width:20px;height:20px}
+#homeBase .guideText>span,#dock #flyAway{display:none}
+#homeBase .guideText{justify-content:center;gap:clamp(20px,3vw,48px);padding:10px 4% 14px}
+#homeBase .figure:has(#flyAway[aria-expanded=true]) .figureTools{opacity:.45}
+#flyAway[aria-expanded=true]{pointer-events:none}
+#sky{position:fixed;inset:0;z-index:9;pointer-events:none;isolation:isolate;color:#fff7eb}
+#airLayer{position:absolute;inset:0;overflow:hidden}
+#airFrame,#airLens,#airShadow,#airPlan{position:absolute;left:0;top:0}
+#airFrame{will-change:transform;visibility:hidden}
+#airLens canvas,#airPlan{display:block;transform:translate(-50%,-50%)}
+#airShadow{translate:-50% -50%;height:49px;background:radial-gradient(closest-side,#33190559,transparent);width:183px}
+#airPlan{width:76px;height:76px;color:#443329;filter:drop-shadow(0 0 2px #fff)}
+#wakeTrail{display:block;width:100%;height:100%}
+#airDock{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:96vw;font-size:14px}
+#airDock button,#stick{pointer-events:auto}
+#stick,.flightDeck,#pilotHint{
+  background:linear-gradient(140deg,#37312cfa,#191917f7);
+  border:1px solid #fff3d633;box-shadow:0 9px 30px #170f0629,0 1px 3px #24170224,inset 0 1px #fff1db14;
+  isolation:isolate
+}
+#pilotHint{margin:0;position:absolute;left:50%;bottom:calc(100% + 10px);translate:-50% 0;white-space:nowrap;letter-spacing:.02em;
+  border-radius:60px;font-size:12px;font-weight:510;padding:7px 15px;color:#fff6e8;transition:opacity .35s}
+#pilotHint span:last-child{display:none}
+#pilotHint.faded{opacity:0}
+#stick{position:relative;border-radius:50%;flex:none;cursor:grab;touch-action:none;width:84px;height:84px;
+  background:radial-gradient(circle at 45% 68%,#4a4239,#241f1afa 65%,#363029)}
+#stick svg{position:absolute;width:100%;height:100%;left:0;top:0;color:#e1dbd3;stroke-width:1.5}
+#stick circle{stroke:#e6cfaf30;stroke-width:1}
+#stick circle+circle{stroke-dasharray:1 6}
+#stick path{stroke:#ff9668;stroke-width:2.5}
+#stick:focus-visible{outline:3px solid #e4602f;outline-offset:3px}
+#stick i{position:absolute;left:50%;top:50%;width:36%;height:36%;margin:-18%;border-radius:50%;background:linear-gradient(160deg,#ff9961,#fc632f 70%);border:1px solid #fa8749;box-shadow:0 3px #a04019,0 4px 9px #0c050b91,inset 0 2px 1px #ffe4bc70}
+#stick i:before{content:"";position:absolute;inset:28%;border-radius:inherit;box-shadow:0 1px 1px #ffbc87,inset 0 1px 2px #833b1b66}
+#stick.active{cursor:grabbing;border-color:#ff925c}
+.flightDeck{position:relative;overflow:hidden;display:flex;align-items:center;min-height:73px;gap:16px;padding:10px 12px 11px 24px;border-radius:24px;white-space:nowrap}
+.skyRead{width:clamp(162px,16vw,244px);min-width:0}
+.skyRead>div{display:flex;align-items:center;gap:7px;line-height:18px;font-size:12px;color:#f4c59f}
+.skyRead i{width:6px;height:6px;border-radius:50%;background:#ff804f;box-shadow:0 0 0 3px #ff784121}
+#pilotMark{font:520 10px var(--mon);color:#d3c7b8;margin-left:3px;letter-spacing:.07em}
+#skyTitle{display:block;color:#fffaf3;max-width:100%;font:650 16px/1.74 var(--book);text-align:left;overflow:hidden;text-overflow:ellipsis}
+#skyTitle:not(:disabled):hover{color:#ffbb86}
+#airDock button:disabled{cursor:default}
+#skyMeter{position:absolute;bottom:0;left:0;height:2px;width:100%;background:#fcd19a18}
+#skyMeter i{display:block;width:100%;height:100%;background:#ff8852;transform-origin:left}
+.flyControls{display:flex;align-items:center;gap:5px}
+.flyControls button{display:flex;justify-content:center;align-items:center;gap:5px;font-size:13px;border-radius:60px;min-width:40px;height:42px;padding:0 11px;transition:background .2s}
+#flyExit{padding:0}
+#flyExit svg{width:17px;height:17px;color:#e7dac8}
+#flyAuto svg{width:18px;height:18px;stroke-width:2.35}
+#flyAuto[data-manual=true] svg path:first-child,#flyAuto:not([data-manual=true]) svg path:last-child{display:none}
+#flyHome{background:#ff824c;color:#291306;font-weight:710;margin-left:5px;padding:0 16px}
+#flyCam[aria-pressed=true]{color:#ff9960;background:#ffdfb815}
+@media(hover:hover){
+  .flyControls button:hover{background:#fff2}#flyHome:hover{background:#ffab74}
+}
+@media(max-width:1240px){#flyNav span{display:none}#flyNav{min-width:32px}}
+@media(min-width:961px) and (max-width:1050px){.extras{gap:8px}#tour{font-size:0;gap:0}}
+@media(max-width:750px),(pointer:coarse){
+  #pilotHint span:first-child{display:none}#pilotHint span:last-child{display:block}
+  #stick{width:104px;height:104px}
+}
+@media(max-width:750px){
+  #flyNav svg{height:21px;width:21px}
+  #homeBase .guideText{padding:6px 4% 8px;gap:28px}
+  #homeBase #flyAway{height:35px;font-size:13px;padding:0 14px}
+  #homeBase #resume{font-size:13px}
+  #airDock{width:min(96vw,458px);gap:10px;bottom:max(12px,env(safe-area-inset-bottom));justify-content:space-between}
+  #pilotHint{bottom:calc(100% + 6px)}
+  #stick{width:clamp(90px,27.5vw,112px);height:auto;aspect-ratio:1}
+  .flightDeck{flex:1;min-width:0;display:block;border-radius:22px;padding:10px 10px 9px}
+  .skyRead{width:auto;padding:0 7px}
+  #skyTitle{font-size:15px}
+  .flyControls{gap:2px;justify-content:space-between;margin-top:3px}
+  .flyControls button{height:39px;padding:0;min-width:39px}
+  .flyControls span{display:none}
+  #flyHome{padding:0 13px;margin-left:0}
+}
+@media(min-width:351px) and (max-width:436px){
+  .bar nav{gap:clamp(10px,calc(15vw - 42px),20px);font-size:12px}
+  .brand img{width:29px;height:29px}
+  .bar .brand{font-size:14px}
+}
+@media(max-width:362px){
+  .bar .brand span{display:none}
+  .flightDeck{padding:7px 5px}#airDock{gap:6px}
+  .flyControls button{min-width:36px;height:37px}
+  #flyHome{padding:0 10px}
+  #flyHome svg{display:none}
+  #pilotMark{font-size:9px}
+}
+@media(max-height:510px){
+  #airDock{bottom:5px;width:auto;gap:8px}
+  #airDock .flightDeck{display:flex;gap:5px;padding:4px 9px;min-height:56px}
+  #stick{width:66px;height:66px}#pilotHint{display:none}
+  .skyRead{width:min(30vw,165px)}
+  .flyControls button{height:37px;min-width:36px;padding:0 5px}
+  .flyControls span{display:none}
+  #flyHome{padding:0 12px}
+  #skyTitle{font-size:13px}
+}
+html.simple #pilotHint,html.simple #flyNav svg,html.simple #flyAway svg{transition:none}
+#skyFinder{
+  --line:linear-gradient(#ed622d,#ed622d);
+  position:absolute;
+  background:var(--line) top left,var(--line) top right,var(--line) bottom left,var(--line) bottom right,
+    var(--line) top left,var(--line) top right,var(--line) bottom left,var(--line) bottom right;
+  background-size:17px 2px,17px 2px,17px 2px,17px 2px,2px 17px,2px 17px,2px 17px,2px 17px;
+  background-repeat:no-repeat;filter:drop-shadow(0 0 2px #fff7e6c9)
+}
+#skyTitle:not(:disabled){padding-right:21px;position:relative}
+#skyTitle:not(:disabled):after{content:'↗';position:absolute;right:0;top:0;font-family:var(--sans);color:#ff955c}
+#skyTitle:disabled{opacity:.92;color:inherit}
+#airDock:has(#stick:focus-visible) #stick{outline:2px solid #f87e44;outline-offset:2px}
+.skyRead{position:relative}
+#crewFeed{position:absolute;left:0;top:50%;translate:0 -50%;border-radius:50%;width:54px;height:54px;background:radial-gradient(circle at 48% 37%,#fff8e5,#e6b28a);border:1px solid #fff1c9}
+.skyRead:has(#crewFeed:not([hidden])){padding-left:65px}
+@media(min-width:751px){.skyRead{width:clamp(218px,19.5vw,305px)}}
+@media(max-width:750px){
+  #crewFeed{width:43px;height:43px;left:4px}
+  .skyRead:has(#crewFeed:not([hidden])){padding-left:56px}
+}
+@media(max-width:360px),(max-height:510px){
+  #crewFeed{width:37px;height:37px}
+  .skyRead:has(#crewFeed:not([hidden])){padding-left:44px}
+  .skyRead:has(#crewFeed:not([hidden])) #pilotMark{display:none}
+}

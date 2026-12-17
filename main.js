@@ -1,3 +1,4 @@
+import { initVoyage } from './voyage.js'
 import { connectFlight } from './flight.js'
 import { mountDrive } from './motor.js'
 import './motor.css'
@@ -1063,9 +1064,12 @@ function perform(){
   if(tourRoom.open)session?.advance()
   else tour(recent)
 }
-async function mount(){
-  if(character||loading)return
-  loading=true
+function mount(){
+  if(character)return
+  if(!loading)loading=mountPortrait().finally(()=>{loading=null})
+  return loading
+}
+async function mountPortrait(){
   try{
     const {createPortrait}=await import('./portrait.js')
     character=createPortrait(holder,{reduced:simple,full:requestedMotion==='full',onActivate:()=>explain(),onProp:perform,onAircraft:flight.toggle})
@@ -1083,7 +1087,7 @@ async function mount(){
     retry.textContent='静态肖像 · 重试 3D'
     retry.onclick=()=>{holder.replaceChildren();holder.nextElementSibling.hidden=false;mount()}
     holder.append(retry)
-  }finally{loading=false}
+  }
 }
 const menu=()=>selectProject.innerHTML=walk.map((p,i)=>'<option value="'+i+'">'+edition(p)+'　'+esc(p.title)+'</option>').join('')
 function browse(delta){pick((turn+delta+walk.length)%walk.length)}
@@ -1246,6 +1250,7 @@ $('#tour').onclick=()=>tour(scrollY<stage.offsetHeight*.58?featured[current]:rec
 $('.hostFace').onclick=()=>tour(featured[current])
 $('#resume').onclick=()=>tour(recent)
 welcome(recent)
+const voyage=initVoyage({flight,crew:()=>character,prepare:mount,simple:()=>simple,tone,finish,hideMixer})
 const observer=new IntersectionObserver(entries=>{
   if(entries.some(e=>e.isIntersecting)){observer.disconnect();mount()}
 },{rootMargin:'480px'})
@@ -1255,6 +1260,7 @@ gallery()
 goToView()
 pref.addEventListener('change',()=>{
   if(['full','reduced'].includes(requestedMotion))return
+  voyage.cancel()
   simple=pref.matches||light
   document.documentElement.classList.toggle('simple',simple)
   if(simple)finish()

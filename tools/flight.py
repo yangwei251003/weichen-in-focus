@@ -50,6 +50,11 @@ with sync_playwright() as pw:
             return p.evaluate('testAudio()')
         def silent():
             p.wait_for_function('motors.size===0')
+        # The canvas loads within a 480px margin. Wait until the bench
+        # enters view before observing its first (automatic) lap.
+        p.wait_for_selector('#driveLab[data-visible="true"]')
+        p.wait_for_function("document.querySelector('#driveLab').getBoundingClientRect().top<innerHeight")
+        p.wait_for_function("document.querySelector('#lesson').getAttribute('aria-pressed')==='true' || document.querySelector('#flightStatus').textContent!=='待机'", timeout=12000)
         if is_on():click('#liftOff')
         status('待机')
         p.wait_for_timeout(360)

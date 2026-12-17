@@ -5,9 +5,13 @@
 <meta name="theme-color" content="#f7f6f2"><title>杨炜晨 · 个人作品集 | Weichen Yang</title>
 <link rel="icon" href="./face.svg"><link rel="preload" as="image" href="./art/board.webp" fetchpriority="high">
 <link rel="stylesheet" href="./font.css"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./edition.css"><link rel="stylesheet" href="./third.css">
-<link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./flight.css">
+<link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./flight.css"><link rel="stylesheet" href="./voyage.css">
 </head><body>
 <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="airIcon" viewBox="0 0 32 32">
+  <g stroke-width="2"><circle cx="7" cy="7" r="5"/><circle cx="25" cy="7" r="5"/><circle cx="7" cy="25" r="5"/><circle cx="25" cy="25" r="5"/><path d="M7 7l18 18M25 7 7 25"/></g>
+  <rect x="12" y="10" width="8" height="12" rx="3" stroke="none" fill="currentColor"/><path d="M15 13h2" stroke="#ffede2"/>
+ </symbol>
  <symbol id="star" viewBox="0 0 32 32"><path d="M16 2v28M2 16h28M6.1 6.1 26 26M6.1 26 26 6.1" stroke-width="4.9" stroke-linecap="round"/></symbol>
  <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
@@ -36,7 +40,7 @@
  <div class="bar wrap">
   <a class="brand" href="#top" aria-label="杨炜晨 · 首页"><img src="./face.svg" width="51" height="51" alt=""><span>杨炜晨<small>WEICHEN YANG</small></span></a>
   <nav aria-label="主导航"><a href="#works" class="on">作品</a><a href="#honors">荣誉</a><a href="#about">关于我</a></nav>
-  <div class="extras"><button id="tour" aria-label="杨炜晨的 3D 导览"><img data-hd="./art/guide.webp" src="./previews/guide.webp?inline" alt="">带我逛逛</button><button id="audio" aria-label="开启交互音效" aria-pressed="false" title="开启交互音效"><i></i><i></i><i></i><i></i><i></i></button>
+  <div class="extras"><button id="flyNav" aria-label="无人机飞行导览" title="无人机飞行导览" aria-controls="sky"><svg aria-hidden="true"><use href="#airIcon"/></svg><span>飞行导览</span></button><button id="tour" aria-label="杨炜晨的 3D 导览"><img data-hd="./art/guide.webp" src="./previews/guide.webp?inline" alt="">带我逛逛</button><button id="audio" aria-label="开启交互音效" aria-pressed="false" title="开启交互音效"><i></i><i></i><i></i><i></i><i></i></button>
   <a class="git" href="https://github.com/yangwei251003" target="_blank" rel="noopener" aria-label="访问我的 GitHub"><svg aria-hidden="true"><use href="#github"/></svg><span>GitHub</span><svg aria-hidden="true"><use href="#out"/></svg></a></div>
  </div><div class="meter"></div>
 </header>
@@ -129,7 +133,7 @@
     <button id="liftOff" type="button" aria-controls="driveLab portrait"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M12 15V4m-5 5 5-5 5 5"/></svg><span>起飞</span></button>
     <label for="throttle">调速</label><input type="range" id="throttle" min="0.5" max="2" step="0.05" value="1" aria-label="旋翼与电路演示速度" aria-controls="driveLab portrait"><output for="throttle">1×</output>
    </div>
-   <div class="guideText"><span></span><button id="resume">一起试试 ↗</button></div>
+   <div class="guideText"><span></span><button id="flyAway" aria-controls="sky"><svg aria-hidden="true"><use href="#airIcon"/></svg>飞越展厅</button><button id="resume">一起试试 ↗</button></div>
   </div></div>
   <article class="bio"><div class="identity"><div><h3>杨炜晨</h3><div class="career">求职方向　无人机技术销售与产品演示</div><p>广州科技职业技术大学<br>电气工程及其自动化<span class="study">2024 级本科 · 预计 2028 年毕业</span></p></div><img src="./art/yang.webp" alt="杨炜晨本人照片" loading="lazy"></div>
    <div class="lesson"><p><span>让技术易于理解，</span><span>让选择有据可循。</span></p><section id="driveLab" aria-label="无人机无刷电机六步换相原理演示"></section></div>
@@ -148,6 +152,47 @@
 </section>
 </main>
 <footer class="wrap"><span>© 2026 WEICHEN YANG　<a href="https://github.com/yangwei251003/weichen-in-focus" target="_blank" rel="noopener">本站源码 ↗</a>　<a href="https://github.com/yangwei251003/weichen-in-focus/blob/main/CREDITS.md" target="_blank" rel="noopener">图源与许可 ↗</a></span><button id="replay"><svg aria-hidden="true"><use href="#refresh"/></svg>重播开场</button><a href="#top">回到顶部 <svg aria-hidden="true"><use href="#right"/></svg></a></footer>
+<aside id="sky" hidden aria-label="无人机飞行导览">
+  <div id="airLayer" aria-hidden="true">
+    <div id="skyFinder" hidden></div><canvas id="wakeTrail"></canvas>
+    <div id="airFrame">
+      <div id="airShadow"></div><div id="airLens"></div>
+      <svg id="airPlan" hidden viewBox="0 0 32 32"><use href="#airIcon"/></svg>
+    </div>
+  </div>
+  <div id="airDock">
+    <p id="pilotHint"><span>方向键 / WASD 接管　·　空格悬停　·　R 返航</span><span>拖动摇杆接管，松手悬停</span></p>
+    <div id="stick" tabindex="0" role="group" aria-label="虚拟摇杆，拖动或按方向键驾驶，松开悬停" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight W A S D">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="45"/><circle cx="50" cy="50" r="30"/>
+        <path d="M46 14l4-4 4 4M46 86l4 4 4-4M86 46l4 4-4 4M14 46l-4 4 4 4"/>
+      </svg>
+      <i></i>
+    </div>
+    <div class="flightDeck">
+      <div class="skyRead">
+        <canvas id="crewFeed" aria-hidden="true" width="120" height="120" hidden></canvas>
+        <div><i aria-hidden="true"></i><span id="pilotMode" role="status">飞行导览</span><small id="pilotMark"></small></div>
+        <button id="skyTitle" type="button"></button>
+      </div>
+      <div class="flyControls">
+        <button id="flyAuto" aria-keyshortcuts="Space" aria-label="悬停" title="悬停">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/><path d="M6 4l13 8-13 8z"/></svg>
+          <span>悬停</span>
+        </button>
+        <button id="flyCam" aria-pressed="false" aria-label="切换俯拍视角" title="切换俯拍视角">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9V5h5m10 0h5v4M2 15v4h5m10 0h5v-4"/><circle cx="12" cy="12" r="4"/></svg>
+          <span>俯拍</span>
+        </button>
+        <button id="flyHome" title="飞回手中 (R)" aria-label="一键返航，飞回手中" aria-keyshortcuts="R">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10l8-7 8 7v10H4zM9 16v-4m6 4v-4m-6 2h6"/></svg>返航
+        </button>
+        <button id="flyExit" aria-label="结束飞行，留在本页" title="结束飞行，留在本页 (Esc)" aria-keyshortcuts="Escape"><svg aria-hidden="true"><use href="#close"/></svg></button>
+      </div>
+      <div id="skyMeter" aria-hidden="true"><i></i></div>
+    </div>
+  </div>
+</aside>
 <dialog id="tourRoom" aria-label="杨炜晨的三维导览"><button id="endTour" class="circle" aria-label="退出导览"><svg aria-hidden="true"><use href="#close"/></svg></button><div class="studio">
   <div id="dock"><div id="insight" role="status" hidden><span></span><button aria-label="收起人物提示">×</button></div></div>
   <div id="bench">

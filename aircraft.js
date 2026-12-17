@@ -187,7 +187,7 @@ function aircraft(parent,low){
   return (frame,bank)=>{
     const {angle,power,dir,lift,time,step}=frame
     for(const {spin,s,t} of pods)spin(angle+(s>0?.87:0)+(t>0?1.1:0),power,dir)
-    cam.rotation.set(-parent.rotation.x-.085,.12*sin(time*.86)*lift,-bank)
+    cam.rotation.set(-(parent.parent?.rotation.x||0)-.085,.12*sin(time*.86)*lift,-bank)
     led.material.color.setScalar(.42+power*.43+.44*Number(step===0||step===3))
   }
 }
@@ -241,7 +241,9 @@ export function rigAircraft(bust,Surface,low){
   palm.add(contact)
   const craft=new T.Group()
   craft.name='W-01'
-  palm.add(craft)
+  const seat=new T.Group()
+  palm.add(seat)
+  seat.add(craft)
   const sync=aircraft(craft,low)
   // Downwash leaves fine expanding rings above the hand, in the same 3D space.
   const wake=[0,1].map(()=>{
@@ -259,26 +261,27 @@ export function rigAircraft(bust,Surface,low){
     const tremor=quiet?0:sin(time*19)*.005*power
     const float=quiet?0:lift*(.028*sin(time*3.12)+.012*sin(time*4.5))
     const weight=quiet?0:impulse
-    elbow.rotation.z=.073*lift-.11*weight+tremor
-    elbow.rotation.x=-.047*weight+.035*lift
+    const reach=quiet?0:f.trip?.mix||0
+    elbow.rotation.z=.073*lift-.11*weight+tremor+reach*(.14-.074*(f.trip?.lookY||0))
+    elbow.rotation.x=-.047*weight+.035*lift+.115*reach
     palm.rotation.z=-elbow.rotation.z*.91
     palm.rotation.x=-elbow.rotation.x
-    fingers.forEach((g,i)=>g.rotation.z=-lift*(.08+i*.041)-weight*.074)
+    fingers.forEach((g,i)=>g.rotation.z=-lift*(.08+i*.041)-weight*.074-reach*(.19+i*.042))
     const bank=lift*(quiet?0:(.052*sin(time*2.16)+.096*weight*spin))
-    craft.rotation.set(.08*lift+float,.255+lift*(.08+(quiet?0:.167*sin(time*1.24)*spin)),bank,'YXZ')
-    craft.position.set(-lift*(.345+float),lift*(1.04+.295*power)+float,.054*lift)
-    contact.material.opacity=.13*(1-lift)
+    seat.rotation.set(.08*lift+float,.255+lift*(.08+(quiet?0:.167*sin(time*1.24)*spin)),bank,'YXZ')
+    seat.position.set(-lift*(.345+float),lift*(1.04+.295*power)+float,.054*lift)
+    contact.material.opacity=.13*(1-lift)*(1-reach)
     wake.forEach((arc,i)=>{
       arc.visible=!quiet&&lift>.12
       if(!arc.visible)return
       const v=(f.wake+i*.5)%1
-      arc.position.set(craft.position.x,.035+lift*(1-v)*.69,.045*lift)
+      arc.position.set(seat.position.x,.035+lift*(1-v)*.69,.045*lift)
       arc.scale.setScalar(.45+v*.59)
-      arc.material.opacity=sin(v*PI)*power*.29
+      arc.material.opacity=sin(v*PI)*power*.29*(1-reach)
     })
-    sync(f,bank)
-    craft.getWorldPosition(signal)
+    if(craft.parent===seat)sync(f,bank)
+    seat.getWorldPosition(signal)
     return signal
   }
-  return {assembly,craft,update}
+  return {assembly,craft,seat,update,spin:sync}
 }

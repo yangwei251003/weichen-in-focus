@@ -26,9 +26,20 @@
 
 [完整索引画面](docs/index.png) · [手机首页](docs/mobile.png) · [手机交互](docs/phone-guide.png) · [电气实训台](docs/pv-mobile.png) · [荣誉展架](docs/honors.png)
 
+## 飞越展厅
+
+从[掌上起飞](https://yangwei251003.github.io/weichen-in-focus/?motion=full&edition=4.5#homeBase)，点「飞越展厅」。也可以点导航栏里的四旋翼图标。无人机从手中升起，依次停靠荣誉展架、当前筛选的作品图册和首页放映台。打开右上角的声音开关，听旋翼声从一边掠向另一边。
+
+![四旋翼在作品图册上方悬停](docs/voyage.png)
+
+- 按方向键、WASD 或拖动摇杆即可接管。飞到视野上下边缘时页面会跟着移动，松手悬停。按住 Shift 加速。
+- 点「俯拍」或按 C 换镜头。按空格在自动领航和自由飞行之间切换。飞行时，顶部的「作品」「荣誉」「关于我」也可以直接指定目的地。
+- 取景框标出当前作品或证书。点驾驶面板中的标题即可打开，关闭详情后继续驾驶。点「返航」或按 R 回到手心。点 × 或按 Esc 在当前位置结束。
+- [手机摇杆画面](docs/joystick.png)使用 390 × 844 触屏模拟。减少动态效果时先进入手动模式，站间使用直接切换。WebGL 不可用时改用平面航标。
+
 ## 掌上试飞
 
-[进入「关于我」](https://yangwei251003.github.io/weichen-in-focus/?motion=full&edition=4.4#about)，点一下手中的四旋翼。拖动「调速」滑杆，把速度从 0.5× 提至 2×，观察桨尖的轨迹、手指的舒展和目光的移动。打开右上角的声音开关，可以听见电机升调和旋翼带动的风声。点「降落」，再用电路的「单步」观察桨叶转过的角度。
+[进入「关于我」](https://yangwei251003.github.io/weichen-in-focus/?motion=full&edition=4.5#about)，点一下手中的四旋翼。拖动「调速」滑杆，把速度从 0.5× 提至 2×，观察桨尖的轨迹、手指的舒展和目光的移动。打开右上角的声音开关，可以听见电机升调和旋翼带动的风声。点「降落」，再用电路的「单步」观察桨叶转过的角度。
 
 ![人物、四旋翼与驱动电路联动](docs/portrait.png)
 
@@ -60,7 +71,7 @@ npm run preview -- --port 5271
 main 保存源代码及公开展示资源。gh-pages 仅含 dist 构建输出及 .nojekyll。
 
 - projects.js、extra.js、catalog.js 维护作品。scenes.js 提供按仓库名关联的主题与互动，experiments.js 实现站内实验，print.js 绘制无界面作品的封面，foley.js 和 audio-palettes.js 负责声音。
-- portrait.js 与 portrait-props.js 控制模型、17 种道具、灯光、旋转及资源回收。aircraft.js 构建掌上四旋翼及手臂。flight.js 接收 motor.js 的演示状态，协调动作与音效。tools/keyboard.py 是 Blender 5.2 建模脚本。网页预置键盘渲染图，无需重建。
+- portrait.js 与 portrait-props.js 控制模型、17 种道具、灯光、旋转及资源回收。aircraft.js 构建掌上四旋翼及手臂。flight.js 接收 motor.js 的演示状态，协调动作与音效。voyage.js 处理自动领航、自由驾驶和返航，airspace.js 在两台相机之间传递同一架三维模型。tools/keyboard.py 是 Blender 5.2 建模脚本。网页预置键盘渲染图，无需重建。
 - 在安装了 Python Playwright 与 Chromium 的环境中，从测试输出目录分别运行以下脚本。参数为站点根地址。
 
 ```sh
@@ -72,9 +83,10 @@ python <项目目录>/tools/touch.py http://127.0.0.1:5271/
 python <项目目录>/tools/first_frame.py http://127.0.0.1:5271/
 python <项目目录>/tools/motor.py http://127.0.0.1:5271/
 python <项目目录>/tools/flight.py http://127.0.0.1:5271/
+python <项目目录>/tools/voyage.py http://127.0.0.1:5271/
 ```
 
-分别覆盖全量项目与证书、鼠标和模拟触屏浏览、多种屏幕尺寸及动效偏好、图像缩放拖动及位置恢复、触控取消和声音模式、高清资源不可用时的首屏显示。
+分别覆盖全量项目与证书、鼠标和模拟触屏浏览、多种屏幕尺寸及动效偏好、图像缩放拖动及位置恢复、触控取消和声音模式、高清资源不可用时的首屏显示、掌上调速、飞行接管、查看展品与返航落掌。
 
 ## 来源和许可
 
@@ -84,6 +96,7 @@ python <项目目录>/tools/flight.py http://127.0.0.1:5271/
 
 ## 展览记录
 
+- 4.5 版加入贯穿整站的无人机飞行导览。新增跟拍、俯拍、触屏摇杆、实时人物近景与空间音效。
 - 第四版按整理后的 GitHub 目录合并入口，重做人物提示和实验反馈，增加分场景音色与音量控制，补齐荣誉档案和公开履历。
 - 第三版补齐公开项目目录，加入 116 套互动、可选串讲、17 种三维道具和动作音效。
 - 第二版扩展到 24 项作品及 3 条导览，加入移动展架和主题检索。
