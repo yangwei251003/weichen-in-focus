@@ -170,7 +170,22 @@ if(!seen&&!location.hash&&!simple&&!scrollY&&performance.getEntriesByType('navig
   play()
   try{sessionStorage.setItem('studio-intro','1')}catch{}
 }
+// The first frame is complete even when the larger image is still streaming.
 const keyboard=$('.keyArt')
+const previews=import.meta.glob('./previews/[0-9]*.webp',{eager:true,query:'?inline',import:'default'})
+const firstFrame=$('.board').src
+const smallCover=p=>!p.id?firstFrame:previews['./previews/'+p.artId+'.webp']||poster(p)
+const crispImages=new Map()
+for(const el of $$('img[data-hd]')){
+  const source=el.dataset.hd
+  if(!crispImages.has(source)){
+    const full=new Image()
+    full.fetchPriority=el.classList.contains('flat')?'low':'high'
+    full.src=source
+    crispImages.set(source,full.decode().then(()=>full.src,()=>null))
+  }
+  crispImages.get(source).then(src=>{if(src&&el.isConnected)el.src=src})
+}
 for(const item of $$('.cap,.keyArt,.thumb,.circle')){
   if(item.getAttribute('aria-label'))item.title=item.getAttribute('aria-label')
 }
@@ -219,7 +234,7 @@ const features=[
 const thumbs=$('.thumbnails'),art=$('.otherArt'),featured=sequenceList
 const title=$('#heroTitle'),ribbon=$('.trail g')
 ribbon.innerHTML=Array.from({length:18},(_,i)=>'<path d="M -90 '+(361+5*i)+' C 40 '+(380-6*i)+' 149 '+(103+11*i)+' 330 '+(245+i*4)+' S 637 '+(510-i*11)+' 810 '+(95+i*8)+'"/>').join('')
-thumbs.innerHTML=featured.map((p,i)=>'<button class="thumb" aria-label="切换到'+esc(p.title)+'" aria-current="'+(i===0)+'"><img loading="lazy" decoding="async" alt="" src="'+(!p.id?'./art/board.webp':poster(p))+'"><span>'+number(i+1)+'</span><b>'+esc(p.title)+'</b></button>').join('')
+thumbs.innerHTML=featured.map((p,i)=>'<button class="thumb" aria-label="切换到'+esc(p.title)+'" aria-current="'+(i===0)+'"><img loading="lazy" decoding="async" alt="" src="'+smallCover(p)+'"><span>'+number(i+1)+'</span><b>'+esc(p.title)+'</b></button>').join('')
 for(const btn of thumbs.children)btn.tabIndex=btn.getAttribute('aria-current')==='true'?0:-1
 // A travelling glint follows the actual curves used by the opening illustration.
 function exposeTrail(project,direction=1){
