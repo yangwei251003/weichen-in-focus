@@ -4,8 +4,8 @@
 <meta name="description" content="杨炜晨的个人作品集。98 项创作与实践。探索棋类研习、电气工程、交互设计与视觉叙事，查看创意项目与工程实践、获奖经历和三维个人形象。">
 <meta name="theme-color" content="#f7f6f2"><title>杨炜晨 · 个人作品集 | Weichen Yang</title>
 <link rel="icon" href="./face.svg"><link rel="preload" as="image" href="./art/board.webp" fetchpriority="high">
-  <script type="module" crossorigin src="./assets/index-CUtTjm58.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-xmOv2asX.css">
+  <script type="module" crossorigin src="./assets/index-R_kJ_uAV.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CAjKy0FN.css">
 </head><body>
 <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
  <symbol id="star" viewBox="0 0 32 32"><path d="M16 2v28M2 16h28M6.1 6.1 26 26M6.1 26 26 6.1" stroke-width="4.9" stroke-linecap="round"/></symbol>
@@ -122,8 +122,13 @@
  <div class="biography">
   <div id="homeBase"><div class="figure">
    <div class="handle"><span>WEICHEN</span><small>3D</small></div>
+   <span id="flightStatus" aria-live="polite">待机</span>
    <div class="portrait" id="portrait"></div>
-   <div class="figureTools" aria-label="左右拖动旋转人物"><button class="circle prev" id="leftTurn" aria-label="向左旋转"><svg aria-hidden="true"><use href="#right"/></svg></button><span><span class="labHelp">点人看提示 · 点道具试试</span><span class="bioHelp">拖动旋转 · 点我再试一次</span></span><button class="circle" id="rightTurn" aria-label="向右旋转"><svg aria-hidden="true"><use href="#right"/></svg></button><button class="circle" id="reset" aria-label="恢复正面"><svg aria-hidden="true"><use href="#refresh"/></svg></button></div>
+   <div class="figureTools" aria-label="左右拖动旋转人物"><button class="circle prev" id="leftTurn" aria-label="向左旋转"><svg aria-hidden="true"><use href="#right"/></svg></button><span><span class="labHelp">点人看提示 · 点道具试试</span><span class="bioHelp">拖动旋转 · 点无人机起降</span></span><button class="circle" id="rightTurn" aria-label="向右旋转"><svg aria-hidden="true"><use href="#right"/></svg></button><button class="circle" id="reset" aria-label="恢复正面"><svg aria-hidden="true"><use href="#refresh"/></svg></button></div>
+   <div id="flightStrip">
+    <button id="liftOff" type="button" aria-controls="driveLab portrait"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M12 15V4m-5 5 5-5 5 5"/></svg><span>起飞</span></button>
+    <label for="throttle">调速</label><input type="range" id="throttle" min="0.5" max="2" step="0.05" value="1" aria-label="旋翼与电路演示速度" aria-controls="driveLab portrait"><output for="throttle">1×</output>
+   </div>
    <div class="guideText"><span></span><button id="resume">一起试试 ↗</button></div>
   </div></div>
   <article class="bio"><div class="identity"><div><h3>杨炜晨</h3><div class="career">求职方向　无人机技术销售与产品演示</div><p>广州科技职业技术大学<br>电气工程及其自动化<span class="study">2024 级本科 · 预计 2028 年毕业</span></p></div><img src="./art/yang.webp" alt="杨炜晨本人照片" loading="lazy"></div>
