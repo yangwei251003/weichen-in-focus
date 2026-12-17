@@ -18,7 +18,7 @@ for w,h,m in [(1265,786,False),(390,844,True)]:
   l=p.locator(s).first
   l.tap() if m else l.click()
  click('#allAtOnce')
- p.wait_for_function("document.querySelectorAll('.tile').length==113")
+ p.wait_for_function("document.querySelectorAll('.tile').length==98")
  results=p.evaluate("""async()=>{
  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], issues=[]
  async function check(urls){
@@ -82,8 +82,8 @@ for w,h,m in [(1265,786,False),(390,844,True)]:
  }return {count:visited.size,failed}}""")
  print('awards',certs,err[:5],flush=True)
  Path('coverage-'+str(w)+'.json').write_text(json.dumps([results,scenes,certs,err],ensure_ascii=False),encoding='utf8')
- assert results['items']==113 and not results['issues'],results
- assert scenes['count']==113 and not scenes['issues'],scenes['issues']
+ assert results['items']==98 and not results['issues'],results
+ assert scenes['count']==98 and not scenes['issues'],scenes['issues']
  assert certs['count']==16 and not certs['failed'] and not err,[certs,err]
  p.close()
 b.close()

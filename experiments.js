@@ -3,12 +3,9 @@
 const exhibits = {
   'agent-work-boundaries': "handoff|调研 设计 测试|访谈 效果图 操作记录|林同学 安同学 王同学|林同学接单，待归纳三条需求。/安同学接单，缺移动端排版。/王同学接单，待验证触屏返回。",
   'ai-super-image-art-director': "art|拼贴 木刻 几何|||山峰用纸块拼接，云层压在上方。/斜刻纹压暗山体，留下亮面。/把山、日、云压缩成三个形状。",
-  'asset-reverse-engineer-skill': "layers|合成 框架 材质 光线|||拆开一颗立方体的三个层次。/棱边决定轮廓和空间关系。/色块区分正面与侧面。/沿光的反方向观察投影。",
-  'batch-file-processor': "select|封面 目录 插图|.PNG .PDF .JPG|WebP PDF WebP|",
   'cli-anything-local': "terminal|图像 音频 文档|图片宽度 音频时长 文档页数|identify soxi pdfinfo|identify -format %w cover.png/soxi -D voice.wav/pdfinfo sample.pdf",
   'codex-computer-operator': "sort|交换前两步 交换后两步|定位 打开 保存|打开 定位 保存|",
   'codex-web-skill-adapters': "layout|作品墙 阅读页|||多图并排，先看内容再读标题。/收窄正文，标题与段落沿左边对齐。",
-  'competition-form-autofill': "fill|团队 作品 赛道|星桥队 河岸手记 数字创作|团队 作品 赛道|",
   'deepseek-harness-local-toolkit': "system|纯文本 图文 离线|输入 图片 网络|就绪 待补 本地|示意配置只需一段输入。/图文模式还缺一张样图。/离线配置只使用本地样例。",
   'dsh-polyglot-compat': "pair|接口A 接口B|prompt messages|text content|图中的 prompt 对应输入，text 对应返回值。/消息列表传入，读取回复的 content。",
   'dsh-skin-local': "dial|珊瑚 靛蓝 玉色 琥珀|||暖白配珊瑚，强调主操作。/靛蓝作为文字和边框色。/玉色用于标注已选项。/琥珀色提亮局部。",
@@ -16,22 +13,17 @@ const exhibits = {
   'dynamic-skill-router': "pair|找资料 编排版式 验收|核对出处 海报布局 检查键盘|检索工具 排版工具 可访问性|原始出处比转述更有用。/需要的是网格和字级。/沿 Tab 顺序逐个检查控件。",
   'easyeda-local-mcp-adapter': "socket|断开 连接|EDA EDA|工具 请求返回|两个端点尚未连接。/演示往返：读取图纸名称 → 示例图 A。",
   'four-style-motion-video': "motion|推出 缩放 旋转 遮罩|||一帧从左侧滑入。/从中心放大同一颗星。/星形绕自身转轴落定。/从下至上逐行显露。",
-  'homepage-skill-windows-fixes': "compare|改前 改后|||拖动竖线查看路径分隔符和空格处理。/路径含空格时，保留成对引号。",
-  'math-modeling-pipeline-master': "milestone|设问 整理 拟合 检查|目标 数据 模型 复核|问题表 字段表 参数表 误差表|先写清要解释的现象。/确认单位和缺失值。/为每个参数说明依据。/留出一组样本检查误差。",
   'math-modeling-super-brain': "pair|预测 分类 优化|时间序列 训练标签 资源上限|时间留出 混淆矩阵 可行范围|预测未来时，按时间切分样本。/分类错在哪里，逐格对照真实标签。/先检查结果是否满足约束。",
   'novel-to-comic-pipeline': "comic|我先过去 你看那边 等等我|小林 阿青 小林|过桥 看天 回身|人物移到桥头，为下一格留出方向。/沿手指方向看向远景。/转身后两人的视线重新相遇。",
-  'omnimodal-prompt-architect-skill': "frame|横屏 方幅 竖屏|||保留左右环境，把人物放在右侧。/收拢前景，将主体放在中央。/沿纵向重排人物和地平线。",
   'on-demand-tools': "toggle|关 开|工具 预览|空闲 已启用|关闭后恢复初始状态。/打开临时预览，再点一次关闭。",
   'plainspoken-undercurrent': "edit|原句 精简|做了一次调研 走访工厂|走访工厂 记录工序|删去重复描述，写清具体动作。/“走访工厂，记录工序”说明了行动。",
   'rea-local': "document|来源 结论|访谈记录 研究摘要|原始陈述 初步判断|受访者提到“找不到入口”。/先验证入口是否醒目，再讨论原因。",
   'resumecraft-skill': "layout|双页 单页|||经历与项目分在左右两页。/压缩段前留白，让项目标题跟随正文。",
-  'rural-revitalization-analysis': "bars|全村 每户|甲村 乙村|120 90|两村总数用相同单位比较。/按户数折算后，排序随之改变。",
   'skill-orchestration-brain': "handoff|收集 核验 出图|问题卡 原始表 核对表|检索 复核 图表|从问题开始搜集材料。/检查材料出处和时间范围。/核对后的字段才进入图表。",
   'vibe-product-director-skill': "milestone|需求 原型 测试 交付|问题 画面 反馈 打包|需求卡 交互稿 反馈单 成品|写下最常见的使用场景。/原型应走通一条完整路径。/保留复现问题的操作步骤。/把运行说明和成品放在一起。",
   'video-creation-director': "timeline|镜头一 镜头二 镜头三|起步 过桥 到达|脚步声 风声 门铃|开场旁白从第一步响起。/走到桥中央，旁白让位给风声。/手触到门，门铃接上尾音。",
   'video-link-reader': "timeline|开门 转身 落座|门把转动 角色回头 人物入座|画面 脚步 椅响|片头，门把先转动。/回头前可以听到脚步。/椅响与落座动作对齐。",
   'wechat-article-reader': "source|首段 次段 末段|把书装好 骑车过桥 在树下读|书 桥 树|摘出“把书装好”，保留原句位置。/“过桥”指向第二段的行程。/最后一段交代阅读地点。",
-  'weekly-inspiration': "cards|纸张 灯光 水滴|折痕 光束 波纹|结构 明暗 节奏|如果只折一次，能让纸站起来吗？/一盏灯能同时投出两种影子吗？/改变水滴间隔，波纹会在哪里相遇？",
   'weixin-reader-mcp-local': "pair|旧版 新版|article title|正文 文章标题|示例旧报文从 article 读取正文。/新版示意将 title 映射为标题。",
   'windows-font-audit': "type|中文 拉丁字母 生僻字|||看基线，中文方块字覆盖整格。/比较字母 a、g 在基线下方的部分。/虚线框模拟字库缺字后的占位。",
   'xiaozhixixi-dev-guardian': "select|目标 截图 回读|目标 截图 回读|✓ ✓ ✓|",
@@ -41,15 +33,12 @@ const exhibits = {
   'campus-material-toolkit': "frame|竖版A4 横版A4 方形|||虚线内保留标题与印刷正文。/纸张转为横版，检查两侧边距。/方幅会裁掉纵向超出的区域。",
   'careerflow': "handoff|运行维护 技术销售 项目管理|岗位 岗位 岗位|运行日志 演示记录 进度计划|请补一份故障排查记录。/用演示材料说明如何沟通需求。/补一张有起止时间的进度表。",
   'document-production-toolkit': "document|短标题 长标题 表格|班会纪要 项目阶段回顾 支出清单|单行标题 两行标题 按列排列|短标题只占一行。/标题换行，下面的段落随之下移。/当内容变成清单，金额靠右对齐。",
-  'document-reconciliation-study': "receipt|分开 叠合|||拖动两张样单，让左上角重合。/两张样单对齐后，金额栏仍相差一行。",
   'jianzuo-workbench': "handoff|待办 在做 验收|海报 海报 海报|待领取 排版中 等复核|卡片留在待办，先定主题。/排版中，预览出现图文骨架。/核对二维码和文字安全区。",
   'jobpilot': "toggle|通用 加英语|岗位 岗位|经历 英语证明|样例要求只需提供项目材料。/新增英语要求，需要补充语言证明。",
   'lixu-prompt-studio': "edit|口述 校正|做个页面 做招聘页|随便弄 作品优先|先圈出没有说明用途的描述。/“做招聘页，作品优先”明确了目标。",
   'local-voice-workstation': "wave|第一句 第二句 第三句|早上好 穿过小路 到花园|0.0–1.2s 1.2–3.1s 3.1–4.5s|第一句起音轻，结束后留一点空白。/中间一句最长，波形持续更久。/最后一句落稳。",
-  'presentation-delivery-toolkit': "layout|溢出 修正|||标题尾端压过了页面边线。/缩短标题，图形也收回安全区。",
   'saybridge': "cards|场景 提示 练习|问路 方向 开口|Where Left Turn|想问书店在哪里，先确定地点。/试着说出 left 或 right。/指路时可以说 Turn left here.",
   'system-space': "meter|内存 磁盘|内存 磁盘|工作区 存储区|示例内存中的橙色段表示已占用。/示例磁盘占用变大，可用空间减少。",
-  'windows-maintenance-script-archive': "document|整理 日志 检查|临时文件 运行记录 剩余空间|预览 只读 统计|列出示例临时文件，未改动本机。/按模拟时间顺序阅读日志。/只比较容量，未执行维护。",
   'evigate': "source|查依据 追原表 看边界|样本增加 表格第2行 限定样本|样本 原表 范围|“增加”需要前后两次记录。/定位到示例表第二行。/只有同一组样本可以比较。",
   'nengce-pilot': "charge|午后 傍晚 深夜",
   'powerlinebench': "bars|晴天 背光 雾天|可见 遮挡|96 55|晴天，检查识别框是否对齐。/背光，检查暗部的遗漏。/雾中，记录可见范围的变化。",
@@ -86,19 +75,15 @@ const exhibits = {
   'client-intelligence-platform': "source|门店 新品 招募|周一开业 周二上新 周五招聘|公告 新品单 招聘页|周一的门店公告提到开业。/周二的产品清单列出新品。/周五的岗位页更新面试时间。",
   'grandma-birthday-album': "cake|翻开信 点蜡烛 合上",
   'gridwatch': "grid|近端 远端",
-  'human-ai-open-worlds': "world|林 海 城 沙 山 月 星",
   'lingualens': "wave|起点 中间 结尾|Listen and repeat|00–01 01–02 02–03|循环第一段示例字幕。/切到连接词，缩短单次循环。/最后一段，跟读 repeat。",
   'liuzu-cloud-map': "map|独行 家人",
   'liuzu-cloud-tour': "map|山门 古树 后院",
   'loop-comic-lab': "loop|升温 散热 反馈",
   'manyou-knowledge-comics': "comic|物理 数学 美术|浮力 对称 光影|水面 折线 投影|水面升高时，试想排开了多少水。/沿轴对折，观察两边是否重合。/光从左上角来，影子会落在哪边？",
-  'mapcatbox-app': "cat|藏起来 找到猫",
-  'mapcatbox-local': "map|花园 书店",
   'penguin-reflection-lab': "pair|冰山 羽翼 海洋|冰山 羽翼 海洋|融化 滑翔 远航|从冰山联想到温度。/从翅膀联想到空气阻力。/从海洋延伸到地理探索。",
   'personal-brand-website': "align|靠左 居中 靠右|||拖动对齐参考线，将标题移到左侧。/标题与中轴线重合。/向右移动标题，左侧留空。",
   'personal-portfolio-lite': "pair|旧站作品 学习目录|作品 学习|今日展厅 学习工具|从原型作品入口走到今日展厅。/学习目录汇入学习工具分组。",
   'real-world-learning-mentor': "cards|提问 动手 验证|怎样测量 做次记录 对照样本|问题 记录 证据|先选一个能观察到的现象。/把时间和结果记在同一张纸上。/再试一次，判断两次差异。",
-  'resilience-atlas': "world|山麓 海岛 城市",
   'science-animation-skill-lab': "conveyor|一台 两台 三台",
   'shukan-city-explorer': "bars|总量 人均|甲城 乙城|180 120|总量相同单位下，甲城领先。/示例人口分别为六份和三份，乙城人均更高。",
   'stm32-ai-mentor': "chip|输入 输出 计时|按键 灯珠 定时器|状态 亮灭 节拍|按下时检查引脚电平变化。/观察输出切换时的灯珠。/比较相邻两次闪烁的时间。",
@@ -244,7 +229,7 @@ function render(s) {
       return doc(x-39,y,78,77,2,active?M:W)+box(x-27,y+9,13,13,active?I:W,2,I)+txt(x+9,y+21,a[j],12)+(active?txt(x-20,y+20,'✓',10,W):'')+
         txt(x,y+44,active?(k==='fill'?b[j]:c[j]):k==='fill'?'待填':b[j],14,active?I:G)
     })+box(15,138,290,4,T)+box(15,138,290*on/3,4,O)
-    r=id==='batch-file-processor'?(on?'已选 '+a.filter((_,j)=>flags[j]).join('、')+'，共 '+on+' 件。':'勾选要转换的样张。'):id==='xinghai-hub'?'模拟任务完成 '+on+' / 3。':missing.length?'待补：'+missing.join('、')+'。':'三个字段均已就位。'
+    r=id==='xinghai-hub'?'模拟任务完成 '+on+' / 3。':missing.length?'待补：'+missing.join('、')+'。':'三个字段均已就位。'
     break
   }
   case 'edit':
@@ -297,7 +282,7 @@ function render(s) {
       if(center)d+=txt(79+v*157,70,'作品',25,I,'middle')+line(79+v*157,18,79+v*157,132,O,1,dash)+line(55,102,253,102,T,7)
       else if(id==='codex-web-skill-adapters'&&!i)d+=times(6,j=>box(48+74*(j%3),27+49*Math.floor(j/3),68,44,[O,I,T][j%3]))
       else{
-        const overflow=id==='presentation-delivery-toolkit'&&!i,narrow=id==='wechat-official-article-designer'&&i
+        const overflow=false,narrow=id==='wechat-official-article-designer'&&i
         d+=box(x+12,32,l*.6,13,I,1)+box(x+12,57,l*.28,57,M,2)+times(narrow?8:5,j=>line(x+l*.37,57+j*(narrow?8:12),x+l*(narrow?.75:overflow&&j===1?1.09:.9)-j%2*12,57+j*(narrow?8:12),overflow&&j===1?O:G,3))
         if(overflow)d+=dot(287,69,19,'none',O,2)
       }
@@ -433,8 +418,8 @@ function render(s) {
       if(i===0)d+=times(8,j=>mountain(20+28*j,115,35,32+j%3*18,'#354236'))
       if(i===1)d+=times(3,j=>path('M45 '+(112+j*12)+'q20 -6 40 0t40 0t40 0t40 0t40 0',W))
       if(i>=5)d+=times(11,j=>mark(32+j*22,20+j*17%68,j%3+2,W))
-      d+=pill(160,75,id==='resilience-atlas'?'你好，我是炜晨':label, I,13,126)
-      r=label+' · '+(id==='resilience-atlas'?'同一句自我介绍，换一片风景。':'场景已切换，视点仍在画面中央。')
+      d+=pill(160,75,label, I,13,126)
+      r=label+' · '+'场景已切换，视点仍在画面中央。'
     }else if(courtyard){
       const y=horizon-2
       d+=path('M125 '+y+'H172L266 148H44Z','none',0,W)+group(times(2,j=>line(-26+j*52,-8,-26+j*52,10,I,3))+box(-36,-14,72,8,O,2)+box(-34,-27,68,9,O,2),zoom(219,113,.55+v*.66))
@@ -477,17 +462,17 @@ function render(s) {
     if(n<0||i===2)d=box(66,19,184,116,I,6)+path('M70 23L158 87 244 23',M,2)+mark(158,83,15,O)
     else d=box(70,77,181,54,I,7)+box(70,76,181,14,M,7)+times(7,j=>dot(84+j*25,88,10,M))+times(3,j=>box(115+40*j,43,10,34,O,1)+(i?group(path('M0 0Q-11 -7 0 -22Q13 -4 0 0','none',0,O),shift(120+j*40,40),'ex-pop'):''))+txt(160,119,'奶奶，生日快乐',14,W)
     r=n<0?'翻开这封信。':['把蛋糕放在音乐盒上。','三支蜡烛一起亮起。','合上信封，把祝福收藏起来。'][i];break
-  case 'map':case 'cat':{
-    const cat=k==='cat',family=id==='liuzu-cloud-map',loc=id==='mapcatbox-local'
-    const places=loc?['花园','书店','河畔']:['山门','古树','后院']
+  case 'map':{
+    const family=id==='liuzu-cloud-map'
+    const places=['山门','古树','后院']
     d=box(15,11,290,133,B,7)+times(5,j=>line(24+j*54,139,64+j*54,15,W,6))+path('M26 73Q135 116 157 60T294 55','#a5c5c9',15)
     d+=path(family&&!i?'M55 105L253 87':'M55 105L160 46 253 87',O,2,'none',dash)
     d+=times(3,j=>{
       let x=[55,160,253][j],y=[105,46,87][j]
-      return dot(x,y,11,i===j?O:W,I)+txt(x,y+4,cat?'?':j+1,12)+txt(x,y+28,places[j],12)
+      return dot(x,y,11,i===j?O:W,I)+txt(x,y+4,j+1,12)+txt(x,y+28,places[j],12)
     })
-    if(cat&&i)d+=group(path('M-29 0V-35L-14 -24Q0 -28 14 -24L29 -35V0Q0 15 -29 0Z',I,2,O)+dot(-11,-11,4)+dot(11,-11,4),shift(160,47),'ex-pop')
-    r=cat?(i?'猫从古树旁探出了头。':'点问号，猜猜猫藏在哪儿。'):loc?['花园留言：长椅旁有落叶。','书店留言：窗边适合阅读。'][i]:family?['独行，山门直达后院。','同行，在古树下多停一站。'][i]:['从山门出发。','古树旁停下，听一段院落故事。','走到后院，回望刚才的路。'][i]
+
+    r=family?['独行，山门直达后院。','同行，在古树下多停一站。'][i]:['从山门出发。','古树旁停下，听一段院落故事。','走到后院，回望刚才的路。'][i]
     break
   }
   case 'loop':

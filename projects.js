@@ -27,7 +27,7 @@ export const projects = [
     story:'雪花各有形状，为什么常能找到六重对称？《雪花为什么有六个角》把镜头拉进晶格，再拉远到雪晶表面，展示水汽沉积时枝条生长的过程。',
     role:'我把解说分成两个尺度。近看水分子如何排列，退远了再看六条枝臂。分镜、字幕和声音都跟着这次远近切换走。',
     result:'54 秒、1080p 的中文科普短片，附可编辑 WebGL 画面源、分镜时间码和独立音效轨。晶格和生长过程为教学示意。',
-    video:'https://yangwei251003.github.io/snowflake-hexagon-film/media/snowflake.mp4'
+    video:'https://yangwei251003.github.io/science-animation-skill-lab/cases/snowflake-hexagon-film/media/snowflake.mp4'
   },{
     title:'能策 Pilot',en:'Energy Strategy',type:'工程实践',kind:'光储决策工具',slug:'nengce-pilot',
     brief:'沿着一天的负荷曲线，比较 8 种储能策略。',slides:['公开案例回放','本地工作台','费用拆解'],
@@ -53,5 +53,5 @@ export const projects = [
     role:'我给每个主题安排了三个入口。想看情境可以翻漫画，想直接试就进实验，需要推导再回来看原理。',
     result:'12 座主题馆、84 个互动展项和 252 张科普漫画。当前为 2.0 审查版，教学内容仍需专业审校。'
   }
-].map((project,id)=>({...project,id,url:'https://yangwei251003.github.io/'+project.slug+'/',repo:'https://github.com/yangwei251003/'+project.slug}))
+].map((project,id)=>({...project,id,url:project.slug==='pond-skip'?'https://yangwei251003.github.io/motion-observatory/frog/':project.slug==='snowflake-hexagon-film'?'https://yangwei251003.github.io/science-animation-skill-lab/cases/snowflake-hexagon-film/':'https://yangwei251003.github.io/'+project.slug+'/',repo:project.slug==='pond-skip'?'https://github.com/yangwei251003/motion-observatory/tree/main/cases/pond-skip':project.slug==='snowflake-hexagon-film'?'https://github.com/yangwei251003/science-animation-skill-lab/tree/main/cases/snowflake-hexagon-film':'https://github.com/yangwei251003/'+project.slug}))
 

@@ -72,14 +72,6 @@ export const extra = [
     role:'我按自己找文件的习惯安排顺序，先看空间花在哪儿，再展开目录，动手之前留一张清单。',
     result:'Windows 11 便携版提供内存快照、磁盘地图和大文件定位。在线演示使用固定的虚构数据，不读取访客的电脑。'
   },{
-    title:'地图猫箱', en:'MapCatBox', type:'交互设计', kind:'虚拟养成原型', slug:'mapcatbox-app',
-    intro:['沿着一条虚构的小河，寻找猫咪。','回到猫箱，喂食、陪玩，观察状态变化。'],
-    brief:'在一张不用定位的地图上遇见虚拟猫咪。',
-    slides:['猫箱 · 陪伴与喂食','移动端 · 探索地图'],
-    story:'地图上先露出几个问号，点开才知道附近住着谁。探索结束，回到猫箱陪猫玩一会儿。两块界面各留了一件简单的事，一边发现，一边照顾。',
-    role:'我设计了地图和猫箱之间的往返，也琢磨猫咪的动作，尽量让人一眼认出刚才遇到的那只。',
-    result:'可探索 8 个虚构标记，照料两只虚拟猫。进度保存在当前浏览器，演示不使用真实位置或云端账号。'
-  },{
     title:'行动实验室', en:'Career Lab', type:'效率工具', kind:'职业实践工具集', slug:'weichen-career-lab',
     intro:['同一门课，为什么有两种学时？','从一个宣传材料里的冲突，练习技术沟通。'],
     brief:'把技术销售和无人机教学拆成 40 项可操作练习。',
@@ -130,7 +122,7 @@ export const extra = [
   }
 ].map((project, index) => ({
   ...project,
-  id: index + 8,
-  url: 'https://yangwei251003.github.io/' + project.slug + '/',
-  repo: 'https://github.com/yangwei251003/' + project.slug
+  id: index + (index < 9 ? 8 : 9),
+  url: project.slug==='loop-comic-lab' ? 'https://yangwei251003.github.io/dianqi-practice-lab/feedback/' : 'https://yangwei251003.github.io/' + project.slug + '/',
+  repo: project.slug==='loop-comic-lab' ? 'https://github.com/yangwei251003/dianqi-practice-lab/tree/main/cases/loop-comic-lab' : 'https://github.com/yangwei251003/' + project.slug
 }))

@@ -10,7 +10,7 @@ const projects=[...original,...extra,...catalog].map((p,id)=>{
   const [subject,prop,action,reaction,sound]=scenes[p.slug]
   return {...p,artId:p.id??id,id,subject,prop,action,reaction,sound,art:p.art??p.slides.length,
     title:p.slug==='liberty-go-dojo'?'弈间 · 围棋':p.title,
-    state:p.state||([13,21].includes(id)?'开发记录':[15,16].includes(id)?'体验样例':'访问原作')}
+    state:p.state||([13,20].includes(id)?'开发记录':[15,16].includes(id)?'体验样例':'访问原作')}
 })
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const indexOfSlug=new Map(projects.map(p=>[p.slug,p]))
@@ -301,7 +301,7 @@ const keywords=[
   '储能 能源 光伏 电价', '嵌入式 stm32 麦克风 灯光 音乐', '围棋 AI 棋谱', '算法 计算机 实验 漫画',
   '3D 着色器 粒子 音效 星空', '剪纸 工坊 数学 几何 团队', '心理 互动 漫画 视频', '塔防 电气 配电 电网',
   '三维 3D Blender Godot', '硬件 巡检 嵌入式 stm32', '城市 地图 数据分析 3D', '提示词 Windows AI',
-  '系统工具 内存 磁盘空间', '猫咪 地图 宠物 游戏', '无人机 教学 技术销售', '视觉设计 术语 动画',
+  '系统工具 内存 磁盘空间', '无人机 教学 技术销售', '视觉设计 术语 动画',
   '控制原理 电气 闭环 反馈', '无人机 低空 飞行 模拟 Godot', '科普 3D 机械 动画', '文旅 旅行 地图'
 ]
 

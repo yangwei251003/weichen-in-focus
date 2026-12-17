@@ -13,7 +13,7 @@ with sync_playwright() as pw:
   p.wait_for_selector('#motionToggle')
   info=p.evaluate('''()=>[document.title,document.documentElement.className,document.querySelector('#motionToggle').innerText,document.querySelector('#opening').hidden,matchMedia('(prefers-reduced-motion: reduce)').matches,document.querySelectorAll('.tile').length]''')
   print(suffix,info,flush=True)
-  assert info[1]==('full' if full else 'simple') and info[-1]==12 and p.locator(".thumb").count()==113 and info[-2]==True
+  assert info[1]==('full' if full else 'simple') and info[-1]==12 and p.locator(".thumb").count()==98 and info[-2]==True
   p.locator('#opening').wait_for(state='hidden')
  verify('',False)
  verify('?motion=full',True)

@@ -15,8 +15,8 @@ export const catalog = [
     "story": "任务交出去时，最容易丢的是上次试到哪一步，还有谁正在改同一份文件。",
     "role": "我把项目记录、交接摘要和并行修改范围分开，给独立改动留出单独的工作目录。",
     "result": "接手人能找到待办和验证记录。只读脚本还会预先核对文档是否属于当前项目。",
-    "url": "https://github.com/yangwei251003/agent-work-boundaries",
-    "repo": "https://github.com/yangwei251003/agent-work-boundaries",
+    "url": "https://github.com/yangwei251003/yangwei-skills/tree/main/skills/agent-work-boundaries",
+    "repo": "https://github.com/yangwei251003/yangwei-skills/tree/main/skills/agent-work-boundaries",
     "tech": "Python",
     "state": "查阅仓库",
     "art": 0
@@ -45,50 +45,6 @@ export const catalog = [
     "tech": "Python",
     "state": "静态导览",
     "art": 2
-  },
-  {
-    "id": 26,
-    "title": "素材拆解",
-    "en": "Asset Breakdown",
-    "type": "协作工具",
-    "kind": "创作方法",
-    "slug": "asset-reverse-engineer-skill",
-    "intro": [
-      "参考图里，哪些细节真的看得见？",
-      "一张正面照片能说明颜色和轮廓，背面结构却只能推测。"
-    ],
-    "brief": "参考图里，哪些细节真的看得见？",
-    "slides": [],
-    "story": "一张正面照片能说明颜色和轮廓，背面结构却只能推测。",
-    "role": "我分别记录观察依据、可调整的地方和无法还原的细节，再组织成制作说明。",
-    "result": "覆盖图片、视频、网页、文字、音乐和三维参考，保留来源与使用边界。",
-    "url": "https://github.com/yangwei251003/asset-reverse-engineer-skill",
-    "repo": "https://github.com/yangwei251003/asset-reverse-engineer-skill",
-    "tech": "Markdown",
-    "state": "查阅仓库",
-    "art": 0
-  },
-  {
-    "id": 27,
-    "title": "批量文件处理",
-    "en": "Batch File Processor",
-    "type": "协作工具",
-    "kind": "文件工作流",
-    "slug": "batch-file-processor",
-    "intro": [
-      "先看一遍改名清单，再动整批文件。",
-      "把几个目录合在一起，同名文件最容易在最后一步打架。"
-    ],
-    "brief": "先看一遍改名清单，再动整批文件。",
-    "slides": [],
-    "story": "把几个目录合在一起，同名文件最容易在最后一步打架。",
-    "role": "我把筛选范围、转换工具和预期结果列在执行前，事后再核对输出。",
-    "result": "可用于改名、转格式和分类。实际读写由安装这套流程的软件完成。",
-    "url": "https://github.com/yangwei251003/batch-file-processor",
-    "repo": "https://github.com/yangwei251003/batch-file-processor",
-    "tech": "Markdown",
-    "state": "查阅仓库",
-    "art": 0
   },
   {
     "id": 28,
@@ -159,28 +115,6 @@ export const catalog = [
     "art": 1
   },
   {
-    "id": 31,
-    "title": "比赛表格填写",
-    "en": "Competition Forms",
-    "type": "协作工具",
-    "kind": "表单工作流",
-    "slug": "competition-form-autofill",
-    "intro": [
-      "同一位队员，在几份表里都要写对。",
-      "报名表和承诺书常问相似的问题，格式和签署要求却各不相同。"
-    ],
-    "brief": "同一位队员，在几份表里都要写对。",
-    "slides": [],
-    "story": "报名表和承诺书常问相似的问题，格式和签署要求却各不相同。",
-    "role": "我按字段追溯资料来源，保留原模板，把缺少的信息留给本人确认。",
-    "result": "工作流可配合文档工具填写比赛材料。公开包不含真实报名资料。",
-    "url": "https://github.com/yangwei251003/competition-form-autofill",
-    "repo": "https://github.com/yangwei251003/competition-form-autofill",
-    "tech": "Markdown",
-    "state": "查阅仓库",
-    "art": 0
-  },
-  {
     "id": 32,
     "title": "模型工作台工具",
     "en": "DSH Toolkit",
@@ -218,8 +152,8 @@ export const catalog = [
     "story": "模型选择原本能工作，新版宿主却需要一个额外的调用入口。",
     "role": "我在 Jesse-njx 的插件基础上改动三个源文件，补齐 prepareCall 接口。",
     "result": "保留原有提供商选择与回退逻辑，仓库附本机回环验证和 MIT 归属。",
-    "url": "https://github.com/yangwei251003/dsh-polyglot-compat",
-    "repo": "https://github.com/yangwei251003/dsh-polyglot-compat",
+    "url": "https://github.com/yangwei251003/deepseek-harness-local-toolkit/tree/main/plugins/dsh-polyglot-compat",
+    "repo": "https://github.com/yangwei251003/deepseek-harness-local-toolkit/tree/main/plugins/dsh-polyglot-compat",
     "tech": "TypeScript",
     "state": "查阅仓库",
     "art": 0
@@ -242,8 +176,8 @@ export const catalog = [
     "story": "把主题色并排摊开，深浅背景下的文字差异就一眼能看出来。",
     "role": "我沿用 KinGao294 的皮肤模块，加入九组配色和可选的本地图片入口。",
     "result": "独立预览共展示 16 组色板，其中 7 组与桌宠来自原作。完整界面需安装宿主。",
-    "url": "https://yangwei251003.github.io/dsh-skin-local/",
-    "repo": "https://github.com/yangwei251003/dsh-skin-local",
+    "url": "https://yangwei251003.github.io/deepseek-harness-local-toolkit/skin/",
+    "repo": "https://github.com/yangwei251003/deepseek-harness-local-toolkit/tree/main/plugins/dsh-skin-local",
     "tech": "TypeScript / SVG",
     "state": "打开原作",
     "art": 1
@@ -332,55 +266,11 @@ export const catalog = [
     "story": "物体受力适合看形变，两个变量的差距却用刻度讲得更清楚。",
     "role": "我分别试了视觉隐喻、物体变化、变量图解和像素剧情，让画面与声音共用事件时间表。",
     "result": "四个原创镜头可作对照，另附画面、运动和声音的分项检查方法。",
-    "url": "https://github.com/yangwei251003/four-style-motion-video",
-    "repo": "https://github.com/yangwei251003/four-style-motion-video",
+    "url": "https://github.com/yangwei251003/video-creation-director/tree/main/skills/four-style-motion-video",
+    "repo": "https://github.com/yangwei251003/video-creation-director/tree/main/skills/four-style-motion-video",
     "tech": "Python",
     "state": "查阅仓库",
     "art": 1
-  },
-  {
-    "id": 39,
-    "title": "主页工具修订",
-    "en": "Homepage Patches",
-    "type": "协作工具",
-    "kind": "兼容性补丁",
-    "slug": "homepage-skill-windows-fixes",
-    "intro": [
-      "同一份主页模板，为什么换台电脑就报错？",
-      "脚本多读了一个换行符，或者路径里恰好有个空格，结果都会偏离预期。"
-    ],
-    "brief": "同一份主页模板，为什么换台电脑就报错？",
-    "slides": [],
-    "story": "脚本多读了一个换行符，或者路径里恰好有个空格，结果都会偏离预期。",
-    "role": "我在 powerycy 的工具上修正 Windows 换行检查，以及中文和带空格路径的转换。",
-    "result": "两份修订文件与完整补丁可以对照查看。沿用上游非商业许可。",
-    "url": "https://github.com/yangwei251003/homepage-skill-windows-fixes",
-    "repo": "https://github.com/yangwei251003/homepage-skill-windows-fixes",
-    "tech": "Node.js / TypeScript",
-    "state": "查阅仓库",
-    "art": 0
-  },
-  {
-    "id": 40,
-    "title": "建模阶段清单",
-    "en": "Modeling Checklist",
-    "type": "协作工具",
-    "kind": "研究流程",
-    "slug": "math-modeling-pipeline-master",
-    "intro": [
-      "从读题到交论文，中间要留哪些证据？",
-      "模型已经算出一列数，回头才发现图表和论文用的口径不同。"
-    ],
-    "brief": "从读题到交论文，中间要留哪些证据？",
-    "slides": [],
-    "story": "模型已经算出一列数，回头才发现图表和论文用的口径不同。",
-    "role": "我按读题、处理数据、建模和验证的顺序整理阶段清单，再对应到出图与写作。",
-    "result": "留下一份竞赛流程参考。旧工具清单需按当前环境复核，数据与求解器另备。",
-    "url": "https://github.com/yangwei251003/math-modeling-pipeline-master",
-    "repo": "https://github.com/yangwei251003/math-modeling-pipeline-master",
-    "tech": "Markdown",
-    "state": "查阅仓库",
-    "art": 0
   },
   {
     "id": 41,
@@ -431,28 +321,6 @@ export const catalog = [
     "art": 3
   },
   {
-    "id": 43,
-    "title": "多模态提示设计",
-    "en": "Prompt Architect",
-    "type": "协作工具",
-    "kind": "创意需求整理",
-    "slug": "omnimodal-prompt-architect-skill",
-    "intro": [
-      "一句“再有张力一点”，具体该改哪里？",
-      "收到不满意的生成结果时，得先找到它偏离原意的地方。"
-    ],
-    "brief": "一句“再有张力一点”，具体该改哪里？",
-    "slides": [],
-    "story": "收到不满意的生成结果时，得先找到它偏离原意的地方。",
-    "role": "我把目标、参考输入、限制和验收条件拆开写，让返修指令指向具体差异。",
-    "result": "可从空白需求起草、修改已有指令或根据失败样例返修，附多种媒体的参考说明。",
-    "url": "https://github.com/yangwei251003/omnimodal-prompt-architect-skill",
-    "repo": "https://github.com/yangwei251003/omnimodal-prompt-architect-skill",
-    "tech": "Markdown",
-    "state": "查阅仓库",
-    "art": 0
-  },
-  {
     "id": 44,
     "title": "工具按需启用",
     "en": "On-Demand Tools",
@@ -490,8 +358,8 @@ export const catalog = [
     "story": "有些情绪已经写进动作，再解释一遍反而冲淡了味道。",
     "role": "我把表层文字检查与人工判断分开，让脚本找线索，改稿时再斟酌节奏和潜台词。",
     "result": "附无额外依赖的分析器与修订流程，要求保留原文事实与作者意图。",
-    "url": "https://github.com/yangwei251003/plainspoken-undercurrent",
-    "repo": "https://github.com/yangwei251003/plainspoken-undercurrent",
+    "url": "https://github.com/yangwei251003/yangwei-skills/tree/main/skills/plainspoken-undercurrent",
+    "repo": "https://github.com/yangwei251003/yangwei-skills/tree/main/skills/plainspoken-undercurrent",
     "tech": "Python",
     "state": "查阅仓库",
     "art": 0
@@ -537,28 +405,6 @@ export const catalog = [
     "url": "https://github.com/yangwei251003/resumecraft-skill",
     "repo": "https://github.com/yangwei251003/resumecraft-skill",
     "tech": "Python / Node.js",
-    "state": "查阅仓库",
-    "art": 0
-  },
-  {
-    "id": 48,
-    "title": "乡村振兴统计备忘",
-    "en": "Rural Studies",
-    "type": "协作工具",
-    "kind": "统计研究笔记",
-    "slug": "rural-revitalization-analysis",
-    "intro": [
-      "一列指标算完，下一张表该接哪个字段？",
-      "从综合得分走到地区差异分析，最容易忽略的是变量定义有没有变。"
-    ],
-    "brief": "一列指标算完，下一张表该接哪个字段？",
-    "slides": [],
-    "story": "从综合得分走到地区差异分析，最容易忽略的是变量定义有没有变。",
-    "role": "我记录熵权 TOPSIS、Dagum 基尼分解、固定效应回归与稳健性检验的字段约定。",
-    "result": "留下可查阅的分析笔记。原始数据和对应程序未随笔记发布。",
-    "url": "https://github.com/yangwei251003/rural-revitalization-analysis",
-    "repo": "https://github.com/yangwei251003/rural-revitalization-analysis",
-    "tech": "Markdown",
     "state": "查阅仓库",
     "art": 0
   },
@@ -626,8 +472,8 @@ export const catalog = [
     "story": "字幕写了什么、画面出现过什么，常常是两条不同的证据。",
     "role": "我把字幕、抽帧识别和采样时间放进同一份记录，标出没有覆盖的片段。",
     "result": "可用自带原创短片查看文字识别结果，语音转写按需另接。",
-    "url": "https://github.com/yangwei251003/video-link-reader",
-    "repo": "https://github.com/yangwei251003/video-link-reader",
+    "url": "https://github.com/yangwei251003/video-creation-director/tree/main/skills/video-link-reader",
+    "repo": "https://github.com/yangwei251003/video-creation-director/tree/main/skills/video-link-reader",
     "tech": "Python / OCR",
     "state": "查阅仓库",
     "art": 1
@@ -655,28 +501,6 @@ export const catalog = [
     "art": 0
   },
   {
-    "id": 54,
-    "title": "每周灵感",
-    "en": "Weekly Inspiration",
-    "type": "协作工具",
-    "kind": "创意研究",
-    "slug": "weekly-inspiration",
-    "intro": [
-      "一个旧项目，今天有没有新的做法？",
-      "新工具最吸引我的地方，是它可能刚好能补上某次尝试留下的缺口。"
-    ],
-    "brief": "一个旧项目，今天有没有新的做法？",
-    "slides": [],
-    "story": "新工具最吸引我的地方，是它可能刚好能补上某次尝试留下的缺口。",
-    "role": "我把公开来源与旧项目对照，写下推荐理由，保留过去提过的想法。",
-    "result": "每次手动发起可形成带出处的建议，个人项目记录保存在本地。",
-    "url": "https://github.com/yangwei251003/weekly-inspiration",
-    "repo": "https://github.com/yangwei251003/weekly-inspiration",
-    "tech": "Markdown",
-    "state": "查阅仓库",
-    "art": 0
-  },
-  {
     "id": 55,
     "title": "微信阅读兼容版",
     "en": "Weixin Reader MCP",
@@ -694,8 +518,8 @@ export const catalog = [
     "story": "阅读工具返回的除了正文，还应该有作者和时间。",
     "role": "我在 Bwkyd 的阅读器上补本地集成与网址校验，接入外部 Markdown 提取工具。",
     "result": "公开导览展示通信流程与 12 项离线样例。在线提取需另装依赖并具备访问权限。",
-    "url": "https://yangwei251003.github.io/weixin-reader-mcp-local/",
-    "repo": "https://github.com/yangwei251003/weixin-reader-mcp-local",
+    "url": "https://yangwei251003.github.io/wechat-article-reader/reader/",
+    "repo": "https://github.com/yangwei251003/wechat-article-reader/tree/main/apps/weixin-reader-mcp-local",
     "tech": "Python / MCP",
     "state": "静态导览",
     "art": 1
@@ -833,8 +657,8 @@ export const catalog = [
     "story": "文件名只能告诉我有几张，缩略图才能看出哪张放错了位置。",
     "role": "我整理图片校验、总览、压缩打包和排版脚本，换用合成物料演示。",
     "result": "保留 57 份历史程序及版本关系，可查看海报目录与生成的 PDF 样页。",
-    "url": "https://yangwei251003.github.io/campus-material-toolkit/",
-    "repo": "https://github.com/yangwei251003/campus-material-toolkit",
+    "url": "https://yangwei251003.github.io/document-production-toolkit/campus/",
+    "repo": "https://github.com/yangwei251003/document-production-toolkit/tree/main/cases/campus-material-toolkit",
     "tech": "Python / JavaScript",
     "state": "静态导览",
     "art": 2
@@ -889,28 +713,6 @@ export const catalog = [
     "art": 2
   },
   {
-    "id": 64,
-    "title": "单据版式研究",
-    "en": "Document Reconciliation",
-    "type": "效率工具",
-    "kind": "数据整理",
-    "slug": "document-reconciliation-study",
-    "intro": [
-      "“壹佰零贰”进了表格，能还原成多少？",
-      "扫描件换行会拆散数字，中文金额的单位也会影响解析。"
-    ],
-    "brief": "“壹佰零贰”进了表格，能还原成多少？",
-    "slides": [],
-    "story": "扫描件换行会拆散数字，中文金额的单位也会影响解析。",
-    "role": "我分开保存 PDF 提取、数字识别、版面整理和表格核对程序，移除真实单据。",
-    "result": "8 份历史程序保留原有处理思路，中文数字解析可以用独立样例试跑。",
-    "url": "https://github.com/yangwei251003/document-reconciliation-study",
-    "repo": "https://github.com/yangwei251003/document-reconciliation-study",
-    "tech": "Python / OCR",
-    "state": "查阅仓库",
-    "art": 0
-  },
-  {
     "id": 65,
     "title": "简作工作台",
     "en": "Jianzuo Workbench",
@@ -953,8 +755,8 @@ export const catalog = [
     "story": "分数告诉人相差多少，求职者更关心明天该补哪项技能。",
     "role": "我把简历解析、中文分词和规则匹配放到本地界面，按岗位列出差距与计划。",
     "result": "附虚构材料与离线工作台。匹配结果反映规则设定，不预测录用。",
-    "url": "https://yangwei251003.github.io/jobpilot/",
-    "repo": "https://github.com/yangwei251003/jobpilot",
+    "url": "https://yangwei251003.github.io/careerflow/jobpilot/",
+    "repo": "https://github.com/yangwei251003/careerflow/tree/main/apps/jobpilot",
     "tech": "FastAPI / SQLite",
     "state": "静态导览",
     "art": 1
@@ -982,28 +784,6 @@ export const catalog = [
     "art": 0
   },
   {
-    "id": 68,
-    "title": "演示文稿交付",
-    "en": "Presentation Toolkit",
-    "type": "效率工具",
-    "kind": "演示交付工具",
-    "slug": "presentation-delivery-toolkit",
-    "intro": [
-      "演示文稿改到最后，打包进去的是哪一版？",
-      "排版之后还有截图复核、文字嵌入和逐页检查，交付时最怕少带一个文件。"
-    ],
-    "brief": "演示文稿改到最后，打包进去的是哪一版？",
-    "slides": [],
-    "story": "排版之后还有截图复核、文字嵌入和逐页检查，交付时最怕少带一个文件。",
-    "role": "我按修订过程保留制作脚本，另写打包程序，逐项检查压缩包内的文件。",
-    "result": "标准库即可运行源码打包与完整性校验。历史答辩材料没有随代码公开。",
-    "url": "https://github.com/yangwei251003/presentation-delivery-toolkit",
-    "repo": "https://github.com/yangwei251003/presentation-delivery-toolkit",
-    "tech": "Python",
-    "state": "查阅仓库",
-    "art": 0
-  },
-  {
     "id": 69,
     "title": "开口练 SayBridge",
     "en": "SayBridge",
@@ -1027,28 +807,6 @@ export const catalog = [
     "tech": "JavaScript / Android",
     "state": "打开原作",
     "art": 2
-  },
-  {
-    "id": 70,
-    "title": "维护脚本档案",
-    "en": "Maintenance Archive",
-    "type": "效率工具",
-    "kind": "系统盘点",
-    "slug": "windows-maintenance-script-archive",
-    "intro": [
-      "硬盘空间少了，先看看哪些目录长大了。",
-      "旧清理脚本写着当时那台电脑的路径，换个环境就可能指错地方。"
-    ],
-    "brief": "硬盘空间少了，先看看哪些目录长大了。",
-    "slides": [],
-    "story": "旧清理脚本写着当时那台电脑的路径，换个环境就可能指错地方。",
-    "role": "我把历史脚本保存为文本，移去机器专属参数，再把只读盘点独立出来。",
-    "result": "可运行目录统计，另可查阅不同版本的缓存与软件整理思路。",
-    "url": "https://github.com/yangwei251003/windows-maintenance-script-archive",
-    "repo": "https://github.com/yangwei251003/windows-maintenance-script-archive",
-    "tech": "Python / PowerShell",
-    "state": "查阅仓库",
-    "art": 0
   },
   {
     "id": 71,
@@ -1191,8 +949,8 @@ export const catalog = [
     "story": "字母有自己的重心，粒子也有聚散的时机。两段短片分别试了这两种节奏。",
     "role": "我用代码排定每次入场和重拍，让场景与程序配乐一起推进。",
     "result": "可直接看 10 秒排版短片和 18 秒三维练习，分镜图保留关键变化。",
-    "url": "https://yangwei251003.github.io/framefields-motion-demo/",
-    "repo": "https://github.com/yangwei251003/framefields-motion-demo",
+    "url": "https://yangwei251003.github.io/motion-observatory/framefields/",
+    "repo": "https://github.com/yangwei251003/motion-observatory/tree/main/cases/framefields-motion-demo",
     "tech": "TypeScript / WebGPU",
     "state": "观看成片",
     "art": 3
@@ -1292,8 +1050,8 @@ export const catalog = [
     "story": "把看得见的明暗拆成波形，每次切换都有了时间坐标。",
     "role": "我分别保留两轮和连续循环的固件，用 Keil 采样驱动负载模型。",
     "result": "可交互回放软件采样，对照原理图和波形。尚未做实板测量。",
-    "url": "https://yangwei251003.github.io/8051-led-chaser/simulation/report/",
-    "repo": "https://github.com/yangwei251003/8051-led-chaser",
+    "url": "https://yangwei251003.github.io/automation-simulation-labs/mcu/8051-led-chaser/simulation/report/",
+    "repo": "https://github.com/yangwei251003/automation-simulation-labs/tree/main/mcu/8051-led-chaser",
     "tech": "C / Keil / ngspice",
     "state": "回放采样",
     "art": 2
@@ -1314,8 +1072,8 @@ export const catalog = [
     "story": "十位与个位各走一个端口，进位时最容易看出配合关系。",
     "role": "我把递增、循环和清零写进小程序，连同电路工程保留。",
     "result": "可复现编译，计数范围 00 至 99。实板按键和显示仍待验证。",
-    "url": "https://github.com/yangwei251003/8051-two-digit-counter",
-    "repo": "https://github.com/yangwei251003/8051-two-digit-counter",
+    "url": "https://github.com/yangwei251003/automation-simulation-labs/tree/main/mcu/8051-two-digit-counter",
+    "repo": "https://github.com/yangwei251003/automation-simulation-labs/tree/main/mcu/8051-two-digit-counter",
     "tech": "C51 / Proteus",
     "state": "查阅仓库",
     "art": 0
@@ -1384,8 +1142,8 @@ export const catalog = [
     "story": "两个课堂练习分别从输入和显示入手，最后都落在 GPIO 的变化上。",
     "role": "我保留原始代码，另整理按键消抖和模拟 I²C 驱动 OLED 的最小例程。",
     "result": "两份例程完成编译链接，SDK 另备，实板表现尚待验证。",
-    "url": "https://github.com/yangwei251003/stm32f103-classroom-labs",
-    "repo": "https://github.com/yangwei251003/stm32f103-classroom-labs",
+    "url": "https://github.com/yangwei251003/stm32-learning-workbench/tree/main/cases/stm32f103-classroom-labs",
+    "repo": "https://github.com/yangwei251003/stm32-learning-workbench/tree/main/cases/stm32f103-classroom-labs",
     "tech": "C / Keil",
     "state": "查阅仓库",
     "art": 0
@@ -1530,8 +1288,8 @@ export const catalog = [
     "story": "同一项目有好几个版本，介绍时最怕拿错了当时的结果。",
     "role": "我把成果记录、事实核对和选择复盘放在一起，给下一步实践提供项目蓝图。",
     "result": "40 张项目蓝图可筛选。公开入口提供示例手册，个人工作区在本机运行。",
-    "url": "https://yangwei251003.github.io/career-workbench/",
-    "repo": "https://github.com/yangwei251003/career-workbench",
+    "url": "https://yangwei251003.github.io/weichen-career-lab/blueprints/",
+    "repo": "https://github.com/yangwei251003/weichen-career-lab/tree/main/apps/career-workbench",
     "tech": "Python / JavaScript",
     "state": "静态导览",
     "art": 2
@@ -1552,8 +1310,8 @@ export const catalog = [
     "story": "一件事被几家媒体报道，日报里应该能看出它们说的是同一件事。",
     "role": "我从客户关注点倒推信息源、事件去重和验收方法，另写资料预检工具。",
     "result": "可初始化交付模板并检查结构。实际网站和采集服务需按项目另建。",
-    "url": "https://github.com/yangwei251003/client-intelligence-platform",
-    "repo": "https://github.com/yangwei251003/client-intelligence-platform",
+    "url": "https://github.com/yangwei251003/yangwei-skills/tree/main/skills/client-intelligence-platform",
+    "repo": "https://github.com/yangwei251003/yangwei-skills/tree/main/skills/client-intelligence-platform",
     "tech": "Node.js",
     "state": "查阅仓库",
     "art": 0
@@ -1579,30 +1337,6 @@ export const catalog = [
     "url": "https://yangwei251003.github.io/grandma-birthday-album/",
     "repo": "https://github.com/yangwei251003/grandma-birthday-album",
     "tech": "SVG / Web Audio",
-    "state": "打开原作",
-    "art": 1
-  },
-  {
-    "id": 94,
-    "title": "Human × AI 模板",
-    "en": "Human × AI",
-    "type": "交互设计",
-    "kind": "个人站模板",
-    "slug": "human-ai-open-worlds",
-    "intro": [
-      "把作品、履历和想法放进七个世界。",
-      "入口像一张星图，访客可以直接走向感兴趣的主题。"
-    ],
-    "brief": "把作品、履历和想法放进七个世界。",
-    "slides": [
-      "示例模板首页"
-    ],
-    "story": "入口像一张星图，访客可以直接走向感兴趣的主题。",
-    "role": "我用不同视觉场景组织同一份内容，保留模板和迭代记录。",
-    "result": "可浏览静态演示，站内身份与履历均为样例。",
-    "url": "https://yangwei251003.github.io/human-ai-open-worlds/",
-    "repo": "https://github.com/yangwei251003/human-ai-open-worlds",
-    "tech": "React / TypeScript",
     "state": "打开原作",
     "art": 1
   },
@@ -1649,8 +1383,8 @@ export const catalog = [
     "story": "听完一个故事，我希望读者能沿着线索找到下一处景点。",
     "role": "我把景点巡礼、主题路线和集章收在一张云游地图里，另配本地管理界面。",
     "result": "静态前端可直接操作，真实地图、云端身份和生产数据待接入。",
-    "url": "https://yangwei251003.github.io/liuzu-cloud-tour/",
-    "repo": "https://github.com/yangwei251003/liuzu-cloud-tour",
+    "url": "https://yangwei251003.github.io/liuzu-cloud-map/tour/",
+    "repo": "https://github.com/yangwei251003/liuzu-cloud-map/tree/main/apps/liuzu-cloud-tour",
     "tech": "React / Vite",
     "state": "打开原作",
     "art": 2
@@ -1681,31 +1415,6 @@ export const catalog = [
     "art": 2
   },
   {
-    "id": 98,
-    "title": "猫地图 · 本地版",
-    "en": "MapCatBox",
-    "type": "交互设计",
-    "kind": "地图交互原型",
-    "slug": "mapcatbox-local",
-    "intro": [
-      "在一张虚构地图上，认识几只街坊猫。",
-      "点进网格里的小猫，可以顺着卡片看故事，再到广场留言。"
-    ],
-    "brief": "在一张虚构地图上，认识几只街坊猫。",
-    "slides": [
-      "本地地图",
-      "广场动态"
-    ],
-    "story": "点进网格里的小猫，可以顺着卡片看故事，再到广场留言。",
-    "role": "我用数学网格代替真实坐标，把猫咪、人物和评论都做成合成示例。",
-    "result": "地图、广场和个人页可切换。新增记录留在浏览器，默认不请求定位。",
-    "url": "https://yangwei251003.github.io/mapcatbox-local/",
-    "repo": "https://github.com/yangwei251003/mapcatbox-local",
-    "tech": "JavaScript",
-    "state": "打开原作",
-    "art": 2
-  },
-  {
     "id": 99,
     "title": "企鹅学习联想",
     "en": "Penguin Reflection Lab",
@@ -1724,8 +1433,8 @@ export const catalog = [
     "story": "遇到调试问题时，很难立即想起它对应哪一门课。",
     "role": "我整理电气工程课程词表，让本地规则从虚构场景里选出相关练习。",
     "result": "四页原型可体验示例和报告，仅用于学习联想。",
-    "url": "https://yangwei251003.github.io/penguin-reflection-lab/",
-    "repo": "https://github.com/yangwei251003/penguin-reflection-lab",
+    "url": "https://yangwei251003.github.io/dianqi-practice-lab/penguin/",
+    "repo": "https://github.com/yangwei251003/dianqi-practice-lab/tree/main/cases/penguin-reflection-lab",
     "tech": "HTML / JavaScript",
     "state": "打开原作",
     "art": 2
@@ -1773,30 +1482,6 @@ export const catalog = [
     "tech": "Python",
     "state": "查阅仓库",
     "art": 0
-  },
-  {
-    "id": 103,
-    "title": "百折万象模板",
-    "en": "Resilience Atlas",
-    "type": "交互设计",
-    "kind": "个人站模板",
-    "slug": "resilience-atlas",
-    "intro": [
-      "一组折叠的岩层，展开七种视觉场景。",
-      "我想把“转折”放进画面，让每个切面引向个人经历的不同部分。"
-    ],
-    "brief": "一组折叠的岩层，展开七种视觉场景。",
-    "slides": [
-      "网站首页"
-    ],
-    "story": "我想把“转折”放进画面，让每个切面引向个人经历的不同部分。",
-    "role": "我用分层构图和动态过渡组织作品、文章与履历，保留静态导出方式。",
-    "result": "七世界模板可以在线浏览，项目、荣誉和影像均为示例或 AI 概念。",
-    "url": "https://yangwei251003.github.io/resilience-atlas/",
-    "repo": "https://github.com/yangwei251003/resilience-atlas",
-    "tech": "Next.js / Motion",
-    "state": "打开原作",
-    "art": 1
   },
   {
     "id": 104,
@@ -2028,8 +1713,8 @@ export const catalog = [
     "story": "先看岗位要求，再回到简历里改一段经历，更容易发现页面之间缺了什么。",
     "role": "我用蓝橙色界面连接职业知识库、岗位分析、简历编辑和面试练习。",
     "result": "六个页面可直接体验，分数和反馈为固定演示。",
-    "url": "https://yangwei251003.github.io/zhiying-vite-prototype/",
-    "repo": "https://github.com/yangwei251003/zhiying-vite-prototype",
+    "url": "https://yangwei251003.github.io/zhiying/sandbox/",
+    "repo": "https://github.com/yangwei251003/zhiying/tree/main/apps/zhiying-vite-prototype",
     "tech": "React / Vite",
     "state": "打开原作",
     "art": 3
