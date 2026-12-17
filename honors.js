@@ -8,7 +8,8 @@ export const honors = [
     "issuer": "全国大学生大数据分析技术技能大赛组织委员会",
     "date": "2025.11.29",
     "image": "./honors/big-data.webp",
-    "thumb": "./honors/big-data-sm.webp"
+    "thumb": "./honors/big-data-sm.webp",
+    "note": "个人获奖证书。参加 Python 数据分析本科组全国总决赛。"
   },
   {
     "title": "广东省大学生计算机设计大赛",
@@ -18,7 +19,8 @@ export const honors = [
     "issuer": "广东省教育厅",
     "date": "2026.07",
     "image": "./honors/low-altitude.webp",
-    "thumb": "./honors/low-altitude-sm.webp"
+    "thumb": "./honors/low-altitude-sm.webp",
+    "note": "团队获奖证书。参加低空智能应用挑战赛。"
   },
   {
     "title": "第二十八届中国机器人及人工智能大赛",
@@ -28,7 +30,8 @@ export const honors = [
     "issuer": "第二十八届中国机器人及人工智能大赛组委会",
     "date": "2026.07",
     "image": "./honors/robotics.webp",
-    "thumb": "./honors/robotics-sm.webp"
+    "thumb": "./honors/robotics-sm.webp",
+    "note": "团队获奖证书。第二十八届智能家电创新赛全国总决赛成绩。"
   },
   {
     "title": "第七届全国高校计算机能力挑战赛",
@@ -38,7 +41,8 @@ export const honors = [
     "issuer": "全国高等学校计算机教育研究会、全国高校计算机能力挑战赛组委会",
     "date": "2025.12",
     "image": "./honors/python.webp",
-    "thumb": "./honors/python-sm.webp"
+    "thumb": "./honors/python-sm.webp",
+    "note": "个人获奖证书。Python 高职组全国决赛成绩。"
   },
   {
     "title": "第八届传智杯全国 IT 技能大赛",
@@ -48,7 +52,8 @@ export const honors = [
     "issuer": "传智杯大赛组委会、全国高等院校计算机基础教育研究会等",
     "date": "2026.06",
     "image": "./honors/aiot.webp",
-    "thumb": "./honors/aiot-sm.webp"
+    "thumb": "./honors/aiot-sm.webp",
+    "note": "团队获奖证书。「纸为省心」参加 B 组国赛。"
   },
   {
     "title": "第二十八届中国机器人及人工智能大赛",
@@ -58,7 +63,8 @@ export const honors = [
     "issuer": "中国机器人及人工智能大赛广东赛区组委会",
     "date": "2026.07",
     "image": "./honors/robotics-province.webp",
-    "thumb": "./honors/robotics-province-sm.webp"
+    "thumb": "./honors/robotics-province-sm.webp",
+    "note": "团队获奖证书。第二十八届智能家电创新赛广东省选拔赛成绩。"
   },
   {
     "title": "第十五届「挑战杯」广东大学生创业计划竞赛",
@@ -68,7 +74,8 @@ export const honors = [
     "issuer": "共青团广东省委员会、广东省教育厅、广东省科学技术厅等",
     "date": "2026.08",
     "image": "./honors/challenge-cup.webp",
-    "thumb": "./honors/challenge-cup-sm.webp"
+    "thumb": "./honors/challenge-cup-sm.webp",
+    "note": "团队获奖证书。获奖名单列我为《桃鸡出道记》团队负责人。"
   },
   {
     "title": "iCAN 大学生创新创业大赛",
@@ -78,7 +85,8 @@ export const honors = [
     "issuer": "iCAN 大学生创新创业大赛组织委员会",
     "date": "2026.10",
     "image": "./honors/ican.webp",
-    "thumb": "./honors/ican-sm.webp"
+    "thumb": "./honors/ican-sm.webp",
+    "note": "团队获奖证书。参加 AI 无代码智能体挑战赛复赛。"
   },
   {
     "title": "「创青春」广东乡村青年创业大赛云浮市赛",
@@ -88,7 +96,8 @@ export const honors = [
     "issuer": "共青团云浮市委员会、云浮市青年联合会",
     "date": "2026.08",
     "image": "./honors/yunfu.webp",
-    "thumb": "./honors/yunfu-sm.webp"
+    "thumb": "./honors/yunfu-sm.webp",
+    "note": "团队获奖证书。以「云启新兴」参加云浮市赛。"
   },
   {
     "title": "2024—2025 学年学校奖学金",
@@ -98,7 +107,8 @@ export const honors = [
     "issuer": "广州科技职业技术大学",
     "date": "2025.12",
     "image": "./honors/scholarship.webp",
-    "thumb": "./honors/scholarship-sm.webp"
+    "thumb": "./honors/scholarship-sm.webp",
+    "note": "个人荣誉证书。获学年一等奖学金。"
   },
   {
     "title": "2024—2025 学年学校奖学金评选",
@@ -108,7 +118,8 @@ export const honors = [
     "issuer": "广州科技职业技术大学",
     "date": "2025.12",
     "image": "./honors/leadership.webp",
-    "thumb": "./honors/leadership-sm.webp"
+    "thumb": "./honors/leadership-sm.webp",
+    "note": "个人荣誉证书。获优秀学生干部称号。"
   },
   {
     "title": "2024—2025 学年单项奖学金",
@@ -118,7 +129,8 @@ export const honors = [
     "issuer": "广州科技职业技术大学",
     "date": "2025.12",
     "image": "./honors/volunteer.webp",
-    "thumb": "./honors/volunteer-sm.webp"
+    "thumb": "./honors/volunteer-sm.webp",
+    "note": "个人荣誉证书。获志愿服务单项奖学金。"
   },
   {
     "title": "GKD · 视界之翼无人机协会",
@@ -128,7 +140,8 @@ export const honors = [
     "issuer": "广州科技职业技术大学人工智能与大数据学院、GKD · 视界之翼无人机协会",
     "date": "2026.09.03",
     "image": "./honors/club.webp",
-    "thumb": "./honors/club-sm.webp"
+    "thumb": "./honors/club-sm.webp",
+    "note": "社团聘书。受聘担任无人机协会会长。"
   },
   {
     "title": "2025 广州马拉松赛",
@@ -138,7 +151,8 @@ export const honors = [
     "issuer": "广州市人民政府（主办）、中国田径协会（认证）",
     "date": "2025.12.21",
     "image": "./honors/marathon.webp",
-    "thumb": "./honors/marathon-sm.webp"
+    "thumb": "./honors/marathon-sm.webp",
+    "note": "个人完赛成绩证书。全程马拉松用时按净计时记录。"
   },
   {
     "title": "东源羽协「源羽杯」羽毛球男子双打邀请赛",
@@ -148,7 +162,8 @@ export const honors = [
     "issuer": "东源县羽毛球协会",
     "date": "2025.12",
     "image": "./honors/badminton.webp",
-    "thumb": "./honors/badminton-sm.webp"
+    "thumb": "./honors/badminton-sm.webp",
+    "note": "双打获奖证书。与搭档获得青年组第一名。"
   },
   {
     "title": "摄影、视频及校园文创产品设计大赛",
@@ -158,6 +173,359 @@ export const honors = [
     "issuer": "广州科技职业技术大学",
     "date": "2026.06",
     "image": "./honors/creative.webp",
-    "thumb": "./honors/creative-sm.webp"
+    "thumb": "./honors/creative-sm.webp",
+    "note": "合作作品获奖证书。共同完成《拾光记忆》。"
+  },
+  {
+    "title": "2025—2026 学年国家奖学金",
+    "award": "国家奖学金",
+    "level": "国家级",
+    "category": "校园荣誉",
+    "issuer": "发放表未列发证机构",
+    "date": "2025—2026 学年",
+    "image": null,
+    "thumb": null,
+    "note": "个人奖学金。依据本人确认、奖学金发放表和校内海报资料记录，暂未收录正式证书。"
+  },
+  {
+    "title": "第二十七届中国机器人及人工智能大赛",
+    "award": "智能家电创新赛二等奖（团队）",
+    "level": "广东省选拔赛",
+    "category": "科技竞赛",
+    "issuer": "广东省产教融合促进会、中国机器人及人工智能大赛广东赛区组委会",
+    "date": "2025.11",
+    "image": "./honors/robotics-27.webp",
+    "thumb": "./honors/robotics-27-sm.webp",
+    "note": "团队获奖证书。参加第二十七届智能家电创新赛。"
+  },
+  {
+    "title": "第七届全国高校计算机能力挑战赛",
+    "award": "Python 高职组一等奖",
+    "level": "华南赛区",
+    "category": "科技竞赛",
+    "issuer": "全国高校计算机能力挑战赛组委会等",
+    "date": "2025.12",
+    "image": "./honors/python-south.webp",
+    "thumb": "./honors/python-south-sm.webp",
+    "note": "个人获奖证书。参加程序设计挑战赛 Python 科目华南赛区比赛。"
+  },
+  {
+    "title": "第八届华教杯全国大学生数学竞赛",
+    "award": "非数学类专业组三等奖",
+    "level": "决赛",
+    "category": "科技竞赛",
+    "issuer": "华教杯全国大学生数学竞赛组委会、吉林省科技教育学会等",
+    "date": "2025.12",
+    "image": "./honors/mathematics.webp",
+    "thumb": "./honors/mathematics-sm.webp",
+    "note": "个人获奖证书。参加非数学类专业组决赛。"
+  },
+  {
+    "title": "第十六届亚太地区大学生数学建模竞赛（APMCM）",
+    "award": "中文赛项本科组三等奖（团队）",
+    "level": "亚太地区赛事",
+    "category": "科技竞赛",
+    "issuer": "获奖名单截图未列机构",
+    "date": "2026",
+    "image": null,
+    "thumb": null,
+    "note": "团队获奖名单列有我的姓名，参赛承诺书可佐证队员身份。"
+  },
+  {
+    "title": "第八届传智杯全国 IT 技能大赛",
+    "award": "AIoT 嵌入式系统创新大赛 B 组一等奖（团队）",
+    "level": "初赛",
+    "category": "科技竞赛",
+    "issuer": "传智杯大赛组委会",
+    "date": "2025.11",
+    "image": "./honors/aiot-qualifier.webp",
+    "thumb": "./honors/aiot-qualifier-sm.webp",
+    "note": "团队获奖证书。「纸为省心」参加 B 组初赛。"
+  },
+  {
+    "title": "第八届传智杯全国 IT 技能大赛",
+    "award": "AIoT 嵌入式系统创新大赛 B 组三等奖（团队）",
+    "level": "省赛",
+    "category": "科技竞赛",
+    "issuer": "传智杯大赛组委会、全国高等院校计算机基础教育研究会等",
+    "date": "2026.04",
+    "image": "./honors/aiot-province.webp",
+    "thumb": "./honors/aiot-province-sm.webp",
+    "note": "团队获奖证书。「纸为省心」参加 B 组省赛。"
+  },
+  {
+    "title": "校级职业技能大赛",
+    "award": "智能飞行器应用技术赛项三等奖",
+    "level": "校级",
+    "category": "科技竞赛",
+    "issuer": "广州科技职业技术大学",
+    "date": "2026.07.03",
+    "image": "./honors/aircraft.webp",
+    "thumb": "./honors/aircraft-sm.webp",
+    "note": "个人获奖证书。参加智能飞行器应用技术赛项。"
+  },
+  {
+    "title": "Shopee 杯跨境电商创新创业大赛",
+    "award": "三等奖（团队）",
+    "level": "校级初赛",
+    "category": "创新创业",
+    "issuer": "广州科技职业技术大学国际数字商务学院",
+    "date": "2026.05.05",
+    "image": "./honors/shopee.webp",
+    "thumb": "./honors/shopee-sm.webp",
+    "note": "团队获奖证书。参加跨境电商创新创业校级初赛。"
+  },
+  {
+    "title": "全国高校商业精英挑战赛创新创业竞赛",
+    "award": "流通业模拟经营专题赛道三等奖（团队）",
+    "level": "校赛",
+    "category": "创新创业",
+    "issuer": "广州科技职业技术大学",
+    "date": "2025",
+    "image": "./honors/retail.webp",
+    "thumb": "./honors/retail-sm.webp",
+    "note": "团队获奖证书。参赛作品为《朴朴超市即时零售模式区域运营分析与优化策略》。年份按赛事届次记录。"
+  },
+  {
+    "title": "2024—2025 学年学校奖学金评选",
+    "award": "优秀五好学生",
+    "level": "校级",
+    "category": "校园荣誉",
+    "issuer": "广州科技职业技术大学",
+    "date": "2025.12",
+    "image": "./honors/five-merits.webp",
+    "thumb": "./honors/five-merits-sm.webp",
+    "note": "个人荣誉证书。获优秀五好学生称号。"
+  },
+  {
+    "title": "2026 年度新生入学工作",
+    "award": "优秀班助",
+    "level": "院级",
+    "category": "校园荣誉",
+    "issuer": "广州科技职业技术大学人工智能与大数据学院",
+    "date": "2026.09.18",
+    "image": "./honors/class-mentor.webp",
+    "thumb": "./honors/class-mentor-sm.webp",
+    "note": "个人荣誉证书。担任电气工程及自动化专业新生辅导员班级助理。"
+  },
+  {
+    "title": "班级集体荣誉",
+    "award": "五好班集体",
+    "level": "班级集体",
+    "category": "校园荣誉",
+    "issuer": "广州科技职业技术大学",
+    "date": "日期待核",
+    "image": null,
+    "thumb": null,
+    "note": "获奖名单列我为班长。荣誉归属所在班级。"
+  },
+  {
+    "title": "军事理论课知识竞赛",
+    "award": "一等奖",
+    "level": "校内",
+    "category": "校园荣誉",
+    "issuer": "广州科技职业技术大学马克思主义学院",
+    "date": "2025.05.28",
+    "image": "./honors/theory.webp",
+    "thumb": "./honors/theory-sm.webp",
+    "note": "个人获奖证书。参加 2024—2025 学年军事理论课知识竞赛。"
+  },
+  {
+    "title": "全国乡村振兴知识科普竞赛",
+    "award": "一等奖",
+    "level": "全国性竞赛",
+    "category": "科技竞赛",
+    "issuer": "中国国际科技促进会乡村振兴工作委员会",
+    "date": "2024.10",
+    "image": "./honors/rural-science.webp",
+    "thumb": "./honors/rural-science-sm.webp",
+    "note": "个人获奖证书。完成「传承乡土，展望未来」知识考核。"
+  },
+  {
+    "title": "全国乡村振兴知识科普竞赛",
+    "award": "优秀志愿者",
+    "level": "赛事志愿服务",
+    "category": "校园荣誉",
+    "issuer": "中国国际科技促进会乡村振兴工作委员会",
+    "date": "2024.10",
+    "image": "./honors/rural-volunteer.webp",
+    "thumb": "./honors/rural-volunteer-sm.webp",
+    "note": "个人志愿者证书。参与「传承乡土，展望未来」赛事宣传。"
+  },
+  {
+    "title": "第四届大学生就业能力大赛",
+    "award": "优秀志愿者",
+    "level": "赛事志愿服务",
+    "category": "校园荣誉",
+    "issuer": "中国对外贸易经济合作企业协会外经贸从业人员考试中心",
+    "date": "2024.11",
+    "image": "./honors/career-volunteer.webp",
+    "thumb": "./honors/career-volunteer-sm.webp",
+    "note": "个人志愿者证书。参与就业能力大赛宣传服务。"
+  },
+  {
+    "title": "第三届全国大学生单词大赛",
+    "award": "非英语专业组三等奖",
+    "level": "初赛",
+    "category": "校园荣誉",
+    "issuer": "全国大学生英语单词大赛组委会",
+    "date": "2025.10",
+    "image": "./honors/vocabulary.webp",
+    "thumb": "./honors/vocabulary-sm.webp",
+    "note": "个人获奖证书。参加非英语专业组初赛。"
+  },
+  {
+    "title": "大学生讲坛",
+    "award": "优秀奖",
+    "level": "院级",
+    "category": "校园荣誉",
+    "issuer": "共青团广州科技职业技术大学人工智能与大数据学院委员会",
+    "date": "2025.12",
+    "image": "./honors/forum.webp",
+    "thumb": "./honors/forum-sm.webp",
+    "note": "个人荣誉证书。参加 2025—2026 学年第一学期大学生讲坛。"
+  },
+  {
+    "title": "社会调研报告、红色微视频、红色旅游线路设计比赛",
+    "award": "红色精神视频类别二等奖（团队）",
+    "level": "校级",
+    "category": "文体创作",
+    "issuer": "广州科技职业技术大学",
+    "date": "2026.07.16",
+    "image": "./honors/red-film.webp",
+    "thumb": "./honors/red-film-sm.webp",
+    "note": "团队获奖证书。共同创作红色微视频。"
+  },
+  {
+    "title": "学院征文比赛",
+    "award": "三等奖",
+    "level": "院级",
+    "category": "文体创作",
+    "issuer": "广州科技职业技术大学人工智能与大数据学院",
+    "date": "2026.04",
+    "image": "./honors/essay.webp",
+    "thumb": "./honors/essay-sm.webp",
+    "note": "个人获奖证书。比赛在 2025—2026 学年第一学期举行，日期按证书落款记录。"
+  },
+  {
+    "title": "2025 河源万绿湖马拉松赛",
+    "award": "半程净计时 1:31:02",
+    "level": "城市马拉松",
+    "category": "文体创作",
+    "issuer": "2025 河源万绿湖马拉松组织委员会",
+    "date": "2025.10.05",
+    "image": "./honors/heyuan-half.webp",
+    "thumb": "./honors/heyuan-half-sm.webp",
+    "note": "个人完赛成绩证书。半程马拉松净计时排名第 94 名。"
+  },
+  {
+    "title": "河源市灯塔镇青年职工羽毛球联谊赛",
+    "award": "男子组季军",
+    "level": "镇级联谊赛",
+    "category": "文体创作",
+    "issuer": "证书未注明颁发机构",
+    "date": "2025.10.03",
+    "image": "./honors/dengta-badminton.webp",
+    "thumb": "./honors/dengta-badminton-sm.webp",
+    "note": "个人获奖证书。参加「青春有约，羽你同行」联谊赛。"
+  },
+  {
+    "title": "特种作业操作证",
+    "award": "低压电工作业",
+    "level": "职业资质",
+    "category": "技能资质",
+    "issuer": "广州市应急管理局",
+    "date": "2026.05.26",
+    "image": null,
+    "thumb": null,
+    "note": "个人电子证照。日期为初次领证日期。"
+  },
+  {
+    "title": "全国高等学校计算机水平考试",
+    "award": "二级 Photoshop 图像处理与制作合格",
+    "level": "二级",
+    "category": "技能资质",
+    "issuer": "全国高等学校非计算机专业计算机水平考试广东省考区",
+    "date": "2025.03.01",
+    "image": null,
+    "thumb": null,
+    "note": "个人合格证书。参加广东省考区 Photoshop 图像处理与制作考试。"
+  },
+  {
+    "title": "全国大学英语四级考试（CET-4）",
+    "award": "大学英语四级通过",
+    "level": "四级",
+    "category": "技能资质",
+    "issuer": "教育部教育考试院",
+    "date": "2026.06",
+    "image": null,
+    "thumb": null,
+    "note": "个人成绩报告单。日期为参加考试的月份。"
+  },
+  {
+    "title": "GYB 创业培训",
+    "award": "培训合格",
+    "level": "创业培训",
+    "category": "技能资质",
+    "issuer": "广州市白云区人力资源和社会保障局",
+    "date": "2025.06.05",
+    "image": null,
+    "thumb": null,
+    "note": "个人培训合格证书。培训单位为广州科技职业技术大学。"
+  },
+  {
+    "title": "普通话水平测试",
+    "award": "三级甲等",
+    "level": "语言能力",
+    "category": "技能资质",
+    "issuer": "国家语委普通话与文字应用培训测试中心",
+    "date": "2025.07.09",
+    "image": null,
+    "thumb": null,
+    "note": "个人等级证书。成绩由广东省语言文字培训测试工作办公室认定。"
+  },
+  {
+    "title": "高中学生工作",
+    "award": "优秀学生干部",
+    "level": "高中阶段",
+    "category": "中学荣誉",
+    "issuer": "河源市田家炳实验中学",
+    "date": "2022.07.04",
+    "image": "./honors/school-leadership.webp",
+    "thumb": "./honors/school-leadership-sm.webp",
+    "note": "个人奖状。日期采用奖状落款。"
+  },
+  {
+    "title": "物理实验操作技能竞赛",
+    "award": "二等奖",
+    "level": "高中阶段",
+    "category": "中学荣誉",
+    "issuer": "河源市田家炳实验中学",
+    "date": "2022.01",
+    "image": "./honors/school-physics.webp",
+    "thumb": "./honors/school-physics-sm.webp",
+    "note": "个人奖状。参加校内物理实验操作技能竞赛。"
+  },
+  {
+    "title": "高中期末考试",
+    "award": "班级学习标兵",
+    "level": "班级",
+    "category": "中学荣誉",
+    "issuer": "河源市田家炳实验中学",
+    "date": "2022.07",
+    "image": "./honors/school-studies.webp",
+    "thumb": "./honors/school-studies-sm.webp",
+    "note": "个人奖状。期末考试获班级学习标兵称号。"
+  },
+  {
+    "title": "自主学习行动计划",
+    "award": "自主学习标兵",
+    "level": "高中阶段",
+    "category": "中学荣誉",
+    "issuer": "河源市田家炳实验中学",
+    "date": "2022.07",
+    "image": "./honors/school-independent.webp",
+    "thumb": "./honors/school-independent-sm.webp",
+    "note": "个人奖状。参加自主学习行动计划。"
   }
 ];

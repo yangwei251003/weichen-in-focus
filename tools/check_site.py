@@ -49,6 +49,7 @@ for w,h,m in [(1265,786,False),(390,844,True)]:
  p.wait_for_selector('.ex-art')
  p.wait_for_selector('#portrait canvas')
  click('#soundInRoom')
+ click('#quiet')
  scenes=p.evaluate("""async()=>{
  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], issues=[], states=[], slugs=[]
  const menu=$('#whichWork')
@@ -58,11 +59,18 @@ for w,h,m in [(1265,786,False),(390,844,True)]:
    slugs.push(id)
    const output=$('.experiment output'),stage=$('#scene .ex-art')
    if(!stage||!output||!output.textContent||location.hash!=='#play-'+id){issues.push('missing '+id);continue}
-   const a=stage.innerHTML+output.textContent;$('#doIt').click()
+   const a=stage.innerHTML+output.textContent
+   $('#hint').click()
+   if($('#insight').hidden||!$('#insight').innerText||$('#insight').innerText.includes('undefined')||a!==stage.innerHTML+output.textContent)issues.push('hint '+id)
+   $('#hint').click();$('#doIt').click()
    const b=stage.innerHTML+output.textContent
    if(b===a)issues.push('unchanged '+id)
    if(b.includes('NaN')||b.includes('undefined'))issues.push('invalid '+id)
    if($('#tourRoom').scrollWidth>$('#tourRoom').clientWidth+2)issues.push('width '+id)
+   if(!$('#undo').disabled){
+     $('#undo').click()
+     if(stage.innerHTML+output.textContent!==a)issues.push('undo '+id)
+   }
    $('#rewind').click()
    states.push([id,stage.getAttribute('aria-label'),a.length,b.length])
    if(i%9===8)await new Promise(requestAnimationFrame)
@@ -75,16 +83,17 @@ for w,h,m in [(1265,786,False),(390,844,True)]:
  click('#moreAwards')
  click('.award')
  p.wait_for_selector('.zoomview img')
- certs=p.evaluate("""async()=>{let failed=[];let visited=new Set;for(let i=0;i<16;i++){
- let a=document.querySelector('.zoomview img'),zoom=document.querySelector('.zoom');visited.add(a.src)
+ certs=p.evaluate("""async()=>{let failed=[];let visited=new Set;let text=0;for(let i=0;i<48;i++){
+ let a=document.querySelector('.zoomview img'),zoom=document.querySelector('.zoom');if(a){visited.add(a.src)
  try{await a.decode()}catch{failed.push(a.src)}
- zoom.click();if(!a.parentElement.classList.contains('large'))failed.push(i);zoom.click();document.querySelector('.tools .next').click()
- }return {count:visited.size,failed}}""")
+ zoom.click();if(!a.parentElement.classList.contains('large'))failed.push(i);zoom.click()}else if(!zoom&&document.querySelector('.written .ledger'))text++;else failed.push(i)
+ document.querySelector('.tools .next').click()
+ }return {count:visited.size,text,failed}}""")
  print('awards',certs,err[:5],flush=True)
  Path('coverage-'+str(w)+'.json').write_text(json.dumps([results,scenes,certs,err],ensure_ascii=False),encoding='utf8')
  assert results['items']==98 and not results['issues'],results
  assert scenes['count']==98 and not scenes['issues'],scenes['issues']
- assert certs['count']==16 and not certs['failed'] and not err,[certs,err]
+ assert certs['count']==40 and certs['text']==8 and not certs['failed'] and not err,[certs,err]
  p.close()
 b.close()
 pw.stop()

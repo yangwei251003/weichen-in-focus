@@ -319,7 +319,7 @@ function render(s) {
   case 'charge':{
     const prices=[.6,1.2,.3],cost=prices[i]*10
     d=columns((j,x,on)=>box(x-27,109-prices[j]*67,54,prices[j]*67,on?O:T)+txt(x,99-prices[j]*67,prices[j].toFixed(2),14)+txt(x,128,a[j],12))+line(16,110,305,110)+note('示例单价 · 元 / 千瓦时',160,148)
-    r='充 10 千瓦时需 '+cost+' 元，比傍晚少 '+(12-cost)+' 元。';break
+    r=cost===12?'傍晚是比较基准，10 千瓦时共 12 元。':'买 10 千瓦时需 '+cost+' 元，比傍晚少 '+(12-cost)+' 元。';break
   }
   case 'graph':{
     const x=68+177*v,isWater=id==='water-quality-modeling-study'
@@ -538,7 +538,7 @@ export function mountExperiment(el,p,onChange=()=>{}) {
   const range=controls.querySelector('input'),buttons=Array.from(controls.querySelectorAll('button'))
   const controller=new AbortController()
   const listen=(target,name,fn)=>target.addEventListener(name,fn,{signal:controller.signal})
-  const reduced=document.documentElement.classList.contains('simple')
+  const isReduced=()=>document.documentElement.classList.contains('simple')
   let s=fresh(),active=null,frame=0,timer=0,start=0,destroyed=false
   const name=p.action||p.title
   svg.setAttribute('aria-label',name)
@@ -550,10 +550,61 @@ export function mountExperiment(el,p,onChange=()=>{}) {
   }
   el.replaceChildren(root)
 
+  // Keep the last 16 committed states. Drag previews and cancelled gestures are never steps.
+  const trail=[]
+  const snapshot=()=>({...s,flags:[...s.flags],order:[...s.order]})
+  const signature=q=>JSON.stringify([q.n,q.v,q.selected,q.flags,q.order,q.count])
+  let committed=snapshot()
+  let pending=0, prior=null
+  const state=(extra={})=>{
+    const value=k==='pv'?1-.68*s.v:k==='charge'?[.5,1,.25][s.n]:k==='spiral'?[24,56,96][s.n]/144:clamp(s.v)
+    return [value,{slug:id,kind:k,index:s.n,raw:s.v,cell:s.selected,held:s.held,canUndo:!!trail.length,...extra}]
+  }
+  function signal(live,extra) {
+    const [value,meta]=state(extra)
+    onChange(value,live,meta)
+  }
+  function saveInput(){prior=snapshot()}
+  function cancelInput(){
+    if(!prior)return
+    cancelAnimationFrame(frame);cancelAnimationFrame(pending);pending=0
+    active=null;s=prior;prior=null
+    svg.style.transform=''
+    paint(false)
+    signal(false,{cancelled:true})
+  }
+  const reconcile=(node,next)=>{
+    if(node.isEqualNode(next))return
+    if(node.nodeType===3){node.nodeValue=next.nodeValue;return}
+    for(const a of Array.from(node.attributes))if(!next.hasAttribute(a.name))node.removeAttribute(a.name)
+    for(const a of next.attributes)if(node.getAttribute(a.name)!==a.value)node.setAttribute(a.name,a.value)
+    if(node.childNodes.length!==next.childNodes.length){node.replaceChildren(...next.childNodes);return}
+    for(let i=node.childNodes.length-1;i>=0;i--){
+      const old=node.childNodes[i],fresh=next.childNodes[i]
+      if(old.nodeName===fresh.nodeName)reconcile(old,fresh)
+      else old.replaceWith(fresh.cloneNode(true))
+    }
+  }
+  const scratch=svg.cloneNode()
   function paint(notify=true,progress=false){
+    if(progress&&slider){
+      if(!pending)pending=requestAnimationFrame(()=>{pending=0;draw(notify,true)})
+    }else{cancelAnimationFrame(pending);pending=0;draw(notify,progress)}
+  }
+  function draw(notify,progress){
     if(destroyed)return
     const [drawing,result]=render(s)
-    svg.innerHTML=drawing
+    if(progress&&slider&&svg.childElementCount){
+      scratch.innerHTML=drawing
+      if(scratch.childElementCount===svg.childElementCount){
+        for(let i=svg.children.length-1;i>=0;i--){
+          const from=svg.children[i],to=scratch.children[i]
+          if(from.nodeName===to.nodeName)reconcile(from,to)
+          else from.replaceWith(to.cloneNode(true))
+        }
+      }else svg.replaceChildren(...scratch.childNodes)
+    }else svg.innerHTML=drawing
+    output.setAttribute('aria-live',progress?'off':'polite')
     if(result!==output.textContent)output.textContent=result
     if(range){
       range.value=String(Math.round(s.v*1000))
@@ -563,7 +614,12 @@ export function mountExperiment(el,p,onChange=()=>{}) {
       let picked=checklists.has(k)?s.flags[j]:press?s.held:s.n===j
       if(!['counter','count','score','sort'].includes(k))button.setAttribute('aria-pressed',String(picked))
     })
-    if(notify)onChange(clamp(s.v),progress)
+    if(notify&&!progress&&signature(s)!==signature(committed)){
+      trail.push(committed)
+      if(trail.length>16)trail.shift()
+      committed=snapshot()
+    }
+    if(notify)signal(progress)
   }
   function move(t,progress=false) {
     s.v=clamp(t)
@@ -596,12 +652,13 @@ export function mountExperiment(el,p,onChange=()=>{}) {
   function release(){
     if(!s.held)return
     cancelAnimationFrame(frame)
-    s.held=false
+    s.held=false;prior=null
     if(k==='key')s.v=0
     paint()
   }
   function hold(){
     if(s.held||destroyed)return
+    saveInput()
     s.held=true
     if(k==='gate'&&s.v>=.998)s.v=0
     const base=k==='gate'?s.v:0
@@ -622,7 +679,7 @@ export function mountExperiment(el,p,onChange=()=>{}) {
     if(destroyed)return
     if(press){
       if(k==='gate'){s.v=s.v>=1?0:clamp(s.v+.25);paint();return}
-      clearTimeout(timer);hold();timer=setTimeout(release,reduced?20:210);return
+      clearTimeout(timer);hold();timer=setTimeout(release,isReduced()?20:210);return
     }
     if(k==='counter'){choose(1);return}
     if(k==='chaser'){choose(s.n);return}
@@ -635,12 +692,18 @@ export function mountExperiment(el,p,onChange=()=>{}) {
     }
     choose((s.n+1)%(max+1))
   }
-  function reset(){
+  function reset(undo=false){
+    if(undo&&!trail.length)return
     clearTimeout(timer);cancelAnimationFrame(frame)
-    active=null;s=fresh();paint(false)
+    active=null;prior=null
+    s=undo?trail.pop():fresh()
+    if(!undo)trail.length=0
+    committed=snapshot()
+    svg.style.transform=''
+    paint(false);signal(false,{initial:true})
   }
   function destroy(){
-    destroyed=true;controller.abort();clearTimeout(timer);cancelAnimationFrame(frame)
+    destroyed=true;controller.abort();cancelAnimationFrame(pending);clearTimeout(timer);cancelAnimationFrame(frame)
     root.remove()
   }
   function point(e){
@@ -678,14 +741,14 @@ export function mountExperiment(el,p,onChange=()=>{}) {
     active={pointer:e.pointerId,x,dragged:false}
     screen.setPointerCapture?.(e.pointerId)
     if(press)hold()
-    if(slider)move((x-25)/270,true)
+    if(slider){saveInput();move((x-25)/270,true)}
   })
   listen(screen,'pointermove',e=>{
     if(!active||active.pointer!==e.pointerId)return
     const [x]=point(e)
     if(Math.abs(active.x-x)>4)active.dragged=true
     if(slider)move((x-25)/270,true)
-    else if(draggable.has(k)&&active.dragged&&!reduced){
+    else if(draggable.has(k)&&active.dragged&&!isReduced()){
       svg.style.transform='translateX('+Math.max(-6,Math.min(6,(x-active.x)*.09))+'px)'
     }
   })
@@ -695,12 +758,12 @@ export function mountExperiment(el,p,onChange=()=>{}) {
     if(press)release()
     else if(slider)move((point(e)[0]-25)/270,false)
     else land(e)
-    active=null
+    prior=null;active=null
   })
   listen(screen,'pointercancel',()=>{
     svg.style.transform=''
-    if(slider&&active)paint(true,false)
-    active=null;release()
+    if(active)cancelInput()
+    active=null
   })
   listen(screen,'click',e=>{if(e.detail===0)advance()})
   if(k==='go'){
@@ -709,26 +772,48 @@ export function mountExperiment(el,p,onChange=()=>{}) {
       const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-9,ArrowDown:9}[e.key]
       if(d){
         e.preventDefault();e.stopPropagation()
-        cursor=Math.max(0,Math.min(80,cursor+d))
+        if(!(d===-1&&cursor%9===0||d===1&&cursor%9===8))cursor=Math.max(0,Math.min(80,cursor+d))
         paint(false)
+        output.textContent='第 '+(Math.floor(cursor/9)+1)+' 行，第 '+(cursor%9+1)+' 列，'+([22,23,43,56,58,60,20,24,30,31,32,33].includes(cursor)?'已有棋子':'可以落子')
         svg.insertAdjacentHTML('beforeend',dot(18+cursor%9*16,12+Math.floor(cursor/9)*16,7,'none',R,2))
       }
       if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();tryGo(18+cursor%9*16,12+Math.floor(cursor/9)*16)}
     })
   }
   if(range){
+    listen(range,'pointerdown',saveInput)
+    listen(range,'pointercancel',cancelInput)
+    listen(range,'pointerup',()=>{prior=null})
     listen(range,'input',()=>move(Number(range.value)/1000,true))
     listen(range,'change',()=>move(Number(range.value)/1000,false))
   }
   buttons.forEach((button,j)=>{
     if(!press){listen(button,'click',()=>choose(j));return}
     listen(button,'pointerdown',e=>{if(e.isPrimary&&e.button===0){button.setPointerCapture?.(e.pointerId);hold()}})
-    for(const ev of ['pointerup','pointercancel','blur'])listen(button,ev,release)
+    listen(button,'pointerup',release)
+    for(const ev of ['pointercancel','blur'])listen(button,ev,cancelInput)
     listen(button,'keydown',e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)hold()}})
     listen(button,'keyup',e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();release()}})
     listen(button,'click',e=>{if(!e.detail&&!s.held)advance()})
   })
-  listen(window,'blur',release)
+  listen(window,'blur',cancelInput)
   paint(false)
-  return {advance,reset,destroy}
+  return {advance,reset,destroy,sync:()=>signal(false,{initial:true}),hint:()=>{
+    const tips={
+      pv:'先别看云。盯紧右边曲线最高的那个点，虚线是晴天留下的位置。',
+      spiral:'先点内圈，再点外圈。沿着同一种颜色向外找，相邻两颗灯转过的角度始终一样。',
+      charge:'先算傍晚的 10 千瓦时。换到深夜，少付的部分还没有算进设备损耗。',
+      go:'试着找两颗黑子之间的空隙。点交叉点，或用方向键和回车试走。',
+      chess:'看白兵身后那格。选 d3 和 d4 时，白兵能照顾到的格子有什么变化？',
+      xiangqi:'先看红车占住的那条线。挺兵让谁有了路？再换跳马看看。',
+      key:'按住星键，留意键帽下沉的距离。松手时看触点什么时候断开。',
+      gate:'按住，让光束慢慢打开。松手停在半路，看看还剩多少空间。'
+    }
+    if(tips[k])return tips[k]
+    const q=p.reaction.replace(/[。，！]+$/,'')
+    if(slider)return '先留意起点，再拖到中间停一停。试着'+q+'。'
+    if(checklists.has(k))return '每次只改一项，观察哪一步影响了结果。再点一次可以撤销。'
+    if(k==='sort')return '先把第一个位置排对，再交换下一对。每次只动相邻两项。'
+    return '先试「'+a[0]+'」'+(a.length>1?'，再换「'+a[max]+'」':'')+'。'+q+'。'
+  }}
 }

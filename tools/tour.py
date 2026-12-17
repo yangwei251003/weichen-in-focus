@@ -29,7 +29,9 @@ with sync_playwright() as pw:
   pic('')
   assert p.locator('html.full').count()
   click('#audio')
-  assert p.locator('#audio').get_attribute('aria-pressed')=='true'
+  p.wait_for_selector('#audio[aria-pressed=true]')
+  pic('-mix')
+  click('#quiet')
   click('.keyArt')
   assert p.locator('.keyArt').get_attribute('aria-pressed')=='true'
   assert not p.eval_on_selector('#top','e=>e.scrollLeft')
@@ -60,6 +62,7 @@ with sync_playwright() as pw:
   click('nav a[href="#works"]')
   p.wait_for_timeout(800)
   pic('-index')
+  if m:click('#filterControl')
   click('#workFilters button:nth-child(2)')
   assert p.locator('.tile').count()==3
   pic('-boards')
@@ -77,11 +80,12 @@ with sync_playwright() as pw:
   click('#toWork')
   p.wait_for_selector('#modal[open]')
   assert '中国象棋' in p.locator('#modalTitle').inner_text()
+  pic('-detail',570)
   click('.switcher button:nth-child(2)')
   click('.inspect')
   assert p.locator('.showcase.large').count()
   click('.inspect')
-  click('details summary')
+  click('#modal details summary')
   click('#modal .close')
   closed('#modal')
   click('#clearList')
@@ -103,7 +107,7 @@ with sync_playwright() as pw:
   click('#tiles')
   p.locator('#searchbox').fill('')
   click('#pages button:last-child')
-  assert p.locator('.tile').count()==8
+  assert p.locator('.tile').count()==2
   click('nav a[href="#honors"]')
   pic('-honors',1050)
   click('.look')

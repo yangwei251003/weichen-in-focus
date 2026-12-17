@@ -1,83 +1,299 @@
-// Event-driven Foley. All samples are built here, after an explicit gesture.
-let ctx, bus, noise, lastTick=0, active=false
-const voices=new Set()
-function init(){
-  if(ctx)return
-  ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})
-  bus=ctx.createGain()
-  bus.gain.value=.39
-  bus.connect(ctx.destination)
-  noise=ctx.createBuffer(1,ctx.sampleRate*.5,ctx.sampleRate)
-  const x=noise.getChannelData(0)
-  for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1
+// Gesture-driven Web Audio. No audio device is opened at import time.
+import {scoreName,makeSample} from './audio-palettes.js'
+
+const unit=(v,fallback=.5)=>Number.isFinite(v)?Math.max(0,Math.min(1,v)):fallback
+const db=n=>10**(n/20)
+const cache=new Map(), voices=new Set(), recent=new Map()
+let mode='off',volume=.8,graph=null,request=0,hold=null,glide=null
+let density=0,previousTime=0
+const takes=new Map()
+const visits=[0,-.028,.017,-.012,.029,-.019,.009]
+const badge=new Set(['award','stamp','complete','switch'])
+const navigation=new Set(['filter','tick','detail','film','turn','route','rewind','pin','hint','close','zoom'])
+const continuousPitch=new Set(['solar','level','charge','crystal','spiral','chaser','detent','tick'])
+const choiceSounds=new Set(['musicbox','verify','chaser'])
+const transientPriority={gesture:1,controls:2,material:3,accent:4}
+const curvedVolume=()=>volume<=0||mode==='off'?0:volume**1.65*(mode==='light'?db(-7):1)
+
+function build(){
+  const Audio=globalThis.AudioContext||globalThis.webkitAudioContext
+  if(!Audio)return null
+  const ctx=new Audio({latencyHint:'interactive'})
+  const gain=level=>{const n=ctx.createGain();n.gain.value=level;return n}
+  const mix=gain(1),master=gain(0)
+  const buses={gesture:gain(db(-2)),controls:gain(db(-1.8)),material:gain(1),accent:gain(1)}
+  for(const bus of Object.values(buses))bus.connect(mix)
+  const rumble=ctx.createBiquadFilter()
+  rumble.type='highpass'
+  rumble.frequency.value=53;rumble.Q.value=.65
+  const comp=ctx.createDynamicsCompressor()
+  comp.threshold.value=-10;comp.ratio.value=5;comp.knee.value=5
+  comp.attack.value=.003;comp.release.value=.14
+  // Transparent at ordinary levels. The last 25% is headroom for the
+  // reconstructed waveform, also when the user triggers overlapping actions.
+  const limiter=ctx.createWaveShaper(),table=new Float32Array(4097)
+  for(let i=0;i<table.length;i++){
+    const x=i/2048-1,z=Math.abs(x)
+    table[i]=z<.5?x:Math.sign(x)*(.5+.25*Math.tanh((z-.5)*4))
+  }
+  limiter.curve=table
+  mix.connect(rumble);rumble.connect(comp);comp.connect(limiter)
+  limiter.connect(master);master.connect(ctx.destination)
+  if(ctx.addEventListener)ctx.addEventListener('statechange',()=>{
+    if(graph?.ctx===ctx && ctx.state!=='running')hush()
+  })
+  return {ctx,buses,master}
+}
+function glideTo(param,target,now,tau=.006){
+  param.cancelScheduledValues(now)
+  param.setTargetAtTime(target,now,tau)
+}
+function disconnect(v){
+  if(v.done)return
+  v.done=true;voices.delete(v)
+  if(glide===v)glide=null
+  v.source.onended=null
+  v.source.disconnect()
+  v.env.disconnect()
+  if(v.pan)v.pan.disconnect()
+}
+function silence(v,t=.003){
+  if(!v||v.done||v.stopping)return
+  v.stopping=true
+  voices.delete(v)
+  if(glide===v)glide=null
+  const {ctx}=graph
+  if(ctx.state!=='running'){disconnect(v);return}
+  const now=ctx.currentTime
+  glideTo(v.env.gain,0,now,t)
+  v.source.stop(now+t*5)
 }
 export function hush(){
-  for(const v of voices){
-    v.env.gain.cancelScheduledValues(ctx.currentTime)
-    v.env.gain.setTargetAtTime(.00001,ctx.currentTime,.008)
-    v.s.stop(ctx.currentTime+.045)
+  for(const v of voices)silence(v,.002)
+  recent.clear()
+  hold=glide=null
+  density=0;previousTime=0
+  if(graph){
+    const {ctx,buses}=graph
+    for(const [key,level] of [['gesture',-2],['controls',-1.8]]){
+      const param=buses[key].gain
+      param.cancelScheduledValues(ctx.currentTime)
+      param.setValueAtTime(db(level),ctx.currentTime)
+    }
   }
-  voices.clear()
 }
-export function enable(on){
-  if(!on){active=false;hush();return false}
+export function setVolume(amount){
+  volume=unit(amount,volume)
+  if(!graph)return
+  const {ctx,master}=graph
+  if(!volume)hush()
+  glideTo(master.gain,curvedVolume(),ctx.currentTime,.007)
+}
+async function wake(ctx){
+  if(ctx.state==='running')return true
+  let timer
   try{
-    init()
-    if(ctx.state!=='running')ctx.resume().catch(()=>{})
-    active=true;play('switch')
-    return true
+    // Some browsers leave resume pending indefinitely without a user gesture.
+    await Promise.race([ctx.resume(),new Promise(resolve=>{timer=setTimeout(resolve,800)})])
+    return ctx.state==='running'
   }catch{return false}
+  finally{clearTimeout(timer)}
 }
-function note(freq,len,vol,delay=0,type='sine',end=freq,attack=.002){
-  const t=ctx.currentTime+delay, env=ctx.createGain()
-  let s
-  if(type==='noise'){
-    s=ctx.createBufferSource();s.buffer=noise
-    const f=ctx.createBiquadFilter()
-    f.type='bandpass';f.Q.value=1.25
-    f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(end,t+len)
-    s.connect(f);f.connect(env)
-  }else{
-    s=ctx.createOscillator();s.type=type
-    s.frequency.setValueAtTime(freq,t);s.frequency.exponentialRampToValueAtTime(end,t+len)
-    s.connect(env)
+export async function enable(next,amount=volume){
+  const token=++request
+  if(next===true)next='studio'
+  const initial=mode
+  if(!['light','studio'].includes(next)){
+    mode='off';hush();setVolume(amount)
+    return false
   }
-  env.gain.setValueAtTime(.00001,t)
-  env.gain.exponentialRampToValueAtTime(vol,t+attack)
-  env.gain.exponentialRampToValueAtTime(.00001,t+len)
-  env.connect(bus)
-  const v={s,env};voices.add(v);s.onended=()=>{voices.delete(v);s.disconnect();env.disconnect()}
-  s.start(t);s.stop(t+len+.008)
+  try{
+    if(!graph||graph.ctx.state==='closed'){
+      cache.clear()
+      graph=build()
+    }
+    if(!graph)return false
+    const ok=await wake(graph.ctx)
+    if(token!==request)return false
+    if(!ok){mode='off';hush();setVolume(amount);return false}
+    if(initial!==next)hush()
+    mode=next;setVolume(amount)
+    if(initial!==mode)play('switch')
+    return graph.ctx.state==='running'
+  }catch{
+    if(token===request)mode='off'
+    return false
+  }
 }
-export function play(tag='tick',level=.5,live=false){
-  if(!active||document.hidden||voices.size>21)return
-  if(ctx.state==='suspended')ctx.resume().catch(()=>{})
-  if(live){
-    if(performance.now()-lastTick<105)return
-    lastTick=performance.now()
-    note(390+430*level,.066,.085,0,'triangle',270+240*level)
+function remember(key,sample){
+  // Small LRU; short UI events and long lamp tails use the same byte budget.
+  cache.set(key,sample)
+  let size=0
+  for(const b of cache.values())size+=b.length*b.numberOfChannels*4
+  while(size>5*1024*1024){
+    const key=cache.keys().next().value,b=cache.get(key)
+    size-=b.length*b.numberOfChannels*4
+    cache.delete(key)
+  }
+  return sample
+}
+function sample(name,v,index){
+  const light=mode==='light'
+  const steps=continuousPitch.has(name)?24:4
+  const q=Math.round(v*steps)/steps
+  const ix=choiceSounds.has(name)?index:-1
+  const key=[name,q,ix,light].join('/')
+  const prev=cache.get(key)
+  if(prev){cache.delete(key);cache.set(key,prev);return prev}
+  return remember(key,makeSample(graph.ctx,name,q,ix,light))
+}
+function duck(which){
+  const {ctx,buses}=graph,t=ctx.currentTime
+  const lower=(key,base,depth,hold)=>{
+    const p=buses[key].gain
+    glideTo(p,db(base-depth),t,.007)
+    p.setTargetAtTime(db(base),t+hold,.063)
+  }
+  if(which==='accent'||which==='material')lower('gesture',-2,6,.09)
+  if(which==='accent')lower('controls',-1.8,5,.17)
+}
+function voice(bus,id){
+  const {ctx,buses}=graph
+  const max=mode==='light'?4:8
+  for(const v of voices)if(v.until<ctx.currentTime)disconnect(v)
+  if(voices.size>=max){
+    let victim
+    for(const v of voices)if(!victim||v.priority<victim.priority)victim=v
+    if(victim.priority>transientPriority[bus])return null
+    silence(victim)
+  }
+  const env=ctx.createGain()
+  const pan=ctx.createStereoPanner?.()
+  const source=ctx.createBufferSource()
+  source.connect(env)
+  if(pan){env.connect(pan);pan.connect(buses[bus])}
+  else env.connect(buses[bus])
+  const v={source,env,pan,id,priority:transientPriority[bus],bus}
+  voices.add(v)
+  source.onended=()=>disconnect(v)
+  return v
+}
+function hit(sound,value,index,id,bus,level=1,position=value){
+  const {ctx}=graph,now=ctx.currentTime
+  const old=recent.get(id),age=old?now-old.t:Infinity
+  const rateLimit=bus==='gesture'?.083:bus==='controls'?.05:.041
+  if(age<rateLimit && sound===old.sound)return
+  const take=((takes.get(id)??-1)+1)%visits.length
+  takes.set(id,take)
+  recent.set(id,{take,t:now,sound})
+  const prev=[...voices].filter(v=>v.id===id)
+  if(prev.length>(age<.18?0:1))silence(prev[0],.007)
+  if(bus==='accent')for(const v of voices)if(v.bus==='accent')silence(v,.011)
+  const buffer=sample(sound,value,index)
+  const v=voice(bus,id)
+  if(!v)return
+  const t=ctx.currentTime
+  const jitter=visits[take]
+  const tuned=continuousPitch.has(sound)||['verify','musicbox','switch','complete','route'].includes(sound)
+  const rate=1+jitter*(tuned?.14:1)
+  // A small energy budget for fast swipes and keyboard auto-repeat. It
+  // adapts to event spacing without touching the user's volume slider.
+  density=density*Math.exp(-Math.max(0,t-previousTime)/.22)+(bus==='gesture'?.4:1)
+  previousTime=t
+  const fatigue=db(-Math.min(12,Math.max(0,density-1.75)*1.62))
+  const gain=level*(age<.145?.75:1)*(1+jitter*1.5)*fatigue
+  v.source.buffer=buffer
+  v.source.playbackRate.value=rate
+  v.env.gain.value=gain
+  if(v.pan)v.pan.pan.value=((position-.5)*.54+jitter*2)*(mode==='light'?.35:1)
+  v.until=t+buffer.duration/rate
+  duck(bus)
+  v.source.start(t)
+}
+
+// A short seamless wavetable under a continuous gesture. Only one voice is
+// allocated per drag. Retargeting the pitch preserves phase across events.
+function continuousBuffer(name){
+  const soft=['solar','gate','crystal','level'].includes(name)
+  const key=soft?'@sine':'@reel'
+  if(cache.has(key))return cache.get(key)
+  const sr=Math.min(48000,graph.ctx.sampleRate),n=Math.round(sr*.25)
+  const b=graph.ctx.createBuffer(1,n,sr),x=b.getChannelData(0)
+  for(let j=0;j<n;j++){
+    const angle=2*Math.PI*j/n,carrier=angle*100
+    x[j]=soft?Math.sin(carrier)+.19*Math.sin(2*carrier)+.05*Math.sin(3*carrier):
+      (.19*Math.sin(carrier)+.1*Math.sin(2*carrier)+.18*Math.sin(angle*151))*(.8+.2*Math.sin(9*angle))
+  }
+  return remember(key,b)
+}
+function drag(name,value,id,position){
+  const {ctx}=graph,t=ctx.currentTime
+  const last=glide
+  if(last&&(last.id!==id||t>last.until-.09))silence(last)
+  const first=!glide
+  if(first){
+    glide=voice('gesture',id)
+    if(!glide)return
+    glide.env.gain.value=0
+    glide.source.buffer=continuousBuffer(name)
+    glide.source.loop=true
+    glide.source.start(t)
+  }
+  const g=glide
+  const speed=first?0:Math.min(1,Math.abs(value-g.value)/Math.max(.003,t-g.last)*.24)
+  const end=name==='gate',pressure=end?.012+.066*value**1.5:.039+.014*speed
+  const pitch=({gate:147+value*146.66,solar:330+value*260,crystal:740+value*370,level:312+value*185})[name]||240+170*value
+  glideTo(g.source.playbackRate,pitch/400,t,first?.001:.019)
+  if(g.pan)glideTo(g.pan.pan,(position-.5)*(mode==='light'?.21:.73),t,.019)
+  glideTo(g.env.gain,pressure,t,.011)
+  // Guard against a lost pointer-up, inactivity or an unmounted experiment.
+  g.env.gain.setTargetAtTime(0,t+.078,.024)
+  g.until=t+.29
+  g.source.stop(g.until)
+  g.last=t;g.value=value
+  const stop=Math.round(value*8)
+  if(!first&&!end&&name!=='solar'&&name!=='crystal'&&stop!==g.stop)
+    hit('detent',value,-1,id+'-notch','gesture')
+  if(first&&name==='solar')hit('solar',value,-1,id+'-touch','gesture',.77,position)
+  g.stop=stop
+}
+
+export function play(tag='tick',value=.5,live=false,meta={}){
+  if(tag==='cancel'||meta.cancelled){hush();return}
+  if(mode==='off'||!volume||!graph||globalThis.document?.hidden)return
+  const {ctx}=graph
+  if(ctx.state!=='running'){
+    // Resume *within* the gesture when returning from an OS interruption.
+    // Never replay stale pointer events after a delayed resume.
+    if(!live&&(ctx.state==='suspended'||ctx.state==='interrupted'))ctx.resume().catch(()=>{})
     return
   }
-  const hit=(hz,v=.27,d=0)=>{note(hz,.096,v,d,'sine',hz*.7);note(hz*3.7,.063,v*.47,d,'triangle',hz*2);note(2400,.051,.26,d,'noise',610)}
-  const air=(v=.24,d=0)=>note(4200,.205,v,d,'noise',520,.025)
-  if(tag==='switch'){note(493,.138,.22);note(739,.23,.15,.068);return}
-  if(tag==='filter'||tag==='tick'){hit(495,.145);return}
-  if(tag==='film'){air(.154);hit(252,.155,.048);return}
-  if(tag==='key'){hit(237,.37);hit(480,.17,.077);return}
-  const {prop,sound=''}=tag
-  if(prop==='go'){hit(765,.33);note(1220,.16,.13);return}
-  if(prop==='chess'){air(.085);hit(234,.31,.04);return}
-  if(prop==='xiangqi'){hit(363,.34);note(685,.105,.154,.007);return}
-  if(prop==='key')return play('key')
-  if(prop==='light'||prop==='snow'||prop==='cat'||/八音盒|铃|星点|晶/.test(sound)){
-    const top=prop==='snow'?1046:prop==='cat'?790:523
-    ;[1,1.25,1.5].slice(0,prop==='light'?3:2).forEach((k,i)=>note(top*k,.235,.14-i*.028,i*.051))
-  }else if(/剪|翻|纸|摩擦|卡片|归档|书签/.test(sound)||prop==='book'||prop==='paper'){
-    air(.28);note(880,.117,.22,.065,'noise',2030,.013);hit(228,.089,.13)
-  }else if(prop==='pen'){note(1550,.17,.22,0,'noise',2900,.018);note(1730,.14,.185,.09,'noise',1300)}
-  else if(prop==='lens'){hit(360,.17);hit(280,.16,.054);note(3400,.085,.22,.032,'noise',1080)}
-  else if(prop==='orb'||/水滴/.test(sound)){note(330,.172,.205,0,'sine',850);note(644,.19,.086,.054,'sine',1100)}
-  else if(/双音/.test(sound)){note(659,.125,.16);note(493,.13,.069,.082)}
-  else {hit(290+level*210,.18);note(390+level*340,.16,.1,.026,'sine',530+level*300)}
+  const project=typeof tag==='object'&&tag!==null
+  const key=project?(meta.slug||tag.slug||tag.sound||tag.prop):tag
+  const name=scoreName(tag||'tick',meta)
+  // PV reports remaining power between 0.32 and 1. The fader still travels
+  // from left to right; keep the sound attached to it as pitch falls.
+  const v=name==='solar'&&meta.kind==='pv'?unit((value-.32)/.68):unit(value)
+  const position=name==='stone'&&Number.isInteger(meta.cell)?unit((meta.cell%9)/8):
+    name==='key'?.5:unit(meta.raw,v)
+  const index=Number.isInteger(meta.index)?meta.index:-1
+  if(project&&name==='key'){
+    if(live){
+      if(hold!==key)hit('press',v,index,key,'material',1,position)
+      hold=key
+    }else{
+      const wasDown=hold===key
+      hold=null
+      hit(wasDown?'release':'key',v,index,key,'material',1,position)
+    }
+    return
+  }
+  if(live){drag(name,v,key,position);return}
+  if(glide&&(project||tag==='rewind'||tag==='close'))silence(glide,.003)
+  const bus=badge.has(name)?'accent':navigation.has(name)?'controls':'material'
+  hit(name,v,index,key,bus,1,position)
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()})
+if(typeof document!=='undefined'){
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()})
+  globalThis.addEventListener?.('pagehide',hush)
+}

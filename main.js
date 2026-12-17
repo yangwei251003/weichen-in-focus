@@ -4,7 +4,7 @@ import { honors } from './honors.js'
 import './experiments.css'
 import { catalog } from './catalog.js'
 import { scenes, subjects } from './scenes.js'
-import { play as tone, enable, hush } from './foley.js'
+import { play as tone, enable, hush, setVolume } from './foley.js'
 import { jacket } from './print.js'
 const projects=[...original,...extra,...catalog].map((p,id)=>{
   const [subject,prop,action,reaction,sound]=scenes[p.slug]
@@ -64,16 +64,51 @@ document.documentElement.classList.toggle('full',requestedMotion==='full')
 document.documentElement.classList.toggle('simple',simple)
 let current=0,audioOn=false,character
 function feedback(){tone('key')}
-function soundToggle(){
-  audioOn=enable(!audioOn)
+const soundMenu=$('#soundPanel'),volume=$('#level')
+let mix='off',intent=0
+volume.value=stored('volume',85)
+$('#percent').textContent=volume.value+'%'
+function hideMixer(){
+  if(soundMenu.hidePopover){
+    if(soundMenu.matches(':popover-open'))soundMenu.hidePopover()
+  }else soundMenu.classList.remove('lit')
+}
+async function listen(next){
+  const ticket=++intent
+  const running=await enable(next,+volume.value/100)
+  if(ticket!==intent)return
+  audioOn=!!running
+  mix=audioOn?next:'off'
+  if(audioOn)remember('acoustic',mix)
+  const name={off:'开启声音',studio:'沉浸展览',light:'面试轻声'}[mix]
   for(const b of [$('#audio'),$('#soundInRoom')]){
     b.setAttribute('aria-pressed',audioOn)
-    b.title=(audioOn?'关闭':'开启')+'交互音效'
+    b.title=audioOn?name+' · 声音设置':name
     b.setAttribute('aria-label',b.title)
   }
-  $('#soundInRoom').textContent=audioOn?'声音已开':'开启声音'
+  $('#soundInRoom').textContent=name
+  for(const b of $$('[data-mix]'))b.setAttribute('aria-pressed',b.dataset.mix===mix)
+  $('#mixNote').textContent=!running&&next!=='off'?'浏览器未开启音频，请轻点重试。':
+    {studio:'听听键帽回弹、落子和曲线的起伏。',light:'只留轻柔的操作反馈，适合边讲边试。',off:'安静浏览。所有提示仍可通过画面阅读。'}[mix]
 }
+function soundToggle(e){
+  const btn=e.currentTarget
+  if((soundMenu.hidePopover?soundMenu.matches(':popover-open'):soundMenu.classList.contains('lit'))){hideMixer();return}
+  ;(tourRoom.open?tourRoom:document.body).append(soundMenu)
+  if(!audioOn)listen(stored('acoustic','studio'))
+  if(soundMenu.showPopover)soundMenu.showPopover()
+  else soundMenu.classList.add('lit')
+  const r=btn.getBoundingClientRect()
+  soundMenu.style.top=Math.min(innerHeight-195,r.bottom+7)+'px'
+  soundMenu.style.left=Math.max(10,Math.min(innerWidth-soundMenu.offsetWidth-10,r.right-soundMenu.offsetWidth+10))+'px'
+}
+$('#quiet').onclick=hideMixer
+for(const b of $$('[data-mix]'))b.onclick=()=>listen(b.dataset.mix)
+volume.oninput=()=>{setVolume(+volume.value/100);$('#percent').textContent=volume.value+'%'}
+volume.onchange=()=>{remember('volume',+volume.value);tone('tick')}
 $('#audio').onclick=$('#soundInRoom').onclick=soundToggle
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#soundPanel,#audio,#soundInRoom'))hideMixer()},true)
+document.addEventListener('play',e=>{if(e.target.matches('video'))hush()},true)
 function animate(el,frames,duration=600,delay=0){
   if(!simple||playing)return el.animate(frames,{duration,delay,easing:'cubic-bezier(.22, .72, .16, 1)',fill:'backwards'})
 }
@@ -102,6 +137,10 @@ function play(requested=false){
   opening.hidden=false
   const lens=$('.lens')
   const mobile=innerWidth<751
+  // Focus enters the right lens, then the glint reaches the switch.
+  sequence.push(animate($('.glint'),[{translate:'-150px',opacity:0},{opacity:1,offset:.5},{translate:'165px',opacity:0}],630,100))
+  sequence.push(animate($('.introSpark'),[{scale:'.38',rotate:'-45deg'},{scale:'1.15',offset:.6},{scale:'1',rotate:'0deg'}],485))
+  sequence.push(animate($('.spark'),[{translate:'0 -24px'},{translate:'0 11px',offset:.51},{translate:'0 -5px',offset:.74},{translate:'0'}],380,717))
   const y=mobile?-innerHeight*.17:-innerHeight*.05
   const dx=lens.clientWidth*.228
   const move=(x,dy,k,ang)=>'translate('+x+'px,'+dy+'px) rotate('+ang+'deg) scale('+k+')'
@@ -110,22 +149,27 @@ function play(requested=false){
     {transform:move(0,y,1,0),offset:.36},
     {transform:move(-dx*.7,y*.9,1.8,1),offset:.68},
     {transform:move(-dx,y,mobile?12:6,0)}
-  ],{duration:1740,easing:'cubic-bezier(.35,.12,.52,1)',fill:'both'}))
-  sequence.push(animate(instrument,[{transform:'scale(.48) rotate(-19deg)'},{transform:'none'}],1550))
+  ],{duration:1250,easing:'cubic-bezier(.35,.12,.52,1)',fill:'both'}))
+  sequence.push(animate(instrument,[{transform:'scale(.48) rotate(-19deg)'},{transform:'none'}],1200))
   for(let [i,cap] of $$('.cap').entries()){
-    sequence.push(animate(cap,[{transform:'translateY(-90px) rotate(-35deg) scale(.4)',opacity:0},{transform:'none',opacity:1}],590,870+i*80))
+    sequence.push(animate(cap,[{transform:'translateY(-90px) rotate(-35deg) scale(.4)',opacity:0},{transform:'none',opacity:1}],480,665+i*75))
   }
-  sequence.push(animate($('.pitch'),[{transform:'translateY(26px)',opacity:0},{opacity:1}],450,1160))
-  sequence.push(animate($('.hostFace'),[{translate:'0 42%',opacity:0},{translate:'0 -5%',opacity:1,offset:.76},{translate:'0 0',opacity:1}],620,930))
-  sequence.push(animate($('.thumbnails'),[{translate:'0 40px',opacity:0},{translate:'0 0',opacity:1}],480,1260))
-  const exit=opening.animate([{opacity:1},{opacity:0}],{duration:240,delay:1500,fill:'forwards'})
+  sequence.push(animate($('.pitch'),[{transform:'translateY(26px)',opacity:0},{opacity:1}],390,824))
+  sequence.push(animate($('.hostFace'),[{translate:'0 42%',opacity:0},{translate:'0 -5%',opacity:1,offset:.76},{translate:'0 0',opacity:1}],496,720))
+  sequence.push(animate($('.thumbnails'),[{translate:'0 40px',opacity:0},{translate:'0 0',opacity:1}],395,845))
+  const exit=opening.animate([{opacity:1},{opacity:0}],{duration:190,delay:1060,fill:'forwards'})
   sequence.push(exit)
-  exit.onfinish=finish
+  exit.onfinish=()=>{finish();exposeTrail(featured[current]);if(requested)tone('key')}
 }
 $('#skip').onclick=finish
 for(const event of ['wheel','touchmove','pointerdown'])window.addEventListener(event,e=>{if(playing && !e.target.closest('#skip'))finish()},{passive:true})
 $('#replay').onclick=()=>{change(0);window.scrollTo({top:0,behavior:'instant'});play(true)}
-if(!location.hash && !simple && !scrollY && performance.getEntriesByType('navigation')[0]?.type!=='back_forward')play()
+let seen=false
+try{seen=sessionStorage.getItem('studio-intro')==='1'}catch{}
+if(!seen&&!location.hash&&!simple&&!scrollY&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward'){
+  play()
+  try{sessionStorage.setItem('studio-intro','1')}catch{}
+}
 const keyboard=$('.keyArt')
 for(const item of $$('.cap,.keyArt,.thumb,.circle')){
   if(item.getAttribute('aria-label'))item.title=item.getAttribute('aria-label')
@@ -139,6 +183,7 @@ keyboard.onclick=()=>{
 $('.spark').onclick=()=>{
   if(simple){keyboard.click();return}
   feedback()
+  animate($('#signalLight'),[{scale:'.12',opacity:0},{scale:'.72',opacity:1,offset:.38},{scale:'2.2',opacity:0}],790)
   for(const [i,el] of $$('.cap').entries()){
     animate(el,[{transform:'translateY(0)'},{transform:'translateY(-41%) rotate(29deg)',offset:.32},{transform:'translateY(9%) rotate(-8deg)',offset:.72},{transform:'none'}],740,i*90)
   }
@@ -164,8 +209,8 @@ const features=[
  [7,'偷偷把一个 0 改成 1。','顺着校验的线索，找回动过的那一位。','#a3bde3'],
  [75,'黑马盯上了 e4。','轮到白方。稳稳走 d3，还是直接走 d4？','#adc6a6'],
  [79,'黑马刚跳出来，过河车已经到了河对岸。','你想挺七兵，还是先跳边马？','#e7be8c'],
- [0,'键帽落下，指腹知道它弹了回来。','隔着一层屏幕，怎么把这点手感还给你？','#ffb882'],
- [1,'同一块光伏板，云飘过来的那几秒，','曲线会往哪儿走？我给太阳装了个旋钮。','#84d7bb'],
+ [0,'一枚键帽，按下去只要一瞬。','隔着屏幕，你能感觉到回弹吗？','#ffb882'],
+ [1,'一片云经过，峰顶会往哪儿走？','我把太阳装进一个可以拖动的旋钮。','#84d7bb'],
  [2,'我把一条上学的路卷进了鼠标滚轮。','往回拨一点，还能赶上小青蛙那声招呼。','#9dcff6'],
  [3,'雪落下来只要一瞬。','借我 54 秒，陪一颗冰晶长出六条枝臂。','#79cfe5'],
  [9,'剪纸最让人屏息的一步，是把它展开。','落下这一剪，会开出几瓣花？','#ec937d'],
@@ -214,6 +259,33 @@ function fitTitle(){
 }
 window.addEventListener('resize',fitTitle)
 document.fonts.ready.then(fitTitle)
+function swapFocus(from,dir){
+  if(simple||scrollY>innerHeight)return
+  $('.outgoing')?.remove()
+  const img=from.querySelector('img')
+  if(!img?.complete)return
+  const r=from.getBoundingClientRect(),o=$('.exhibit').getBoundingClientRect()
+  const ghost=new Image()
+  ghost.className='outgoing';ghost.alt='';ghost.src=img.currentSrc||img.src
+  Object.assign(ghost.style,{left:r.x-o.x+'px',top:r.y-o.y+'px',width:r.width+'px',height:r.height+'px'})
+  $('.exhibit').append(ghost)
+  animate(ghost,[{opacity:.86,translate:'0 0',scale:1},{opacity:0,translate:dir*-18+'% -3%',scale:1.16,rotate:dir*-6+'deg'}],305).onfinish=()=>ghost.remove()
+}
+// Use the clicked image as the camera's starting frame. Never intercept scrolling.
+function carry(source,dest,layer,reverse=false){
+  if(simple||!source||!dest||!source.complete||!source.naturalWidth)return
+  const a=source.getBoundingClientRect(),b=dest.getBoundingClientRect(),l=layer===document.body?{x:0,y:0}:layer.getBoundingClientRect()
+  if(!a.width||!b.width||!a.height||!b.height||b.bottom<0||a.bottom<0||a.y>innerHeight||b.y>innerHeight)return
+  const copy=new Image()
+  copy.className='carried';copy.src=source.currentSrc||source.src;copy.alt=''
+  const factor=Math.min(b.width/a.width,b.height/a.height)
+  Object.assign(copy.style,{width:a.width+'px',height:a.height+'px',left:a.x-l.x+'px',top:a.y-l.y+'px'})
+  layer.append(copy)
+  const x=b.x+b.width/2-a.x-a.width/2,y=b.y+b.height/2-a.y-a.height/2
+  const end='translate('+x+'px,'+y+'px) scale('+factor+')'
+  const a1=animate(copy,[{transform:'none',opacity:.95},{transform:end,opacity:.78,offset:.78},{transform:end,opacity:0}],reverse?295:407)
+  a1.onfinish=a1.oncancel=()=>copy.remove()
+}
 function touchProject(p){
   recent=p;remember('last',p.slug)
   welcome(p)
@@ -225,7 +297,8 @@ function change(index,quiet=false) {
   current=(index+featured.length)%featured.length
   if(!quiet)tone('film')
   const p=featured[current]
-  const profile=features.find(f=>f[0]===p.id)
+  if(!quiet)swapFocus(art.hidden?keyboard:art,dir)
+  const profile=features.find(f=>f[0]===p.artId)
   letterpress(p.title)
   $('#top').style.setProperty('--glow',profile?.[3]||color(p))
   $('#plate').textContent=edition(p)+' / '+featured.length
@@ -236,6 +309,7 @@ function change(index,quiet=false) {
   $('#original').onclick=p.url?null:e=>{e.preventDefault();tour(p)}
   $('#original').innerHTML=esc(p.state)+icon(p.url?'out':'right')
   $('.counter strong').textContent=number(current+1)
+  $('.counter strong').dataset.total=featured.length
   $('.counter b').style.width=(current+1)*100/featured.length+'%'
   const b=thumbs.children[current]
   const previous=thumbs.querySelector('[aria-current=true]')
@@ -253,7 +327,7 @@ function change(index,quiet=false) {
     touchProject(p)
     exposeTrail(p,dir)
     animate($('#intro'),[{opacity:.15,translate:'0 14px'},{opacity:1,translate:'0'}],340,60)
-    animate(p.id?art:instrument,[{opacity:.12,scale:'.87',translate:dir*10+'% 5%',rotate:(dir*7)+'deg'},{opacity:1,scale:'1',translate:'0 0',rotate:'0deg'}],490)
+    animate(p.id?art:instrument,[{opacity:0,scale:'.84',translate:dir*12+'% 4%',rotate:(dir*5)+'deg'},{opacity:1,offset:.62},{opacity:1,scale:'1',translate:'0 0',rotate:'0deg'}],412)
     animate(ribbon,[{opacity:.1,translate:dir*22+'% 0'},{opacity:1,translate:'0'}],620)
   }
 }
@@ -315,6 +389,7 @@ const tileObserver=new IntersectionObserver(entries=>{
   schedule()
 },{rootMargin:'220px'})
 function refreshList(){
+  $('#works').classList.toggle('hasSelection',!!chosen.length)
   $('#chosen b').textContent=chosen.length
   $('#chosen').setAttribute('aria-pressed',onlySaved)
   $('#clearList').hidden=$('#runList').hidden=!chosen.length
@@ -330,15 +405,15 @@ function pin(key){
   if(chosen.includes(key))chosen=chosen.filter(k=>k!==key)
   else chosen.push(key)
   remember('playlist',chosen)
-  tone('filter')
+  tone('pin')
   if(onlySaved)gallery()
   else refreshList()
 }
 // A short, independent tour. Switching stops never resets the gallery.
 const routeNotes=[
-  [1,'阳光变弱时，功率峰值会怎样移动？','在光伏曲线实验固定温度，只改变光照，比较两次曲线的峰顶。','10 项为软件仿真，其余 38 项仅供预习。未核对实物测量。'],
-  [5,'同一段声音，怎样排成三种光纹？','使用合成信号，保持输入不变，切换灯效看光纹如何传播。','画面为数字预演。实板、供电与外壳配合仍待实测。'],
-  [4,'储能策略的费用差，发生在哪一刻？','在公开案例中比较两种策略，回到同一个 15 分钟时段核对充放电。','线上案例只读，重算需要本机环境。示例电价无法证明实际收益。']
+  [1,'阳光变弱时，功率峰值会怎样移动？','拖动云影，观察橙色曲线与晴天虚线的峰顶。','曲线用来解释趋势，单位和参数见完整仿真。未核对实物测量。'],
+  [5,'再点亮一圈，螺旋会变成什么样？','切换内、中、外圈，比较点亮 24、56 和 96 颗灯时的排列。','完整原作可用同一段合成信号比较三种光纹。实板供电与装配待测。'],
+  [4,'同样买 10 千瓦时，深夜能少付多少？','先选傍晚，再选深夜。算出两张账单的差，再看原作的 15 分钟策略回放。','线上案例只读，重算需要本机环境。示例电价无法证明实际收益。']
 ]
 const stops=routeNotes.map(([id],index)=>{
   const button=document.createElement('button')
@@ -347,7 +422,10 @@ const stops=routeNotes.map(([id],index)=>{
   $('#stops').append(button)
   return button
 })
-function visit(index){
+let station=0
+function visit(index,audible=true){
+  if(audible)tone("route",index/2)
+  station=index
   const [id,q,experiment,scope]=routeNotes[index]
   const project=projects[id]
   stops.forEach((s,j)=>s.setAttribute('aria-pressed',String(j===index)))
@@ -387,23 +465,44 @@ function visit(index){
 }
 $('#playThree').onclick=()=>{
   const line=routeNotes.map(([id])=>projects[id])
+  tour(line[station],[...line.slice(station),...line.slice(0,station)])
+}
+$('#interview').onclick=()=>{
+  const line=['weichen-career-lab','dianqi-practice-lab','nengce-pilot'].map(slug=>indexOfSlug.get(slug))
   tour(line[0],line)
 }
+function foldFilters(open){
+  $('#works').classList.toggle('filtering',open)
+  $('#filterControl').setAttribute('aria-expanded',open)
+}
+$('#filterControl').onclick=()=>{tone('filter');foldFilters($('#filterControl').getAttribute('aria-expanded')!=='true')}
+$('#mobileTour').onclick=()=>{
+  const route=$('#engineering')
+  route.open=!route.open
+  if(route.open)$('#program').scrollIntoView({block:'start',behavior:simple?'instant':'smooth'})
+}
+$('#engineering').ontoggle=()=>{
+  $('#mobileTour').setAttribute('aria-expanded',$('#engineering').open)
+  if($('#engineering').open){tone('route');foldFilters(false)}
+}
 function revealRoute(){
-  if(location.hash==='#engineering')$('#engineering').open=true
+  if(location.hash==='#engineering'){$('#engineering').open=true;requestAnimationFrame(()=>$('#engineering').scrollIntoView({block:'start'}))}
 }
 window.addEventListener('hashchange',revealRoute)
 revealRoute()
-visit(0)
+visit(0,false)
 function gallery(reset=true){
   if(reset)page=1
   const query=search.value.toLowerCase().trim().split(/\s+/)
   const arr=onlySaved?chosen.map(k=>indexOfSlug.get(k)):sequenceList
-  filtered=arr.filter(p=>(category==='八件精选'?p.id<original.length:!category||p.subject===category)&&(!access||access===(p.url?(p.url===p.repo?2:1):3))&&query.every(q=>corpus[p.id].includes(q)))
+  filtered=arr.filter(p=>(!category||p.subject===category)&&(!access||access===(p.url?(p.url===p.repo?2:1):3))&&query.every(q=>corpus[p.id].includes(q)))
   const n=filtered.length,last=Math.max(1,Math.ceil(n/PER_PAGE))
   page=Math.min(last,page)
   const start=allAtOnce?0:(page-1)*PER_PAGE,stop=allAtOnce?n:Math.min(n,start+PER_PAGE)
   $('#count').textContent=n
+  $('#filterControl span').textContent=category||'全部分类'
+  $('#works').classList.toggle('hasSelection',!!chosen.length)
+  $('#filterControl').classList.toggle('condition',!!access||!!category)
   galleryBox.dataset.found=n
   $('#empty').hidden=!!n
   $('#found').textContent=n?(onlySaved?'串讲顺序　':'')+(start+1)+' – '+stop+'　/　'+n+' 项':'没有匹配项'
@@ -436,10 +535,10 @@ function gallery(reset=true){
   })
   schedule()
 }
-filters(workFilters,['八件精选',...subjects],type=>{category=type;tone('filter');gallery()})
+filters(workFilters,subjects,type=>{category=type;tone('filter');foldFilters(false);gallery()})
 Array.from(workFilters.children).forEach((b,i)=>{
   const n=document.createElement('small')
-  n.textContent=num(i?(i===1?original.length:projects.filter(p=>p.subject===subjects[i-2]).length):projects.length)
+  n.textContent=num(i?projects.filter(p=>p.subject===subjects[i-1]).length:projects.length)
   b.append(n)
 })
 const channels=$$('#channel button')
@@ -447,14 +546,14 @@ function mode(i){
   access=i
   channels.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
 }
-channels.forEach((b,i)=>b.onclick=()=>{mode(i);gallery();tone('filter')})
+channels.forEach((b,i)=>b.onclick=()=>{mode(i);foldFilters(false);gallery();tone('filter')})
 search.oninput=()=>gallery()
 function resetGallery(saved=false){
   onlySaved=saved;search.value='';mode(0);workFilters.firstElementChild.click()
 }
 $('#empty button').onclick=()=>{resetGallery();search.focus()}
 $('#chosen').onclick=()=>resetGallery(!onlySaved)
-$('#allAtOnce').onclick=()=>{allAtOnce=!allAtOnce;gallery()}
+$('#allAtOnce').onclick=()=>{tone('filter');allAtOnce=!allAtOnce;gallery()}
 $('#clearList').onclick=()=>{chosen=[];remember('playlist',[]);resetGallery()}
 $('#runList').onclick=()=>tour(indexOfSlug.get(chosen[0]),chosen.map(k=>indexOfSlug.get(k)))
 document.addEventListener('click',e=>{
@@ -462,6 +561,7 @@ document.addEventListener('click',e=>{
   if(b)pin(b.dataset.pin)
 })
 for(const button of [$('#tiles'),$('#rows')])button.onclick=()=>{
+  tone('filter')
   const rows=button.id==='rows'
   $('#tiles').setAttribute('aria-pressed',!rows)
   $('#rows').setAttribute('aria-pressed',rows)
@@ -520,6 +620,31 @@ function swipe(box,move,commit,guard=()=>true){
   },true)
 }
 const highlights=[0,1,6,9]
+$('#honorTotal').textContent=honors.length
+const archiveSearch=$('#recordSearch')
+const recordCard=h=>'<span class="ledger"><small>'+esc(h.category)+'</small><b>'+esc(h.award)+'</b><i>'+esc(h.date)+'</i></span>'
+const proof=h=>h.thumb?'<img loading="lazy" alt="'+esc(h.award)+'" src="'+h.thumb+'">':recordCard(h)
+const relatedWork=h=>{
+  const text=h.title+' '+h.award
+  if(/低空|飞行器|无人机/.test(text))return 'low-altitude-twin-pulse'
+  if(/机器人|嵌入式|传智杯/.test(text))return 'phyllotaxis'
+  if(/低压电工|电工作业|物理实验/.test(text))return 'dianqi-practice-lab'
+  if(/普通话|CET|四级/.test(text))return 'saybridge'
+  if(/创业培训/.test(text))return 'weichen-career-lab'
+  if(/图像处理|Photoshop/.test(text))return 'visual-expression-atlas'
+  return ''
+}
+function recordLink(h){
+  const p=indexOfSlug.get(relatedWork(h))
+  return p?'<button id="contextDemo">相关练习 · '+esc(p.title)+' ↗</button>':''
+}
+const seriesName=h=>['传智杯','高校计算机能力挑战赛','机器人及人工智能大赛'].find(k=>h.title.includes(k))
+function series(h){
+  const key=seriesName(h)
+  if(!key)return ''
+  return '<div class="stages">'+honors.filter(x=>seriesName(x)===key).sort((a,b)=>a.date.localeCompare(b.date)).map(x=>'<button data-record="'+honors.indexOf(x)+'" aria-current="'+(h===x)+'">'+esc(x.date.slice(0,7))+'　'+esc(x.level)+'</button>').join('')+'</div>'
+}
+
 const curated=[...highlights.map(i=>honors[i]),...honors.filter((_,i)=>!highlights.includes(i))]
 let expanded=false,list=curated,awardType='',focusAward=0
 const rack=$('.rack')
@@ -538,9 +663,11 @@ function arrange(delta=0){
     b.setAttribute('aria-current',distance<.5)
   }
 }
-function selectAward(i){
+function selectAward(i,audible=true){
+  if(audible&&list.length)tone("award",i/list.length)
   focusAward=(i+list.length)%list.length
   const h=list[focusAward]
+  $('.look').textContent=h.image?'查看证书 ↗':'查看记录 ↗'
   arrange()
   const cap=$('.captionText')
   cap.innerHTML='<small>'+h.level+'　 /　'+h.date+'</small><h3>'+h.title.replace('第四届全国大学生大数据','第四届全国大学生<br>大数据')+'</h3><strong>'+h.award+'</strong><p>'+h.issuer+'</p>'
@@ -552,12 +679,18 @@ function awards(type=awardType,showAll=false){
   awardType=type
   expanded=showAll
   list=type?honors.filter(h=>h.category===type):curated
-  rack.innerHTML=list.map(h=>'<button aria-label="'+h.title+'"><img loading="lazy" alt="'+h.award+'" src="'+h.thumb+'"></button>').join('')
+  const query=archiveSearch.value.toLowerCase().trim().split(/\s+/)
+  list=list.filter(h=>query.every(q=>[h.title,h.date,h.award,h.category,h.issuer,h.level,h.note].join(' ').toLowerCase().includes(q)))
+  focusAward=Math.min(focusAward,Math.max(0,list.length-1))
+  $('#recordCount').textContent=list.length?list.length+' 条记录 · '+list.filter(h=>h.image).length+' 张展图':'未找到，换个关键词试试'
+  $('.shelf').hidden=$('#moreAwards').hidden=!list.length
+  if(!list.length){$('.awards').hidden=true;return}
+  rack.innerHTML=list.map(h=>'<button aria-label="'+esc(h.title)+'">'+proof(h)+'</button>').join('')
   Array.from(rack.children).forEach((b,i)=>b.onclick=()=>i===focusAward?openAward(i):selectAward(i))
-  selectAward(focusAward)
+  selectAward(focusAward,false)
   const grid=$('.awards')
   grid.hidden=!expanded
-  grid.innerHTML=expanded?list.map(h=>'<button class="award"><div class="certificate"><img alt="'+h.title+'展图" loading="lazy" src="'+h.thumb+'"></div><div class="stats"><b>'+h.level+'</b>'+h.date+'</div><strong>'+h.title+'</strong><p>'+h.award+'</p><small>'+h.issuer+'</small></button>').join(''):''
+  grid.innerHTML=expanded?list.map(h=>'<button class="award"><div class="certificate">'+proof(h)+'</div><div class="stats"><b>'+h.level+'</b>'+h.date+'</div><strong>'+h.title+'</strong><p>'+h.award+'</p><small>'+h.issuer+'</small></button>').join(''):''
   $$('.award').forEach((b,i)=>b.onclick=()=>openAward(i))
   const more=$('#moreAwards')
   more.textContent=expanded?'收起档案 ↑':'平铺查看 '+list.length+' 份档案 ↓'
@@ -571,11 +704,29 @@ swipe(rack,dx=>{rack.classList.add('moving');arrange(Math.max(-1,Math.min(1,dx/(
   rack.classList.remove('moving');selectAward(focusAward+dir)
 })
 $('#moreAwards').onclick=()=>{
-  awards(awardType,!expanded)
+  tone('film');awards(awardType,!expanded)
   const el=expanded?$('.awards'):$('#honors')
   el.scrollIntoView({block:'start',behavior:simple?'instant':'smooth'})
 }
-filters($('#awardFilters'),honors.map(h=>h.category),type=>awards(type))
+filters($('#awardFilters'),honors.map(h=>h.category),type=>{
+  archiveSearch.value=''
+  tone('award');awards(type,expanded)
+})
+archiveSearch.oninput=()=>{focusAward=0;awards(awardType,expanded)}
+const qualifications=honors.filter(h=>h.category==='技能资质')
+$('.licenses').innerHTML=qualifications.map(h=>'<button data-proof="'+honors.indexOf(h)+'">'+esc(/普通话/.test(h.title)?'普通话':/四级/.test(h.title)?'CET-4':/低压|特种/.test(h.title+h.award)?'低压电工':/图像|计算机/.test(h.title)?'Photoshop':'GYB 创业培训')+' ↗</button>').join('')
+$$('[data-proof]').forEach(el=>el.onclick=()=>{
+  const h=honors[+el.dataset.proof]
+  openAward(qualifications.indexOf(h),qualifications)
+})
+$('#lesson').onclick=e=>{
+  const btn=e.currentTarget,on=btn.getAttribute('aria-pressed')!=='true'
+  btn.setAttribute('aria-pressed',on)
+  btn.querySelector('span').textContent=on?'灯亮了 · 再断开':'合上开关'
+  tone(on?'switch':'key')
+  if(on)character?.hint(true)
+  else character?.hint(false)
+}
 
 const modal=$('#modal'),inside=$('.inside')
 let before, step=null,requestTop=false
@@ -589,7 +740,7 @@ function show(body,view,trigger){
   }else history.replaceState({view},'','#'+view)
   inside.scrollTo({top:0,behavior:'instant'})
   modal.scrollTop=0
-  if(before.focus?.matches('.open-card,.award,.thumb,.toWork,.rack button') && !simple){
+  if(before.focus?.matches('.open-card,.award,.thumb,.toWork,.rack button') && !simple && !inside.querySelector('.caseStudy')){
     const b=before.focus.getBoundingClientRect()
     const dx=(b.left+b.width/2-innerWidth/2)*.33
     const dy=(b.top+b.height/2-innerHeight/2)*.33
@@ -603,6 +754,10 @@ function dismiss(){
 }
 function restore(){
   if(!modal.open)return
+  const photo=$('.showcase img,.zoomview img')
+  const source=before.focus?.querySelector('img')
+  if(photo&&source)carry(photo,source,document.body,true)
+  tone('close')
   inside.replaceChildren()
   modal.close()
   step=null
@@ -626,6 +781,7 @@ $('.close').onclick=dismiss
 modal.onclick=e=>{if(e.target===modal)dismiss()}
 function openProject(i,trigger){
   const p=projects[i]
+  tone("detail")
   detailProject=p
   touchProject(p)
   const link=(text,url,css)=>'<a class="'+css+'" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(text)+icon('out')+'</a>'
@@ -640,15 +796,19 @@ function openProject(i,trigger){
       <div class="caseHeading"><div class="eyebrow">${edition(p)} / ${p.subject}　·　${esc(p.kind)}</div>
       <h2 id="modalTitle">${esc(p.title)}</h2></div>
       <button class="liveDemo"><img src="./art/guide.webp" alt=""><span><b>跟我一起试试</b><small>${esc(p.action)}</small></span>${icon('right')}</button>
-      <div class="story"><p>${esc(p.story)}</p>
-       <details><summary>展开做法与成果</summary>
-        ${p.tech?'<p class="stack">'+esc(p.tech)+'</p>':''}<h3>我做了什么</h3><p>${esc(p.role)}</p>
-        <h3>可以验证什么</h3><p>${esc(p.result)}</p>
+      <div class="story">
+       <div class="decision"><h3>我的取舍</h3><p>${esc(p.role)}</p>
+       <h3>验证到哪一步</h3><p>${esc(p.result)}</p></div>
+       <details><summary>展开创作手记</summary><p>${esc(p.story)}</p>
+        ${p.tech?'<p class="stack">'+esc(p.tech)+'</p>':''}
        </details>
       </div>
       <div class="actions">${p.url?link(p.state,p.url,'primary'):'<a class="primary localPlay" href="#play-'+p.slug+'">站内演示 '+icon('right')+'</a>'}${p.repo!==p.url?link('GitHub 源码',p.repo,'smallLink'):''}</div>
       <div class="caseTools"><button data-pin="${p.slug}"></button><button id="moveHere">移到首屏</button><button id="share">复制链接</button></div>
     </div></div>`,'work-'+p.slug,trigger)
+  const originImg=trigger?.querySelector('img')||(!trigger&&scrollY<innerHeight*.7?(p.id?art:keyboard).querySelector('img'):null)
+  const carryIn=()=>{if(originImg)carry(originImg,$('.showcase'),modal)}
+  $('.story details').ontoggle=()=>tone('film')
   refreshList()
   if(!p.url)$('.localPlay').onclick=e=>{e.preventDefault();$('.liveDemo').click()}
   $('.liveDemo').onclick=()=>{inside.querySelector('video')?.pause();tour(p,filtered.includes(p)?filtered:sequenceList)}
@@ -665,11 +825,13 @@ function openProject(i,trigger){
   if(!p.art){
     $('.switcher').hidden=true
     $('.showcase').innerHTML='<img alt="'+esc(p.title)+'图形封面" src="'+poster(p)+'">'
+    carryIn()
     step=null
     return
   }
   let selected=0
-  function slide(j){
+  function slide(j,initial=false){
+    if(!initial)tone("film")
     selected=(j+items.length)%items.length
     const media=$('.showcase')
     media.classList.remove('large')
@@ -689,14 +851,15 @@ function openProject(i,trigger){
     animate(media.firstChild,[{opacity:.3},{opacity:1}],260)
   }
   $$('.switcher button').forEach((b,j)=>b.onclick=()=>{
-    tone("filter");slide(j)
+    slide(j)
     if(p.video&&!j)$('video').play().catch(()=>{})
   })
   $('.switcher').hidden=items.length<2
   const box=$('.showcase')
   if(items.length>1)swipe(box,()=>{},dir=>{if(dir)slide(selected+dir)},e=>!box.classList.contains('large') && !e.target.closest('video,button'))
   step=d=>slide(selected+d)
-  slide(0)
+  slide(0,true)
+  carryIn()
 }
 function enableZoom(box,button){
   const img=box.querySelector('img')
@@ -708,7 +871,7 @@ function enableZoom(box,button){
     const center=e.currentTarget===button
     const x=center ? .5 : (e.clientX-rect.left)/rect.width
     const y=center ? .42 : (e.clientY-rect.top)/rect.height
-    const large=box.classList.toggle('large')
+    tone('zoom');const large=box.classList.toggle('large')
     button.textContent=large?'还原 －':'放大 ＋'
     button.setAttribute('aria-pressed',large)
     if(large){
@@ -750,22 +913,33 @@ function enableZoom(box,button){
   }
   img.onpointerup=img.onpointercancel=()=>{drag=null}
 }
-function openAward(index){
-  index=(index+list.length)%list.length
-  const h=list[index]
-  show('<div class="zoomview"><img alt="'+h.title+' · 已脱敏证书" src="'+h.image+'"></div><div class="tools"><button class="circle prev" aria-label="上一份证书">'+icon('right')+'</button><span>'+num(index+1)+' / '+num(list.length)+'</span><button class="circle next" aria-label="下一份证书">'+icon('right')+'</button><button class="zoom" aria-pressed="false">放大 ＋</button></div><div class="certificateCopy"><b>'+h.level+' · '+h.award+'</b><h2 id="modalTitle">'+h.title+'</h2><p>'+h.issuer+' · '+h.date+'</p></div>','record-'+(honors.indexOf(h)+1))
+function openAward(index,items=list){
+  if(!items.length)return
+  index=(index+items.length)%items.length
+  const h=items[index],view='record-'+(honors.indexOf(h)+1)
+  tone(modal.open?'award':'stamp')
+  show('<div class="zoomview'+(h.image?'':' written')+'">'+
+    (h.image?'<img alt="'+esc(h.title)+' · 公开展图" src="'+h.image+'">':recordCard(h))+
+    '</div><div class="tools"><button class="circle prev" aria-label="上一份档案">'+icon('right')+'</button><span>'+num(index+1)+' / '+num(items.length)+'</span><button class="circle next" aria-label="下一份档案">'+icon('right')+'</button>'+
+    (h.image?'<button class="zoom" aria-pressed="false">放大 ＋</button>':'')+
+    '</div><div class="certificateCopy"><b>'+esc(h.level)+' · '+esc(h.award)+'</b><h2 id="modalTitle">'+esc(h.title)+'</h2><p>'+esc(h.issuer)+' · '+esc(h.date)+'</p>'+
+    (h.note?'<p>'+esc(h.note)+'</p>':'')+series(h)+recordLink(h)+'</div>',view)
+  step=d=>openAward(index+d,items)
+  $('.tools .prev').onclick=()=>step(-1)
+  $('.tools .next').onclick=()=>step(1)
+  $$('[data-record]').forEach(b=>b.onclick=()=>openAward(+b.dataset.record,honors))
+  if($('#contextDemo'))$('#contextDemo').onclick=()=>tour(indexOfSlug.get(relatedWork(h)))
   const preview=$('.zoomview')
+  swipe(preview,()=>{},d=>{if(d)step(d)},()=>!preview.classList.contains('large'))
+  if(!h.image)return
   const photo=preview.querySelector('img')
   if(!photo.complete){
     preview.style.backgroundImage='url("'+h.thumb+'")'
     photo.onload=()=>{preview.style.backgroundImage='';animate(photo,[{opacity:.6},{opacity:1}],165)}
   }
-  photo.onerror=()=>{photo.hidden=true;const retry=document.createElement('button');retry.className='retry';retry.textContent='重新加载证书';retry.onclick=()=>openAward(index);preview.append(retry)}
-  step=d=>openAward(index+d)
-  $('.tools .prev').onclick=()=>step(-1)
-  $('.tools .next').onclick=()=>step(1)
-  enableZoom($('.zoomview'),$('.zoom'))
-  swipe($('.zoomview'),()=>{},d=>{if(d)step(d)},()=>!$('.zoomview').classList.contains('large'))
+  photo.onerror=()=>{photo.hidden=true;const retry=document.createElement('button');retry.className='retry';retry.textContent='重新加载证书';retry.onclick=()=>openAward(index,items);preview.append(retry)}
+  enableZoom(preview,$('.zoom'))
+  if(photo.complete&&!photo.naturalWidth)photo.onerror()
 }
 function goToView(){
   const hash=location.hash.slice(1)
@@ -801,8 +975,8 @@ function goToView(){
   }
   if(project)openProject(project.id)
   else if(record){
-    if(!list.includes(record))list=honors
-    openAward(list.indexOf(record))
+    const records=list.includes(record)?list:honors
+    openAward(records.indexOf(record),records)
   }
   else if(modal.open)restore()
 }
@@ -830,6 +1004,11 @@ function frame(){
   const here=$('#about').getBoundingClientRect().top<h*.4||y+h>=document.documentElement.scrollHeight-5?2:$('#honors').getBoundingClientRect().top<h*.4?1:0
   $$('nav a').forEach((a,i)=>a.classList.toggle('on',i===here))
   stage.style.setProperty('--film',simple?0:Math.min(1,y/h))
+  if(!simple){
+    $('#top').style.setProperty('--passing',Math.min(1,y/(.84*h)))
+    const indexY=$('#works').getBoundingClientRect().top
+    $('#works').style.setProperty('--arrival',Math.max(0,Math.min(1,(h-indexY)/(.68*h))))
+  }
   $('.shelf').style.setProperty('--rise',simple?0:Math.max(0,Math.min(1,($('.shelf').getBoundingClientRect().top/h-.18)*1.25)))
   exhibit.style.setProperty('--depth',simple?0:Math.min(1,y/h))
   for(const el of $$('.sectionHead,.certificate')){
@@ -855,6 +1034,20 @@ function welcome(p){
   figure.dataset.cue=p.prop
   figure.style.setProperty('--tint',color(p))
 }
+function explain(open=$('#insight').hidden){
+  if(!tourRoom.open){tour(recent);origin.ask=true;return}
+  if(!session&&open)return
+  $('#insight').hidden=!open
+  $('#hint').setAttribute('aria-pressed',open)
+  $('#hint').textContent=open?'收起':'提示'
+  character?.hint?.(open)
+  if(!open)return
+  $('#insight span').textContent=session.hint()
+  tone('hint')
+  animate($('#insight'),[{translate:'0 8px',scale:.96,opacity:0},{translate:'0 0',scale:1,opacity:1}],240)
+}
+$('#hint').onclick=()=>explain()
+$('#insight button').onclick=()=>explain(false)
 function perform(){
   if(tourRoom.open)session?.advance()
   else tour(recent)
@@ -864,11 +1057,12 @@ async function mount(){
   loading=true
   try{
     const {createPortrait}=await import('./portrait.js')
-    character=createPortrait(holder,{reduced:simple,full:requestedMotion==='full',onActivate:perform,onProp:perform})
-    $('#leftTurn').onclick=()=>character.rotate(-Math.PI/4)
-    $('#rightTurn').onclick=()=>character.rotate(Math.PI/4)
-    $('#reset').onclick=()=>{character.reset();character.cue((tourRoom.open?activeWork:recent).prop)}
+    character=createPortrait(holder,{reduced:simple,full:requestedMotion==='full',onActivate:()=>explain(),onProp:perform})
+    $('#leftTurn').onclick=()=>{tone('turn',0);character.rotate(-Math.PI/4)}
+    $('#rightTurn').onclick=()=>{tone('turn',1);character.rotate(Math.PI/4)}
+    $('#reset').onclick=()=>{character.reset();tone('rewind')}
     character.cue((tourRoom.open?activeWork:recent).prop)
+    if(tourRoom.open)session?.sync()
   }catch(error){
     console.warn('3D 初始化失败，使用静态渲染。',error)
     holder.innerHTML='<img src="./art/portrait.webp" alt="杨炜晨三维形象正面渲染">'
@@ -882,14 +1076,19 @@ async function mount(){
 }
 const menu=()=>selectProject.innerHTML=walk.map((p,i)=>'<option value="'+i+'">'+edition(p)+'　'+esc(p.title)+'</option>').join('')
 function browse(delta){pick((turn+delta+walk.length)%walk.length)}
-let generation=0
+let generation=0,completed=false,completionTimer
 async function pick(n){
   const token=++generation
+  completed=false
+  clearTimeout(completionTimer)
+  $('#forwardOne').textContent='下一件 →'
+  explain(false)
   const lastScene=$('#scene .experiment')
+  const dir=n<turn?-1:1
   if(lastScene)lastScene.getAnimations().forEach(a=>a.cancel())
   session?.destroy();session=null
   turn=n;const p=activeWork=walk[n]
-  hush();tone('film');touchProject(p)
+  hush();tone(walk.length>1&&n===walk.length-1&&walk.length<=12?'route':'film');touchProject(p)
   character?.cue(p.prop)
   $('#scene').replaceChildren()
   if(tourRoom.scrollTop>0)tourRoom.scrollTop=0
@@ -897,21 +1096,46 @@ async function pick(n){
   $('#backOne').disabled=$('#forwardOne').disabled=walk.length<2
   $('#nowAt').textContent=(n+1)+' / '+walk.length+' ▾'
   $('#labTitle').textContent=p.title
-  $('#prompt').textContent=p.action
+  $('#prompt').textContent=({
+    'dianqi-practice-lab':'一片云经过，峰顶会往哪儿走？',
+    'phyllotaxis':'再点亮一圈，螺旋会变成什么样？',
+    'nengce-pilot':'同样买 10 千瓦时，深夜能少付多少？',
+    'motion-observatory':'先猜一猜，松手后会弹几次？',
+    'weichen-career-lab':'两份课表写的学时不同，你会怎么答复？'
+  })[p.slug]||p.action
   $('#sectionName').textContent=p.subject+'  /  互动示意'
   $('#bench').dataset.slug=p.slug
+  $('#undo').disabled=true
   $('#doIt').disabled=true
-  $('#prompt').title=p.reaction
+  $('#prompt').removeAttribute('title')
+  $('#dock').style.setProperty('--sceneLight',color(p))
+  animate($('#labTitle'),[{translate:dir*15+'px 0',opacity:.1},{opacity:1,translate:'0 0'}],255)
   if(visiting)history.replaceState({...history.state,lab:p.slug},'','#play-'+p.slug)
   try{
     labModule??=await import('./experiments.js')
     if(generation!==token||!tourRoom.open)return
-    session=labModule.mountExperiment($('#scene'),p,(value,progress=false)=>{
+    session=labModule.mountExperiment($('#scene'),p,(value,progress=false,meta={})=>{
       if(generation!==token)return
-      character?.react?.(value,progress)
-      tone(p,value,progress)
-      if(!progress)animate($('#prompt'),[{translate:'0 4px'},{translate:'0'}],200)
+      $('#undo').disabled=!meta.canUndo
+      character?.react?.(value,progress,meta)
+      if(meta.initial||meta.cancelled){
+        if(meta.cancelled)tone('cancel')
+        return
+      }
+      if(!$('#insight').hidden)explain(false)
+      tone(p,value,progress,meta)
+      if(!progress){
+        animate($('#prompt'),[{translate:'0 4px'},{translate:'0'}],200)
+        animate($('.ex-result'),[{opacity:.45,translate:'0 4px'},{opacity:1,translate:'0 0'}],235)
+        if(walk.length>1&&walk.length<=12&&turn===walk.length-1&&!completed){
+          completed=true
+          $('#forwardOne').textContent='结束串讲 ✓'
+          completionTimer=setTimeout(()=>{if(token===generation)tone('complete')},420)
+        }
+      }
     })
+    session.sync()
+    if(origin.ask){origin.ask=false;explain(true)}
     $('#doIt').disabled=false
     animate($('#scene'),[{translate:'9px 0',scale:'.97'},{translate:'0',scale:'1'}],245)
   }catch(e){
@@ -919,16 +1143,50 @@ async function pick(n){
     $('#scene').textContent='互动资源暂时无法载入，可在作品详情中打开原作。'
   }
 }
+// Use the source's live bounds so a lens can open from the hero, a tile, or the portrait.
+function openLens(anchor){
+  if(simple||!anchor)return
+  const a=anchor.getBoundingClientRect(),r=tourRoom.getBoundingClientRect()
+  if(!a.width||!a.height||a.top>innerHeight||a.bottom<0)return
+  const x=Math.max(0,Math.min(r.width,a.left+a.width*.5-r.left))
+  const y=Math.max(0,Math.min(r.height,a.top+a.height*.5-r.top))
+  const radius=Math.hypot(Math.max(x,r.width-x),Math.max(y,r.height-y))
+  const iris=n=>'circle('+n+'px at '+x+'px '+y+'px)'
+  animate(tourRoom,[{clipPath:iris(Math.min(a.width,a.height)*.39),opacity:.65},
+    {opacity:1,offset:.26},{clipPath:iris(radius+15)}],392)
+  animate($('#bench'),[{translate:'0 12px',opacity:.15},{translate:'0',opacity:1}],280,85)
+}
+function returnLens(anchor){
+  if(simple||!anchor?.isConnected)return
+  const a=anchor.getBoundingClientRect()
+  if(!a.width||!a.height||a.top>innerHeight||a.bottom<0)return
+  const ring=document.createElement('i')
+  ring.setAttribute('aria-hidden','true')
+  ring.className='returnLens'
+  const d=Math.max(54,Math.min(a.width,a.height)*.94)
+  Object.assign(ring.style,{width:d+'px',height:d+'px',left:a.left+(a.width-d)/2+'px',top:a.top+(a.height-d)/2+'px'})
+  ;(modal.open?modal:document.body).append(ring)
+  const glide=animate(ring,[{scale:2.7,opacity:0},{scale:1.15,opacity:.78,offset:.66},{scale:.66,opacity:0}],370)
+  glide.onfinish=glide.oncancel=()=>ring.remove()
+  animate(anchor,[{scale:'.97'},{scale:'1.026',offset:.55},{scale:'1'}],335)
+}
 function tour(p=recent,line=sequenceList,viaHistory=false){
   finish()
   if(tourRoom.open)return
   const route=Array.isArray(line)&&line.includes(p)?line:sequenceList
   walk=route.slice()
-  origin={y:scrollY,focus:document.activeElement}
+  const focus=document.activeElement
+  const anchor=viaHistory?null:modal.open?$('.liveDemo'):
+    scrollY<stage.offsetHeight*.58?$('.hostFace img'):
+    focus?.closest('.tile')?.querySelector('.visual')||(figure.contains(focus)?$('#resume'):focus!==document.body?focus:null)
+  origin={y:scrollY,focus,anchor}
   $('#homeBase').style.minHeight=figure.offsetHeight+'px'
   $('#dock').append(figure)
+  hideMixer()
   tourRoom.showModal()
+  animate($("#dock"),[{opacity:.2,scale:.9,translate:"-4% 2%"},{opacity:1,scale:1,translate:"0 0"}],410)
   tourRoom.scrollTop=0
+  openLens(anchor)
   $('#endTour').focus({preventScroll:true})
   document.getElementById('missing-link')?.remove()
   if(!viaHistory)history.pushState({...history.state,lab:p.slug},'','#play-'+p.slug)
@@ -941,6 +1199,7 @@ function exitLab(){
 }
 function closeRoom(){
   if(!tourRoom.open)return
+  explain(false);hideMixer();clearTimeout(completionTimer)
   visiting=false;generation++
   session?.destroy();session=null
   hush()
@@ -950,19 +1209,26 @@ function closeRoom(){
   $('#homeBase').style.minHeight=''
   origin.focus?.focus({preventScroll:true})
   window.scrollTo({top:origin.y,behavior:'instant'})
+  if(!nextDetail)returnLens(origin.anchor)
   if(nextDetail){
     const p=nextDetail;nextDetail=null
     if(!modal.open||detailProject!==p)openProject(p.id)
   }
 }
 selectProject.onchange=()=>pick(+selectProject.value)
-$('#forwardOne').onclick=()=>browse(1)
+$('#forwardOne').onclick=()=>completed?exitLab():browse(1)
 $('#backOne').onclick=()=>browse(-1)
 $('#doIt').onclick=()=>perform()
-$('#rewind').onclick=()=>{session?.reset();character?.cue(activeWork.prop);tone('filter')}
+function restoreStep(undo){
+  clearTimeout(completionTimer);completed=false
+  $('#forwardOne').textContent='下一件 →'
+  explain(false);hush();session?.reset(undo);tone('rewind')
+}
+$('#rewind').onclick=()=>restoreStep(false)
+$('#undo').onclick=()=>restoreStep(true)
 $('#toWork').onclick=()=>{nextDetail=activeWork;exitLab()}
 $('#endTour').onclick=exitLab
-tourRoom.oncancel=e=>{e.preventDefault();exitLab()}
+tourRoom.oncancel=e=>{e.preventDefault();if(!$('#insight').hidden)explain(false);else exitLab()}
 tourRoom.onclick=e=>{if(e.target===tourRoom)exitLab()}
 $('#tour').onclick=()=>tour(scrollY<stage.offsetHeight*.58?featured[current]:recent)
 $('.hostFace').onclick=()=>tour(featured[current])
@@ -982,4 +1248,17 @@ pref.addEventListener('change',()=>{
   if(simple)finish()
   if(character){character.dispose();character=null;mount()}
   frame()
+})
+// Light follows free scrolling. A scaled-down renderer only paints on demand.
+const lamp=$('.orbit span')
+function orbit(){
+  if(simple||stage.getBoundingClientRect().bottom<0||tourRoom.open||modal.open)return
+  lamp.style.setProperty('--travel',Math.min(1,scrollY/Math.max(1,stage.clientHeight)))
+}
+window.addEventListener('scroll',orbit,{passive:true})
+orbit()
+$('#works').addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('#works').classList.contains('filtering')){
+    foldFilters(false);$('#filterControl').focus()
+  }
 })

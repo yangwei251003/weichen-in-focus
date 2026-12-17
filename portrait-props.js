@@ -3,7 +3,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 
 // All miniatures share a one-unit stage. Components that move together
 // are baked into a single indexed mesh, with no textures or network loads.
-const {PI,sin,cos,abs,pow,max,min} = Math
+const {PI,sin,cos,abs,max,min} = Math
 const TAU=2*PI
 const C={
   ink:0x19213a, slate:0x334366, night:0x111526, cream:0xffefc9, ivory:0xfffcf3,
@@ -76,8 +76,8 @@ class Kit {
   }
 }
 
-// The royal cross, the engraved 車, and a small go problem have different
-// silhouettes even at the size of a thumb.
+// The pieces make contact on the same event as the 2D board. Only the
+// small aftershock is animated, even on a slow display.
 function chess({base:b,trim:t,moving:m,pivot:p}){
   b.lathe(C.ink,[[0,-.474],[.256,-.474],[.289,-.456],[.297,-.408],[.28,-.368],[.237,-.342],
     [.246,-.289],[.217,-.269],[.17,-.235],[.129,-.173],[.097,-.015],[.114,.037],
@@ -90,10 +90,20 @@ function chess({base:b,trim:t,moving:m,pivot:p}){
     const a=j*PI/4
     t.sphere(C.sun,.184*sin(a),.192,.184*cos(a),.025)
   }
-  m.box(C.gold,0,.393,0,.076,.249,.08,.021)
-  m.box(C.gold,0,.431,0,.229,.067,.079,.017)
-  m.sphere(C.orange,0,.431,.043,.027,.027,.015)
-  return (v,beat)=>{p.rotation.y=(v-.5)*1.1+beat*.33}
+  t.box(C.gold,0,.393,0,.076,.249,.08,.021)
+  t.box(C.gold,0,.431,0,.229,.067,.079,.017)
+  t.sphere(C.orange,0,.431,.043,.027,.027,.015)
+  // A smaller ivory pawn steps forward on a strip of inlaid squares.
+  for(let j=0;j<3;j++)b.box([C.brass,C.cream,C.brass][j],.318,-.421,.31-j*.237,.237,.066,.236,.014)
+  m.lathe(C.ivory,[[0,0],[.104,0],[.117,.034],[.09,.061],[.068,.083],[.039,.186],
+    [.071,.201],[.068,.229],[0,.229]],16)
+  m.sphere(C.ivory,0,.299,0,.091,.091,.091,18)
+  m.ring(C.gold,0,.062,0,.092,.008,turn(PI/2,0,0))
+  return (v,beat,time,base,meta)=>{
+    const step=meta.index<0?0:meta.index>0?2:1
+    p.position.set(.318,-.387+.018*Math.abs(beat),.31-step*.237)
+    p.rotation.z=beat*.16
+  }
 }
 
 function xiangqi({base:b,trim:t,moving:m,pivot:p}){
@@ -109,33 +119,37 @@ function xiangqi({base:b,trim:t,moving:m,pivot:p}){
   }
   m.box(cinnabar,.001,0,.12,.038,.529,.029,.009)
   for(const sign of [-1,1])m.box(cinnabar,.152*sign,.004,.122,.035,.21,.025,.009,turn(0,0,-.038*sign))
-  return (v,beat)=>{p.position.z=beat*.025}
+  // Enamel glints and a raised edge catch the light as the piece settles.
+  for(let i=0;i<36;i++){
+    const a=i*PI/18
+    t.box(i%3?C.brass:C.cream,...polar(a,.401),.11,i%3?.012:.021,.012,.005,0,turn(0,0,a))
+  }
+  return (v,beat)=>{p.position.z=abs(beat)*.007}
 }
 
 function go({base:b,trim:t,moving:m,pivot:p}){
-  // A legal single-stone capture. The surrounded white stone disappears
-  // only when the final black stone touches the board.
-  const white=new Kit(b.parent,0x535461,44)
-  white.sphere(C.ivory,0,0,0,.078,.078,.046)
-  const captured=white.bake()
-  captured.position.z=.113
-  b.box(0xb76121,0,-.009,0,.798,.798,.124,.049)
-  b.box(0xf1b456,0,0,.041,.793,.79,.075,.035)
-  for(let i=-2;i<=2;i++){
-    b.box(0x522b17,i*.155,0,.082,.009,.686,.006)
-    b.box(0x522b17,0,i*.155,.082,.686,.009,.006)
+  // Match the twelve actual stones in the nine-line study.
+  const at=cell=>[(cell%9-4)*.1,(4-Math.floor(cell/9))*.1]
+  b.box(0xa84c18,0,-.009,0,.909,.909,.127,.046)
+  b.box(0xf1b456,0,0,.041,.896,.896,.075,.028)
+  for(let i=-4;i<=4;i++){
+    b.box(0x522b17,i*.1,0,.082,.006,.807,.005)
+    b.box(0x522b17,0,i*.1,.082,.807,.006,.005)
   }
-  for(const [a,d,c] of [[1,1,1],[-1,0,0],[0,1,0],[0,-1,0],[-1,1,1],[1,-1,1],[2,2,0],[-1,-1,0]]){
-    t.sphere(c?C.ivory:C.night,.155*a,.155*d,.113,.078,.078,.046)
+  const choices=[34,21,42]
+  for(const [j,i] of [22,23,43,56,58,60,20,24,30,31,32,33].entries()){
+    t.sphere(j<6?C.night:C.ivory,...at(i),.11,.049,.049,.029,10)
   }
-  m.sphere(C.night,.155,0,.113,.078,.078,.046)
-  m.ring(C.orange,.155,0,.159,.03,.008)
-  return (v,beat)=>{
-    const removed=min(1,max(0,(v-.8)*5))
-    p.position.z=.16*max(0,1-v/.8)+max(0,beat)*.046
-    captured.visible=removed<1
-    captured.scale.setScalar(max(.001,1-removed*removed))
-    captured.position.z=.113+.12*removed
+  const markers=new Kit(b.parent)
+  for(const i of choices)markers.ring(C.orange,...at(i),.088,.034,.011,null,12)
+  const hints=markers.bake()
+  m.sphere(C.night,0,0,.11,.049,.049,.029,12)
+  m.ring(C.orange,0,0,.139,.029,.011,null,16)
+  return (v,beat,time,base,meta)=>{
+    const cell=meta.cell??choices[meta.index]
+    hints.visible=cell==null
+    p.visible=!hints.visible
+    if(p.visible)p.position.set((cell%9-4)*.1,(4-Math.floor(cell/9))*.1,.036*abs(beat))
   }
 }
 
@@ -266,13 +280,36 @@ function cat({base:b,trim:t,moving:m,pivot:p}){
 
 function chart({base:b,trim:t,moving:m,pivot:p}){
   b.box(C.ink,0,-.357,0,.876,.092,.31,.031)
-  b.box(C.teal,-.292,-.195,0,.19,.254,.237,.021)
-  b.box(0x4d95cd,0,-.1,0,.19,.434,.237,.021)
-  p.position.set(.292,-.31,0)
-  m.box(C.orange,0,.32,0,.19,.64,.237,.021)
+  const bars=[C.teal,0x4d95cd,C.orange].map((c,i)=>{
+    const unit=new Kit(b.parent,0x68647c,52)
+    unit.box(c,0,.313,0,.197,.626,.24,.024)
+    unit.box(C.cream,0,.595,.121,.129,.015,.006)
+    const bar=unit.bake()
+    bar.position.set(.285*(i-1),-.311,0)
+    return bar
+  })
+  const arrow=new Kit(b.parent)
+  arrow.polygon(C.orange,[[-.065,.064],[0,-.013],[.065,.064]],.085,.03,.009)
+  const marker=arrow.bake()
   t.polygon(C.gold,[[-.388,.077],[-.162,.273],[-.055,.197],[.167,.393],[.115,.442],
-    [.299,.461],[.278,.278],[.221,.338],[-.05,.094],[-.162,.173],[-.338,.016]],.109,.056,.008)
-  return (v,beat)=>{p.scale.y=.51+.54*v+.088*beat}
+    [.299,.461],[.278,.278],[.221,.338],[-.05,.094],[-.162,.173],[-.338,.016]],.139,.056,.008)
+  m.ring(C.gold,0,0,0,.044,.012,null,16)
+  const costs=[.5,1,.25]
+  return (v,beat,time,base,meta,trim)=>{
+    const charging=meta.kind==='charge'
+    trim.visible=!charging
+    const index=charging?max(0,min(2,meta.index||0)):2
+    marker.visible=charging
+    p.visible=!charging
+    for(let i=0;i<3;i++){
+      const bar=bars[i]
+      bar.scale.y=charging?costs[i]:i===2?.45+.52*v+.065*beat:.33+.24*i
+      bar.material.color.setScalar(charging&&i!==index?.48:1)
+      bar.position.z=charging&&i===index?.068:0
+    }
+    marker.position.set(.285*(index-1),-.231+.626*costs[index]+.052*abs(beat),0)
+    p.position.set(.221,.365+.033*beat,.21)
+  }
 }
 
 function pen({base:b,trim:t,moving:m,pivot:p}){
@@ -293,31 +330,48 @@ function light({base:b,trim:t,moving:m,pivot:p}){
   b.disk(C.night,0,0,0,.439,.132,48)
   t.ring(C.gold,0,0,.05,.436,.018)
   t.ring(C.slate,0,0,-.036,.439,.011)
-  const samples=[]
+  // The baked order is the firing order. Changing the illuminated count
+  // costs one draw-range update, with no CPU recolouring or buffer upload.
   const golden=PI*(3-Math.sqrt(5))
+  // A dark socket and a faceted resin cap share a six-sided footprint.
+  // The cap is under two CSS pixels wide on phones.
+  function diode(builder,x,y,color,lit){
+    const start=builder.pos.length/3
+    const add=(dx,dy,z,n,luma)=>{
+      builder.pos.push(x+dx,y+dy,z)
+      builder.norm.push(...n)
+      builder.colors.push(color.r*luma,color.g*luma,color.b*luma)
+    }
+    add(0,0,lit?.095:.07,[0,0,1],lit?1.9:1)
+    for(let j=0;j<6;j++){
+      const a=j*PI/3,dx=cos(a),dy=sin(a)
+      add(dx*.022,dy*.022,lit?.077:.07,lit?[dx*.84,dy*.84,.543]:[0,0,1],1)
+      const i=start+1+j,next=start+1+(j+1)%6
+      builder.indices.push(start,i,next)
+    }
+  }
+  const unlit=rgb(0x41435a)
   for(let i=0;i<144;i++){
     const a=i*golden, r=.403*Math.sqrt(i/144)
-    const c=new T.Color().setHSL((.51+i/205)%1,.94,.6,T.SRGBColorSpace)
-    samples.push({c,start:m.colors.length})
-    m.sphere(c,r*cos(a),r*sin(a),.071,.021,.021,.018,6)
+    const c=new T.Color().setHSL((.48+i/220)%1,.95,.61,T.SRGBColorSpace)
+    diode(b,r*cos(a),r*sin(a),unlit,false)
+    diode(m,r*cos(a),r*sin(a),c,true)
   }
-  let last=-1
-  return (v,beat,time)=>{
-    const phase=v*7.5+time*.73
-    p.rotation.z=.55*v+.082*beat
-    if(abs(phase-last)<.034&&!beat)return
-    last=phase
-    const attr=p.children[0].geometry.attributes.color
-    samples.forEach(({c,start},i)=>{
-      const end=samples[i+1]?.start??attr.array.length
-      const k=.63+1.77*pow(.5+.5*sin(phase-i*.113),3)+.78*beat
-      for(let j=start;j<end;j+=3){
-        attr.array[j]=c.r*k
-        attr.array[j+1]=c.g*k
-        attr.array[j+2]=c.b*k
-      }
-    })
-    attr.needsUpdate=true
+  const jewel=new Kit(b.parent)
+  jewel.sphere(C.sun,0,0,0,.043,.043,.032,10)
+  const cursor=jewel.bake()
+  return (v,beat,time,base,meta)=>{
+    const spiral=meta.kind==='spiral'||meta.slug==='phyllotaxis'
+    const chase=meta.kind==='chaser'
+    const mesh=p.children[0],g=mesh.geometry
+    const count=spiral?Math.round(v*144):chase?0:144
+    if(g.drawRange.count!==count*g.index.count/144)g.setDrawRange(0,count*g.index.count/144)
+    mesh.material.color.setScalar(1.34+.41*beat+(spiral?0:.31*sin(4*v+time*1.1)))
+    cursor.visible=chase
+    if(chase){
+      const a=PI/2-v*7*PI/4
+      cursor.position.set(.324*cos(a),.324*sin(a),.106)
+    }
   }
 }
 
@@ -332,7 +386,19 @@ function cloud({base:b,trim:t,moving:m,pivot:p}){
     const a=TAU*j/10
     m.box(C.sun,...polar(a,.23),0,.089,.033,.033,.015,turn(0,0,a))
   }
-  return (v,beat)=>p.position.set(-.103+.39*v,.011+.2*v+.031*beat,-.123)
+  return (v,beat,time,base,meta,trim)=>{
+    const amount=meta.kind==='pv'&&meta.raw!=null?1-meta.raw:v
+    p.position.set(.262,.221+.015*beat,-.123)
+    p.rotation.z=.44*amount
+    // The cloud passes in front of a stationary sun. Power controls
+    // brightness independently of the screen-space position of the slider.
+    base.position.x=.159-.17*amount
+    base.position.y=.115-.163*amount
+    trim.position.copy(base.position)
+    base.material.color.setScalar(.59+.41*v)
+    trim.material.color.setScalar(.58+.42*v)
+    p.children[0].material.emissive.setRGB(.22*v,.103*v,.001)
+  }
 }
 
 function gear({base:b,trim:t,moving:m,pivot:p}){
@@ -377,10 +443,10 @@ export function makeMiniature(name){
   const base=new Kit(group),trim=new Kit(group,0x675c54,51),moving=new Kit(pivot,0x51464b,37)
   const update=builds[name]({base,trim,moving,pivot})
   const fixed=base.bake()
-  trim.bake()
+  const accents=trim.bake()
   moving.bake()
   group.add(pivot)
-  group.userData.update=(v,beat,time)=>update(v,beat,time,fixed)
+  group.userData.update=(v,beat,time,meta={})=>update(v,beat,time,fixed,meta,accents)
   group.userData.hue=({orb:0x55afff,lens:0x51aaff,light:0x91baff,chip:0x43dac9,pen:0x83dbd8,
     book:0xffdba3,cat:0xffb567,chart:0x6fbbfe,cloud:0x9fd7ff,go:0xf3bb74})[name]||0xff8842
   return group

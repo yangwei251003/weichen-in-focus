@@ -91,7 +91,7 @@ class Surface {
       m.material.onBeforeCompile=shader=>{
         shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
           vec3 view = normalize(vViewPosition);
-          float edge = pow(1.0 - max(0.0,dot(normal,view)),2.5);
+          float edge = pow(1.0 - clamp(dot(normal,view),0.,1.),2.5);
           float side = smoothstep(0.43,1.0,abs(normal.x)+normal.y*0.61);
           vec3 rim = mix(vec3(.032,.047,.072),vec3(.156,.093,.061),normal.x*.5+.5);
           outgoingLight += edge * side * rim;
@@ -198,7 +198,7 @@ function sculptFace(skin,ink,lip,eyes,lids,low) {
 
 // Blend shapes are computed once at construction. Each lid closes along a
 // different arc and remains on the face, even in profile and during a wink.
-function expressions(head,eye,lids,lips,brows){
+function expressions(head,eye,lids,lips,brows,lens,flare,frame){
   function targets(mesh,functions){
     const g=mesh.geometry,p=g.attributes.position
     g.morphTargetsRelative=true
@@ -235,12 +235,14 @@ function expressions(head,eye,lids,lips,brows){
   const irisBlink=targets(eye,[closure(-1,false),closure(1,false)])
   const lashBlink=targets(lids,[closure(-1,true),closure(1,true)])
   const look=new THREE.Vector2()
+  const exposure={value:0}
   eye.material.customProgramCacheKey=()=>'curator-gaze'
   eye.material.onBeforeCompile=shader=>{
     shader.uniforms.gaze={value:look}
+    shader.uniforms.exposureCue=exposure
     shader.vertexShader='varying vec2 eyePos;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>\n eyePos=position.xy;')
-    shader.fragmentShader='varying vec2 eyePos; uniform vec2 gaze;\n'+shader.fragmentShader.replace(
+    shader.fragmentShader='varying vec2 eyePos; uniform vec2 gaze; uniform float exposureCue;\n'+shader.fragmentShader.replace(
       '#include <color_fragment>', `
         #include <color_fragment>
         vec2 dxy=eyePos-vec2(sign(eyePos.x)*.414,.011)-gaze;
@@ -248,7 +250,8 @@ function expressions(head,eye,lids,lips,brows){
         vec3 iris=mix(vec3(.16,.048,.029),vec3(.031,.013,.016),smoothstep(-.087,.042,dxy.y));
         vec3 pupil=vec3(.009,.005,.009);
         iris=mix(iris,pupil,smoothstep(.111,.135,d));
-        iris=mix(pupil,iris,smoothstep(.081,.090,d));
+        iris+=vec3(.1,.04,.008)*(1.-smoothstep(.0,.029,abs(d-.103))) * smoothstep(.0,.09,-dxy.y);
+        iris=mix(pupil,iris,smoothstep(.081,.090,d+.009*exposureCue));
         float aa=max(fwidth(d)*.6,.0015);
         diffuseColor.rgb=mix(iris,diffuseColor.rgb,smoothstep(.137-aa,.137+aa,d));
         float dotA=length(dxy-vec2(-.042,.05));
@@ -257,7 +260,29 @@ function expressions(head,eye,lids,lips,brows){
         totalEmissiveRadiance+=vec3(.94,.77,.58)*(1.-smoothstep(.014-aa,.014+aa,dotB));
       `)
   }
-  const arch=targets(brows,[(x,y)=>[0,(x>0?.051:.036)*(1-abs(x)*.6),-.002]])
+  // Apply the miniature's reflected colour on the curved lens itself.
+  // Keep the reflection above the pupils and inside the glass silhouette.
+  const gleam=new THREE.Vector3()
+  lens.material.customProgramCacheKey=()=>'curator-glass'
+  lens.material.onBeforeCompile=shader=>{
+    shader.uniforms.gleam={value:gleam}
+    shader.vertexShader='varying vec2 pane;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\n pane=position.xy;')
+    shader.fragmentShader='varying vec2 pane; uniform vec3 gleam;\n'+shader.fragmentShader.replace(
+      '#include <opaque_fragment>',`
+        float lateral=abs(pane.x)-.47-.31*pane.y;
+        float beam=1.-smoothstep(.01,.085,abs(lateral-gleam.y));
+        float mask=smoothstep(.072,.204,pane.y);
+        float rim=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),3.);
+        outgoingLight+=vec3(1.,.87,.66)*beam*gleam.x*.42;
+        diffuseColor.a+=mask*beam*gleam.x*.23+rim*.09+gleam.z*.015;
+        #include <opaque_fragment>`)
+  }
+  const arch=targets(brows,[
+    x=>[0,(x>0?.051:.036)*(1-abs(x)*.6),-.002],
+    x=>[0,(x<0?.077:-.022)*(.88-.43*abs(x)),.004],
+    x=>[0,.028*(abs(x)-.47)*3,.004]
+  ])
   const mouth=new Surface(head,0x0b0709,12)
   mouth.grid(38,14,(u,v)=>{
     const x=(u*2-1)*.247, a=1-(2*u-1)**2
@@ -276,11 +301,17 @@ function expressions(head,eye,lids,lips,brows){
     const y1=lower?y-.066+.128*k:y+.026+.022*k
     return [x1-x,y1-y,face(x1,y1)-face(x,y)+.007]
   }])
-  return (x,y,left,right,smile)=>{
+  return (x,y,left,right,smile,raise,focus,light,sheen)=>{
     look.set(x,y)
+    exposure.value=light
+    gleam.set(light+.4*raise,sheen,focus)
+    flare.material.opacity=.19+.24*light+.09*raise
+    frame.material.shininess=73+26*light
     irisBlink[0]=lashBlink[0]=left
     irisBlink[1]=lashBlink[1]=right
     arch[0]=smile
+    arch[1]=raise
+    arch[2]=focus
     lipsMove[0]=smile
     mouth.mesh.visible=smile>.09
     grin[0]=1-smile
@@ -531,7 +562,7 @@ function makeBust(scene,low) {
   hairstyle(hair,low)
   wardrobe(neck,cloth,pin)
   for(const layer of [skin,lip,pupil,matte,lids,frame,metal,lens,flare,hair,cloth,neck,pin]) layer.finish()
-  return {bust,head,express:expressions(head,pupil.mesh,lids.mesh,lip.mesh,matte.mesh)}
+  return {bust,head,express:expressions(head,pupil.mesh,lids.mesh,lip.mesh,matte.mesh,lens.mesh,flare.mesh,frame.mesh)}
 }
 
 function lightRig(scene,low) {
@@ -698,12 +729,13 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
   const canvas=renderer.domElement
   canvas.setAttribute('role','button')
   canvas.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight Enter Space Home')
-  canvas.setAttribute('aria-label','杨炜晨的三维肖像，拖动或按左右方向键旋转，点击或按回车互动，按 Home 键复位')
+  canvas.setAttribute('aria-label','杨炜晨的三维肖像，拖动或按左右方向键旋转。回车或空格查看提示，Home 恢复正面。')
   canvas.tabIndex=0
   Object.assign(canvas.style,{display:'block',cursor:'grab',width:'100%',height:'100%',touchAction:'pan-y pinch-zoom',userSelect:'none'})
   const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(24,1,.5,25)
   renderer.shadowMap.enabled=!low
   renderer.shadowMap.type=THREE.VSMShadowMap
+  renderer.shadowMap.autoUpdate=false
   const key=lightRig(scene,low)
   const {bust,head,express}=makeBust(scene,low)
   const glints=makeGlints(scene)
@@ -716,6 +748,9 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
   let smile=0,tilt=0,turn=0,nod=0
   let nextBlink=3.62,blink=2,depth=10.72
   let dirty=true,following=false,reaction=9,level=.5,goal=.5,hover=0,lastLook=-5000
+  let meta={},previous=null,compared=false,front=false,hintAge=9
+  let motion='still',firstLook=0,focus=0,raise=0,sun=.45,shadowAt=-5000
+  let eyeX=0,eyeY=0,headX=0,headY=0,rest=0
   const projected=new THREE.Vector3()
   const cacheSize=low?3:6
   container.appendChild(canvas)
@@ -723,7 +758,8 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
   let yaw=start,target=start,pitch=0,pitchGoal=0,last=0,speed=0,lastDrag=-5000
   let raf=0,active=true,drag=null,destroyed=false,elapsed=0
   // Keep screen resolution and facial animation decisions independent.
-  const quiet=reduced || (low && !full)
+  const quiet=reduced
+  const onDemand=software||(low&&!full)
   function queue(){
     if(active && !document.hidden && !raf && !destroyed) raf=requestAnimationFrame(tick)
   }
@@ -731,16 +767,28 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
     raf=0
     if(!active || document.hidden || destroyed) return
     const dragging=!!drag
-    const performing=age<1.7||wink<1.23||blink<.31||reaction<1.01||abs(goal-level)>.003||(software&&now-lastLook<1500)
+    const performing=age<1.7||wink<1.23||blink<.31||reaction<1.42||hintAge<1.95||abs(goal-level)>.003||
+      (onDemand&&now-lastLook<1800)||rest<.65
     const moving=dirty||performing||dragging||abs(speed)>.002||abs(target-yaw)>.0005||abs(pitchGoal-pitch)>.0005
     const delta=now-last
     if(!quiet && !dirty && delta < (moving ? (low && !dragging ? 30 : 0) : (low ? 62 : 45))){queue();return}
-    const dt=min(.083,delta/1000)
+    const dt=min(.083,max(.001,delta/1000))
     last=now; elapsed+=dt; dirty=false
-    age+=dt; wink+=dt; blink+=dt; reaction+=dt
-    level=mix(level,goal,quiet||following?1:1-exp(-dt*17))
-    const pulse=quiet?0:smooth(reaction/.15)*(1-smooth((reaction-.24)/.54))
-    const dip=quiet?0:sin(clamp(reaction/.46)*tau)*exp(-reaction*5)
+    age+=dt; wink+=dt; blink+=dt; reaction+=dt; hintAge+=dt; rest+=dt
+    const board=name==='go'||name==='chess'||name==='xiangqi'
+    const light=name==='light',solar=meta.kind==='pv',cost=meta.kind==='charge'
+    const precise=board||light||solar||cost||meta.kind==='key'
+    level=mix(level,goal,quiet||following||precise?1:1-exp(-dt*17))
+    // Hint: glance at the visitor, look back to the detail, then settle.
+    // Repeated results leave the board and the expression undisturbed.
+    const compare=motion==='compare'
+    const strength=motion==='discover'?1:compare?.69:motion==='repeat'?.17:0
+    const pulse=quiet?0:strength*smooth(reaction/.15)*(1-smooth((reaction-.24)/.54))
+    const dip=quiet?0:strength*sin(clamp(reaction/.46)*tau)*exp(-reaction*5)
+    const impact=quiet?0:sin(clamp(reaction/.23)*PI)*exp(-reaction*5)
+    const pointing=quiet?0:smooth(hintAge/.18)*(1-smooth((hintAge-.97)/.54))
+    const toVisitor=quiet?0:smooth(hintAge/.18)*(1-smooth((hintAge-.39)/.31))
+    const doubleTake=quiet||!compare?0:bell(reaction-.35,0,.19,1)
     const deltaValue=level-.5
     if(!dragging && !reduced && abs(speed)>.002){
       target+=speed*dt
@@ -750,7 +798,7 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
     yaw=mix(yaw,target,response)
     pitch=mix(pitch,pitchGoal,response)
     const lull=quiet||dragging?0:smooth((now-lastDrag-900)/1200)
-    const idle=lull*smooth((age-.8)/.52)
+    const idle=front||onDemand?0:lull*smooth((age-.8)/.52)
     const show=exhibits.has(name)
     const item=exhibits.get(name)
     const over=show&&item.visible&&pointer.x<-.15&&inPropArea(pointer)
@@ -759,12 +807,44 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
     const drift=quiet?0:elapsed
     const ease=quiet?1:1-exp(-dt*10)
     framing=mix(framing,show?1:0,ease)
-    const cast=show?1:0
+    const cast=show&&!front?1:0
     const faceForward=smooth((cos(yaw)-.28)/.64)
     // Alternate between attending to the visitor and inspecting the exhibit.
-    const lookAway=quiet||over||dragging?0:1-smooth((now-lastLook-580)/700)
-    const attention=following?1:(1-.53*pulse)*(1-.94*lookAway)
-    track=mix(track,cast*faceForward*attention,ease)
+    const lookAway=quiet||over||dragging||front?0:1-smooth((now-lastLook-580)/700)
+    const attention=following?1:(1-(board?.19:.55)*pulse)*(1-.94*lookAway)*(1-.94*toVisitor)
+    const eyeTrack=cast*faceForward*attention
+    track=mix(track,eyeTrack,quiet?1:1-exp(-dt*7.6))
+    // The gaze target is in exhibit space. The pupil saccade leads the
+    // neck motion; physical results, not slider direction, drive the pose.
+    let aimX=.23*deltaValue,aimY=deltaValue
+    if(meta.kind==='go'||name==='go'){
+      let cell=meta.cell??[34,21,42][meta.index]
+      if(cell==null)cell=pointing>.12?34:40
+      aimX=(cell%9-4)*.19
+      aimY=(4-Math.floor(cell/9))*.18
+    }else if(cost){
+      aimX=((meta.index??1)-1)*.84
+      aimY=deltaValue*1.48
+    }else if(solar){
+      aimX=.36
+      aimY=deltaValue*1.51
+    }else if(light){
+      const a=meta.kind==='chaser'?PI*.5-level*7*PI/4:level*5.6
+      aimX=.49*cos(a);aimY=.57*sin(a)
+    }else if(name==='chess'){
+      aimX=.5;aimY=-.41+.21*level
+    }else if(name==='xiangqi'){
+      aimX=meta.index===1?-.59:.45;aimY=.31
+    }else if(name==='book'||name==='paper'){
+      aimX=.95*deltaValue;aimY=.21*sin(level*PI)
+    }else if(name==='key'){
+      aimY=-.64*deltaValue
+    }
+    aimX+=doubleTake*clamp(firstLook-level,-1,1)*.47
+    eyeX=mix(eyeX,aimX,quiet?1:1-exp(-dt*29))
+    eyeY=mix(eyeY,aimY,quiet?1:1-exp(-dt*29))
+    headX=mix(headX,eyeX,quiet?1:1-exp(-dt*7.3))
+    headY=mix(headY,eyeY,quiet?1:1-exp(-dt*7.3))
     if(!dragging&&!quiet&&elapsed>nextBlink){
       nextBlink=elapsed+3.51+.93*sin(elapsed*.83)
       if(!performing)blink=0
@@ -778,48 +858,72 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
       helloPose*.92*bell(age-.51,0,.079,1))
     const left=max(closing,side<0?winkPose:0)
     const right=max(closing,side>0?winkPose:0)
-    smile=mix(smile,max(helloPose,flash,track*.38,pulse*.94,hover*.53),quiet?1:1-exp(-dt*16))
-    turn=mix(turn,(-.33-.045*hover)*track+.064*pointer.x*faceForward*(1-track)+.061*helloPose,ease)
-    tilt=mix(tilt,helloPose*.122+flash*.081*side+.04*track+.053*pulse,ease)
-    nod=mix(nod,greeting+.135*dip-.032*pointer.y*(1-track)+track*(.061-.04*sin(drift*2.13)-.122*deltaValue),quiet?1:1-exp(-dt*27))
-    const gazeSpeed=quiet?1:1-exp(-dt*13)
-    gaze.x=mix(gaze.x,mix(pointer.x*.059,-.069+.021*deltaValue,track),gazeSpeed)
-    gaze.y=mix(gaze.y,mix(pointer.y*.036,-.018+.012*sin(drift*2.13)+.045*deltaValue,track),gazeSpeed)
-    express(gaze.x,gaze.y,left,right,smile)
+    smile=mix(smile,max(helloPose,flash,track*(board?.23:.38),pulse*(cost?.52:.92),hover*.53,toVisitor*.77),quiet?1:1-exp(-dt*16))
+    turn=mix(turn,(-.313-.047*hover+.094*headX)*track+.064*pointer.x*faceForward*(1-track)+.061*helloPose+.19*toVisitor,ease)
+    tilt=mix(tilt,helloPose*.122+flash*.081*side+.04*track+.069*pulse+.113*pointing-.078*doubleTake,ease)
+    nod=mix(nod,greeting+(board?.19:.126)*dip-.032*pointer.y*(1-track)+track*(.061-.028*sin(drift*2.13)-.117*headY),quiet?1:1-exp(-dt*21))
+    const gazeSpeed=quiet?1:1-exp(-dt*29)
+    gaze.x=mix(gaze.x,mix(pointer.x*.059+.041*toVisitor,-.069+.036*eyeX,eyeTrack),gazeSpeed)
+    gaze.y=mix(gaze.y,mix(pointer.y*.036,-.018+.009*sin(drift*2.13)+.056*eyeY,eyeTrack),gazeSpeed)
+    raise=mix(raise,max(pointing,.89*doubleTake,.41*hover),ease)
+    focus=mix(focus,track*(board?.92:following?.71:.13),ease)
+    sun=mix(sun,solar||light||name==='spark'?level:.42+.36*pulse,quiet||solar?1:ease)
+    express(gaze.x,gaze.y,left,right,smile,raise,focus,sun,.25*headX-.108+.38*pointing+.19*doubleTake)
     bust.rotation.set(pitch,yaw,0,'XYZ')
     bust.position.x=.417*framing
     head.rotation.set(nod+idle*.017*sin(elapsed*1.56),turn+idle*.038*sin(elapsed*1.05),
       tilt+idle*.014*sin(elapsed*.94),'YXZ')
-    head.position.set(-.29*tilt,-.036*abs(nod),.24*nod)
+    head.position.set(-.29*tilt,-.036*abs(nod),.24*nod+.064*pointing+.038*doubleTake)
     camera.position.z=depth+framing*max(.34,11.16/camera.aspect-depth)
     camera.lookAt(0,-.28,0)
     // The object remains in world space while the visitor turns the character.
     spill.intensity=0
     for(const [id,item] of exhibits){
       const chosen=name===id
+      // Retain the outgoing pose. Applying the next scene's data here
+      // would move its chess piece or flip a page during the handoff.
+      if(!chosen){
+        if(!item.visible)continue
+        const scale=quiet?0:item.scale.x*exp(-dt*17)
+        item.visible=scale>.01
+        item.scale.setScalar(max(.001,scale))
+        item.position.y+=dt*.92
+        item.position.z-=dt*1.51
+        item.rotation.y-=dt*3.4
+        continue
+      }
       const t=quiet?1:max(0,age-swapDelay)
-      const bounce=1-exp(-9.4*t)*cos(t*10.3)
-      // Let the previous miniature clear the sightline before the next enters.
-      const k=chosen?(quiet?1:bounce):quiet?0:item.scale.x*exp(-dt*19)
+      const k=quiet?1:1-exp(-10.5*t)*cos(t*10.2)
       item.visible=k>.008
       if(!item.visible){item.scale.setScalar(.001);continue}
-      const lift=chosen?hover*.042+.041*pulse:0
-      item.scale.setScalar(k*(1+lift))
+      const lift=hover*.035+.036*pulse+.033*pointing
+      const grow=id==='snow'?.79+.23*level:1
+      item.scale.setScalar(k*(1+lift)*grow)
       const cycle=drift*2.13
-      const offset=chosen?-.31:.275
-      item.position.set(-1.471+.026*cos(cycle*.5),-.264+.077*sin(cycle)+offset*(1-k)+deltaValue*.32+dip*.12,.76)
+      const fixed=board||cost||light||solar
+      const elevation=fixed?0:name==='key'?-.157*deltaValue:.246*deltaValue
+      item.position.set(-1.471+.023*cos(cycle*.5)-.077*(1-k),
+        -.264+(fixed?.023:.067)*sin(cycle)-.31*(1-k)+elevation+(board?.046*impact:.101*dip),
+        .76-.65*(1-k)+pointing*.11)
       const sparkle=id==='spark'
-      const roll=id==='key'&&chosen&&!quiet?tau*smooth((t-.046)/.803):0
+      const roll=id==='key'&&!quiet?.77*(1-smooth(t/.51)):0
       item.rotation.set(
         sparkle?.026+.072*cos(cycle*.68):.196+.155*cos(cycle*.68),
-        (sparkle?.154+.162*sin(cycle*.76):.179+.398*sin(cycle*.76))+(chosen?(1-k)*1.21:0)+roll,
+        (sparkle?.154+.162*sin(cycle*.76):.179+.313*sin(cycle*.76))+(1-k)*1.21+roll,
         id==='snow'?drift*.57:id==='key'?-.21+.145*sin(cycle):.103*sin(cycle))
       if(item.userData.update){
         const lean=id==='pen'?-.68:id==='orb'?.41:id==='book'?.09:id==='xiangqi'?-.062:0
-        item.rotation.set(.127+.11*cos(cycle*.56)+.17*deltaValue,
-          .146+.212*sin(cycle*.73)+.47*deltaValue+(chosen?(1-k)*.92:0),
-          lean+.083*sin(cycle*.82)+deltaValue*(id==='paper'?.92:.31)-.092*dip)
-        item.userData.update(level,dip,drift)
+        if(fixed){
+          const rebound=id==='xiangqi'?.29*impact:id==='chess'?-.12*impact:.053*dip
+          const glide=.057*sin(cycle*.72)
+          item.rotation.set((id==='chess'?.38:.104)+glide+rebound,
+            .123+glide+(1-k)*.9+rebound,lean+.039*sin(cycle*.82)-rebound*.56)
+        }else{
+          item.rotation.set(.127+.11*cos(cycle*.56)+.17*deltaValue,
+            .146+.212*sin(cycle*.73)+.47*deltaValue+(1-k)*.92,
+            lean+.083*sin(cycle*.82)+deltaValue*(id==='paper'?.92:.31)-.092*dip)
+        }
+        item.userData.update(level,board?impact:dip,drift,meta)
       }else if(id==='key'){
         item.rotation.x+=deltaValue*.42
         item.position.y-=dip*.191
@@ -830,20 +934,24 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
         item.rotation.z+=level*PI
         item.rotation.y+=deltaValue*.33
       }
-      if(chosen){
-        spill.position.copy(item.position)
-        spill.position.x+=.12
-        spill.position.z+=.25
-        spill.color.setHex(item.userData.hue||(id==='snow'?0x7acfff:id==='spark'?0xffba44:0xff7a32))
-        spill.intensity=k*(1+.42*pulse+.12*hover)*(sparkle?.92+level*1.17+.23*sin(cycle*1.6):id==='snow'?1.1:.55)
-      }
+      spill.position.copy(item.position)
+      spill.position.x+=.12
+      spill.position.z+=.25
+      spill.color.setHex(solar?0xffc878:item.userData.hue||(id==='snow'?0x7acfff:id==='spark'?0xffba44:0xff7a32))
+      if(light)spill.color.setHSL(.52+.35*level,.88,.65)
+      const power=sparkle?.92+level*1.17+.23*sin(cycle*1.6):solar||light?.19+level*1.48:id==='snow'?1.1:.55
+      spill.intensity=k*(1+.42*pulse+.12*hover)*power
     }
-    const twinkle=min(wink,reaction,hello?age:30)
+    const twinkle=min(wink,motion==='discover'&&!board&&!cost?reaction:30,hello?age:30)
     glints(show?-1.38:1.32,show?.31:.502,quiet?-1:twinkle)
+    if(!low&&(quiet||dragging||now-shadowAt>(moving?42:155))){
+      renderer.shadowMap.needsUpdate=true
+      shadowAt=now
+    }
     renderer.render(scene,camera)
     const settling=abs(target-yaw)>.0005||abs(pitchGoal-pitch)>.0005||abs(speed)>.002
     // Software rasterizers finish each gesture, then wait for fresh input.
-    if((!quiet && (!software || performing)) || (!reduced && !dragging && settling)) queue()
+    if(!quiet&&(!onDemand||performing||!dragging&&settling))queue()
   }
   function measure() {
     const w=container.clientWidth,h=container.clientHeight
@@ -885,7 +993,7 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
       return
     }
     if(drag || e.button!==0) return
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,yaw,pitch,moved:false}
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,start:e.timeStamp,yaw,pitch,moved:false}
     pointer.set(0,0)
     lastLook=-5000
     if(e.pointerType==='mouse')canvas.setPointerCapture(e.pointerId)
@@ -912,6 +1020,7 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
       }
       canvas.setPointerCapture(e.pointerId)
       drag.moved=true
+      front=false
       canvas.style.cursor='grabbing'
     }
     const scale=tau/max(280,canvas.clientWidth*1.12)
@@ -925,7 +1034,7 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
   }
   function up(e){
     if(e.pointerId!==drag?.id) return
-    const tap=!drag.cancelled&&!drag.moved&&e.type==='pointerup'&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6
+    const tap=!drag.cancelled&&!drag.moved&&e.type==='pointerup'&&e.timeStamp-drag.start<600&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6
     if(drag.cancelled||e.timeStamp-drag.t>90||e.type!=='pointerup')speed=0
     drag=null
     canvas.style.cursor='grab'
@@ -935,19 +1044,19 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
   }
   function activate(direction=1,part='character'){
     side=direction
-    const action=onProp||onActivate
-    if(typeof action==='function')action(name,part)
-    else if(exhibits.has(name))react(level,false)
-    else cue('hello')
-    if(part==='character')wink=0
-    else reaction=0
-    dirty=true
-    queue()
+    if(part==='character'){
+      if(typeof onActivate==='function')onActivate(name,part)
+      else hint()
+    }else{
+      const advance=onProp||onActivate
+      if(typeof advance==='function')advance(name,part)
+      else react(level,false,meta)
+    }
   }
   function tapAt(e){
     const point=locationOf(e),item=exhibits.get(name)
     pick.setFromCamera(point,camera)
-    if(item?.visible&&(inPropArea(point)||pick.intersectObject(item,true).length)){
+    if(item?.visible&&(inPropArea(point)||pick.intersectObject(item,true).some(h=>h.object.visible&&h.object.parent.visible))){
       activate(-1,'prop')
       return
     }
@@ -957,19 +1066,55 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
   function leave(){
     pointer.set(0,0)
     lastLook=-5000
+    rest=0
     dirty=true
     if(!quiet)queue()
   }
-  function react(value,progress=false){
+  function hint(show=true){
+    if(destroyed)return
+    front=false
+    hintAge=show?0:9
+    wink=show&&name!=='go'&&name!=='chess'&&name!=='xiangqi'?0:30
+    if(show){
+      lastLook=-5000
+      pointer.set(0,0)
+    }
+    rest=0;dirty=true
+    queue()
+  }
+  function react(value,progress=false,data={}){
     if(destroyed||!Number.isFinite(value))return
+    const {initial=false,cancelled=false}=data
+    const prior=previous
     goal=clamp(value)
-    following=!!progress
-    reaction=following?9:0
+    meta=data
+    following=!!progress&&!initial&&!cancelled
+    if(!initial&&!cancelled)front=false
+    hintAge=9
+    lastLook=-5000
+    pointer.set(0,0)
+    if(initial||cancelled){
+      level=goal
+      reaction=9
+      motion='still'
+      if(initial)compared=false
+    }else if(following){
+      reaction=9;motion='track'
+    }else{
+      const same=prior&&abs(goal-prior.value)<.001&&prior.index===data.index&&prior.cell===data.cell
+      firstLook=prior?.value??level
+      motion=same?'repeat':compared?'compare':'discover'
+      if(!same)compared=true
+      reaction=0
+    }
+    if(!following)previous={value:goal,index:data.index,cell:data.cell}
+    rest=0
     dirty=true
     queue()
   }
   function rotate(delta){
     if(!Number.isFinite(delta))return
+    if(delta!==0)front=false
     speed=0
     target+=delta
     lastDrag=performance.now()
@@ -977,6 +1122,8 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
   }
   function cue(next){
     if(destroyed||(!props.has(next)&&next!=='hello'&&next!=='reset'))return
+    if(next==='reset'){name='reset';age=0;swapDelay=0;meta={};previous=null;home();return}
+    const same=next===name&&props.has(next)
     if(props.has(next)){
       const item=exhibits.get(next)||exhibit(next)
       if(!exhibits.has(next)){
@@ -996,23 +1143,40 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
     drag=null
     speed=0
     level=goal=.5
+    meta={};previous=null;compared=false;front=false
+    motion='still';hintAge=9;rest=0
     following=false
     wink=blink=reaction=30
     hover=0
     canvas.style.cursor='grab'
     swapDelay=props.has(next)&&next!==name&&props.has(name)?.143:0
     name=next
-    age=0
+    if(!same)age=0
     pointer.set(0,0)
     lastLook=-5000
     dirty=true
     // Take the shortest path to the new presentation angle after a long drag.
-    const direction=next==='reset'?0:next==='hello'?-.089:start
+    const direction=next==='hello'?-.089:start
     target=yaw+Math.atan2(sin(direction-yaw),cos(direction-yaw))
     pitchGoal=0
     rotate(0)
   }
-  function reset(){cue('reset');onReset?.()}
+  // The camera and experiment have separate lifetimes. Home changes only
+  // the pose, so the same selected piece and result remain in the scene.
+  function home(){
+    if(drag&&canvas.hasPointerCapture(drag.id))canvas.releasePointerCapture(drag.id)
+    drag=null;speed=0;front=true
+    target=yaw+Math.atan2(-sin(yaw),cos(yaw))
+    pitchGoal=0
+    pointer.set(0,0);lastLook=-5000
+    hover=0;rest=0;dirty=true
+    wink=blink=reaction=hintAge=30
+    motion='still';following=false
+    if(name==='hello'){name='reset';age=0}
+    canvas.style.cursor='grab'
+    queue()
+  }
+  function reset(){home();onReset?.()}
   function keydown(e){
     if(e.key==='Enter'||e.key===' '){if(!e.repeat)activate()}
     else if(e.key==='ArrowLeft') rotate(-PI/6)
@@ -1037,5 +1201,5 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
     renderer.dispose()
     canvas.remove()
   }
-  return {rotate,reset,dispose,cue,react}
+  return {rotate,reset,dispose,cue,hint,react}
 }

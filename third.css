@@ -9,7 +9,7 @@
 .pitch #intro{max-width:30em;line-height:1.78;text-wrap:pretty;overflow-wrap:anywhere}
 .thumbnails{min-width:0;overflow:auto;scrollbar-width:none;justify-content:flex-start;scroll-padding-inline:6px;overscroll-behavior-inline:contain;--thumb-gap:clamp(10px,1.3vw,27px);gap:var(--thumb-gap);padding:10px 6px}
 .thumbnails::-webkit-scrollbar{display:none}
-.bottom .counter strong:after{content:' / 116'}
+.bottom .counter strong:after{content:' / ' attr(data-total)}
 @media(min-width:751px){
  .bottom .thumb{flex:0 0 calc((100% - var(--thumb-gap)*5)/6);width:auto;min-width:0;grid-template-columns:auto minmax(0,1fr)}
  .bottom .thumb img{height:auto;min-width:0}
