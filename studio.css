@@ -98,6 +98,22 @@ html:not(.simple) #top .thumbnails{opacity:calc(1 - var(--passing,0)*.55)}
 #contextDemo{margin-top:12px}
 .lesson{margin:18px 0;border-block:1px solid #d4caba;padding:15px 0;display:flex;align-items:center;gap:16px}
 .lesson p{font:650 clamp(17px,1.42vw,22px)/1.6 var(--book);margin:0}
+.lesson p span{display:inline-block}
+.bio .lesson p{flex:1}
+.bio .lesson{justify-content:space-between}
+.bio .career{font:600 clamp(13px,1.1vw,16px)/1.6 var(--sans);color:#963813;margin:6px 0 4px}
+.bio .study{display:inline-block;white-space:nowrap}
+.bio .study:before{content:" · ";white-space:pre}
+@media(max-width:1200px){
+ .bio .study{display:block}
+ .bio .study:before{content:none}
+}
+@media(max-width:375px){
+ .bio .career{font-size:12px}
+ .bio .identity{gap:8px}
+ .bio .identity img{width:54px}
+ .bio .study{white-space:normal}
+}
 .lesson button{font:540 12px/1.6 var(--sans);color:#9f3309;white-space:nowrap}
 #lesson svg{width:124px;height:49px;overflow:visible;stroke:#6d5842;stroke-width:1.8}
 .breaker{transform-origin:72px 6px;transform:rotate(-31deg);transition:transform .18s ease-out}
