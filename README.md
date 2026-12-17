@@ -26,13 +26,21 @@
 
 [完整索引画面](docs/index.png) · [手机首页](docs/mobile.png) · [手机交互](docs/phone-guide.png) · [电气实训台](docs/pv-mobile.png) · [荣誉展架](docs/honors.png)
 
+## 掌上试飞
+
+[进入「关于我」](https://yangwei251003.github.io/weichen-in-focus/?motion=full&edition=4.4#about)，点一下手中的四旋翼。拖动「调速」滑杆，把速度从 0.5× 提至 2×，观察桨尖的轨迹、手指的舒展和目光的移动。打开右上角的声音开关，可以听见电机升调和旋翼带动的风声。点「降落」，再用电路的「单步」观察桨叶转过的角度。
+
+![人物、四旋翼与驱动电路联动](docs/portrait.png)
+
+飞机与手臂、手掌共用同一个三维场景。可以左右拖动或按方向键观察，Home 回正，焦点在画布上时按空格起降。进入作品导览后，人物会拿起对应道具。退出导览即可继续试飞。
+
 ## 无刷电机的六步换相
 
-进入[关于我](https://yangwei251003.github.io/weichen-in-focus/?motion=full&edition=4.3#about)，在电机旁点「波形」，选择 01 到 06 中的任意位置。朱红线表示电源送出电流的路径，青绿色标出回流，灰色为未导通的支路。点电路可以单步推进。反转时先交换流入与流出的相，再按相反顺序换相。初次进入自动演示一轮，减少动效时从静止画面开始。
+在电机旁点「波形」，选择 01 到 06 中的任意位置。朱红线表示电源送出电流的路径，青绿色标出回流，灰色为未导通的支路。点电路可以单步推进。反转时先交换流入与流出的相，再按相反顺序换相。初次进入自动演示一轮，减少动效时从静止画面开始。
 
 ![电机剖面与三相开关状态](docs/motor.png)
 
-本图按一对极的理想电机绘制，参考 [Microchip 六步换相说明](https://developerhelp.microchip.com/xwiki/bin/view/applications/motors/control-algorithms/bldc/timed/)。波形表示桥臂的逻辑状态，速度倍率只控制演示节奏。未模拟开关死区、PWM 细节或机械负载。所有图形和动画均由本站代码生成。
+本图按一对极的理想电机绘制，参考 [Microchip 六步换相说明](https://developerhelp.microchip.com/xwiki/bin/view/applications/motors/control-algorithms/bldc/timed/)。波形表示桥臂的逻辑状态，速度倍率控制演示节奏。旋翼的转速、反转、手上起降及声音为可视化演绎，不对应实机转速或飞行操作。未模拟开关死区、PWM 细节或机械负载。所有图形和动画均由本站代码生成。
 
 ## 性能、声音与操作
 
@@ -52,7 +60,7 @@ npm run preview -- --port 5271
 main 保存源代码及公开展示资源。gh-pages 仅含 dist 构建输出及 .nojekyll。
 
 - projects.js、extra.js、catalog.js 维护作品。scenes.js 提供按仓库名关联的主题与互动，experiments.js 实现站内实验，print.js 绘制无界面作品的封面，foley.js 和 audio-palettes.js 负责声音。
-- portrait.js 与 portrait-props.js 控制模型、17 种道具、灯光、旋转及资源回收。tools/keyboard.py 是 Blender 5.2 建模脚本。网页预置键盘渲染图，无需重建。
+- portrait.js 与 portrait-props.js 控制模型、17 种道具、灯光、旋转及资源回收。aircraft.js 构建掌上四旋翼及手臂。flight.js 接收 motor.js 的演示状态，协调动作与音效。tools/keyboard.py 是 Blender 5.2 建模脚本。网页预置键盘渲染图，无需重建。
 - 在安装了 Python Playwright 与 Chromium 的环境中，从测试输出目录分别运行以下脚本。参数为站点根地址。
 
 ```sh
@@ -63,6 +71,7 @@ python <项目目录>/tools/drag.py http://127.0.0.1:5271/
 python <项目目录>/tools/touch.py http://127.0.0.1:5271/
 python <项目目录>/tools/first_frame.py http://127.0.0.1:5271/
 python <项目目录>/tools/motor.py http://127.0.0.1:5271/
+python <项目目录>/tools/flight.py http://127.0.0.1:5271/
 ```
 
 分别覆盖全量项目与证书、鼠标和模拟触屏浏览、多种屏幕尺寸及动效偏好、图像缩放拖动及位置恢复、触控取消和声音模式、高清资源不可用时的首屏显示。

@@ -1,3 +1,4 @@
+import {rigAircraft} from './aircraft.js'
 import * as THREE from 'three'
 import { makeMiniature, miniatureNames } from './portrait-props.js'
 
@@ -720,7 +721,7 @@ function makeGlints(scene){
 
 // Drag sideways on touchscreens; vertical gestures are reserved for scrolling.
 // The caller controls the lifetime and can rotate the bust by an angle in radians.
-export function createPortrait(container,{reduced=false,full=false,onActivate,onProp,onReset}={}) {
+export function createPortrait(container,{reduced=false,full=false,onActivate,onProp,onReset,onAircraft}={}) {
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'})
   const gl=renderer.getContext()
   const debug=gl.getExtension('WEBGL_debug_renderer_info')
@@ -739,6 +740,26 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
   const key=lightRig(scene,low)
   const {bust,head,express}=makeBust(scene,low)
   const glints=makeGlints(scene)
+  let aircraft=null,flight=null
+  const defaultLabel=canvas.getAttribute('aria-label')
+  function setFlight(data){
+    if(destroyed)return
+    const enter=!!data&&!flight
+    if(enter){
+      if(!aircraft)aircraft=rigAircraft(bust,Surface,low)
+      for(const item of exhibits.values())item.visible=false
+      cue('reset')
+      target=yaw+Math.atan2(sin(-.175-yaw),cos(-.175-yaw))
+      if(!last)yaw=target
+      front=false
+      canvas.setAttribute('aria-label','杨炜晨与四旋翼无人机。拖动或用方向键旋转，点无人机或按空格控制起降，Home 回到正面。')
+    }
+    if(!data)canvas.setAttribute('aria-label',defaultLabel)
+    flight=data
+    if(aircraft)aircraft.assembly.visible=!!flight
+    if(enter||!flight)dirty=true
+    queue()
+  }
   const spill=new THREE.PointLight(0xff9f29,0,3,1)
   scene.add(spill)
   const exhibits=new Map()
@@ -769,7 +790,7 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
     const dragging=!!drag
     const performing=age<1.7||wink<1.23||blink<.31||reaction<1.42||hintAge<1.95||abs(goal-level)>.003||
       (onDemand&&now-lastLook<1800)||rest<.65
-    const moving=dirty||performing||dragging||abs(speed)>.002||abs(target-yaw)>.0005||abs(pitchGoal-pitch)>.0005
+    const moving=!!flight?.moving||dirty||performing||dragging||abs(speed)>.002||abs(target-yaw)>.0005||abs(pitchGoal-pitch)>.0005
     const delta=now-last
     if(!quiet && !dirty && delta < (moving ? (low && !dragging ? 30 : 0) : (low ? 62 : 45))){queue();return}
     const dt=min(.083,max(.001,delta/1000))
@@ -801,7 +822,7 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
     const idle=front||onDemand?0:lull*smooth((age-.8)/.52)
     const show=exhibits.has(name)
     const item=exhibits.get(name)
-    const over=show&&item.visible&&pointer.x<-.15&&inPropArea(pointer)
+    const over=flight?inPropArea(pointer):show&&item.visible&&pointer.x<-.15&&inPropArea(pointer)
     hover=mix(hover,over?1:0,quiet?1:1-exp(-dt*16))
     if(!dragging)canvas.style.cursor=over?'pointer':'grab'
     const drift=quiet?0:elapsed
@@ -842,12 +863,12 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
     }
     aimX+=doubleTake*clamp(firstLook-level,-1,1)*.47
     eyeX=mix(eyeX,aimX,quiet?1:1-exp(-dt*29))
-    eyeY=mix(eyeY,aimY,quiet?1:1-exp(-dt*29))
+    if(!flight)eyeY=mix(eyeY,aimY,quiet?1:1-exp(-dt*29))
     headX=mix(headX,eyeX,quiet?1:1-exp(-dt*7.3))
     headY=mix(headY,eyeY,quiet?1:1-exp(-dt*7.3))
     if(!dragging&&!quiet&&elapsed>nextBlink){
       nextBlink=elapsed+3.51+.93*sin(elapsed*.83)
-      if(!performing)blink=0
+      if(!performing||flight)blink=0
     }
     const hello=name==='hello'
     const helloPose=hello?(quiet?.68:smooth(age/.24)*(1-smooth((age-1.22)/.46))):0
@@ -858,24 +879,51 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
       helloPose*.92*bell(age-.51,0,.079,1))
     const left=max(closing,side<0?winkPose:0)
     const right=max(closing,side>0?winkPose:0)
-    smile=mix(smile,max(helloPose,flash,track*(board?.23:.38),pulse*(cost?.52:.92),hover*.53,toVisitor*.77),quiet?1:1-exp(-dt*16))
-    turn=mix(turn,(-.313-.047*hover+.094*headX)*track+.064*pointer.x*faceForward*(1-track)+.061*helloPose+.19*toVisitor,ease)
-    tilt=mix(tilt,helloPose*.122+flash*.081*side+.04*track+.069*pulse+.113*pointing-.078*doubleTake,ease)
-    nod=mix(nod,greeting+(board?.19:.126)*dip-.032*pointer.y*(1-track)+track*(.061-.028*sin(drift*2.13)-.117*headY),quiet?1:1-exp(-dt*21))
     const gazeSpeed=quiet?1:1-exp(-dt*29)
-    gaze.x=mix(gaze.x,mix(pointer.x*.059+.041*toVisitor,-.069+.036*eyeX,eyeTrack),gazeSpeed)
-    gaze.y=mix(gaze.y,mix(pointer.y*.036,-.018+.009*sin(drift*2.13)+.056*eyeY,eyeTrack),gazeSpeed)
-    raise=mix(raise,max(pointing,.89*doubleTake,.41*hover),ease)
-    focus=mix(focus,track*(board?.92:following?.71:.13),ease)
-    sun=mix(sun,solar||light||name==='spark'?level:.42+.36*pulse,quiet||solar?1:ease)
-    express(gaze.x,gaze.y,left,right,smile,raise,focus,sun,.25*headX-.108+.38*pointing+.19*doubleTake)
+    if(!flight){
+      smile=mix(smile,max(helloPose,flash,track*(board?.23:.38),pulse*(cost?.52:.92),hover*.53,toVisitor*.77),quiet?1:1-exp(-dt*16))
+      turn=mix(turn,(-.313-.047*hover+.094*headX)*track+.064*pointer.x*faceForward*(1-track)+.061*helloPose+.19*toVisitor,ease)
+      tilt=mix(tilt,helloPose*.122+flash*.081*side+.04*track+.069*pulse+.113*pointing-.078*doubleTake,ease)
+      nod=mix(nod,greeting+(board?.19:.126)*dip-.032*pointer.y*(1-track)+track*(.061-.028*sin(drift*2.13)-.117*headY),quiet?1:1-exp(-dt*21))
+      gaze.x=mix(gaze.x,mix(pointer.x*.059+.041*toVisitor,-.069+.036*eyeX,eyeTrack),gazeSpeed)
+      gaze.y=mix(gaze.y,mix(pointer.y*.036,-.018+.009*sin(drift*2.13)+.056*eyeY,eyeTrack),gazeSpeed)
+      raise=mix(raise,max(pointing,.89*doubleTake,.41*hover),ease)
+      focus=mix(focus,track*(board?.92:following?.71:.13),ease)
+      sun=mix(sun,solar||light||name==='spark'?level:.42+.36*pulse,quiet||solar?1:ease)
+    }else{
+      const {lift,power,impulse,attention,dir,time}=flight
+      const chase=dragging?.55:1-.82*toVisitor
+      const lean=quiet?0:impulse
+      const watch=.22+.78*chase
+      const aim=-.66+.94*lift
+      // The pupils saccade first, then the face and finally the shoulders.
+      eyeY=mix(eyeY,aim,quiet?1:1-exp(-dt*19))
+      gaze.x=mix(gaze.x,-.078*chase+.016*dir*lean,gazeSpeed)
+      gaze.y=mix(gaze.y,(-.032+.062*eyeY)*watch,gazeSpeed)
+      const follow=quiet?1:1-exp(-dt*6)
+      turn=mix(turn,-.58*chase+.13*lean*dir,follow)
+      tilt=mix(tilt,.095+.12*lift-.12*lean,follow)
+      nod=mix(nod,.305-.397*lift-.155*lean+.025*sin(time*2.1),follow)
+      smile=mix(smile,min(1,.16+.7*lift+.32*attention),quiet?1:1-exp(-dt*13))
+      raise=mix(raise,min(1,.36*power+.69*attention),ease)
+      focus=mix(focus,(1-lift)*.65+.25*attention,ease)
+      sun=.32+power*.54
+    }
+    express(gaze.x,gaze.y,left,right,smile,raise,focus,sun,flight?flight.power*.33:.25*headX-.108+.38*pointing+.19*doubleTake)
     bust.rotation.set(pitch,yaw,0,'XYZ')
-    bust.position.x=.417*framing
+    bust.position.x=flight?(1.22+.13*flight.lift)*cos(yaw)-.58*sin(yaw):.417*framing
     head.rotation.set(nod+idle*.017*sin(elapsed*1.56),turn+idle*.038*sin(elapsed*1.05),
       tilt+idle*.014*sin(elapsed*.94),'YXZ')
     head.position.set(-.29*tilt,-.036*abs(nod),.24*nod+.064*pointing+.038*doubleTake)
-    camera.position.z=depth+framing*max(.34,11.16/camera.aspect-depth)
-    camera.lookAt(0,-.28,0)
+    if(flight){
+      const sideView=abs(sin(yaw))
+      camera.position.set(0,1.21,max(11.84+1.15*sideView+abs(pitch)*2.6,14.46/camera.aspect))
+      camera.lookAt(0,-.29,0)
+    }else{
+      camera.position.y=.05
+      camera.position.z=depth+framing*max(.34,11.16/camera.aspect-depth)
+      camera.lookAt(0,-.28,0)
+    }
     // The object remains in world space while the visitor turns the character.
     spill.intensity=0
     for(const [id,item] of exhibits){
@@ -942,9 +990,21 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
       const power=sparkle?.92+level*1.17+.23*sin(cycle*1.6):solar||light?.19+level*1.48:id==='snow'?1.1:.55
       spill.intensity=k*(1+.42*pulse+.12*hover)*power
     }
+    if(flight){
+      const emitter=aircraft.update(flight,quiet)
+      spill.position.copy(emitter)
+      spill.position.y+=.12
+      spill.position.z+=.12
+      spill.color.setHex(flight.dir>0?0xffbb73:0x7bdeff)
+      spill.intensity=.035+.14*flight.power
+    }
     const twinkle=min(wink,motion==='discover'&&!board&&!cost?reaction:30,hello?age:30)
     glints(show?-1.38:1.32,show?.31:.502,quiet?-1:twinkle)
     if(!low&&(quiet||dragging||now-shadowAt>(moving?42:155))){
+      if(key.shadow.camera.left!==(flight?-4.3:-2.1)){
+        Object.assign(key.shadow.camera,{left:flight?-4.3:-2.1,right:flight?4.3:2.1})
+        key.shadow.camera.updateProjectionMatrix()
+      }
       renderer.shadowMap.needsUpdate=true
       shadowAt=now
     }
@@ -956,7 +1016,7 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
   function measure() {
     const w=container.clientWidth,h=container.clientHeight
     if(!w || !h) return
-    renderer.setPixelRatio(min(window.devicePixelRatio||1,software?Math.min(1,440/max(w,h)):low?1.25:2,1400/max(w,h)))
+    renderer.setPixelRatio(min(window.devicePixelRatio||1,software?Math.min(1,594/max(w,h)):low?1.25:2,1400/max(w,h)))
     renderer.setSize(w,h,false)
     camera.aspect=w/h
     depth=max(10.72,9.02/camera.aspect)
@@ -978,6 +1038,11 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
     return new THREE.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height)
   }
   function inPropArea(pt){
+    if(flight){
+      projected.set(0,.38,0)
+      aircraft.craft.localToWorld(projected).project(camera)
+      return Math.hypot((pt.x-projected.x)*canvas.clientWidth,(pt.y-projected.y)*canvas.clientHeight*1.6)<canvas.clientHeight*.36
+    }
     const item=exhibits.get(name)
     if(!item?.visible)return false
     // Provide a forgiving hit target even inside the holes of a snowflake.
@@ -1056,6 +1121,11 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
   function tapAt(e){
     const point=locationOf(e),item=exhibits.get(name)
     pick.setFromCamera(point,camera)
+    if(flight){
+      if(pick.intersectObject(aircraft.craft,true).length||inPropArea(point)){onAircraft?.();return}
+      if(pick.intersectObject(bust,true).length)hint()
+      return
+    }
     if(item?.visible&&(inPropArea(point)||pick.intersectObject(item,true).some(h=>h.object.visible&&h.object.parent.visible))){
       activate(-1,'prop')
       return
@@ -1121,6 +1191,7 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
     queue()
   }
   function cue(next){
+    if(flight)setFlight(null)
     if(destroyed||(!props.has(next)&&next!=='hello'&&next!=='reset'))return
     if(next==='reset'){name='reset';age=0;swapDelay=0;meta={};previous=null;home();return}
     const same=next===name&&props.has(next)
@@ -1166,7 +1237,7 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
   function home(){
     if(drag&&canvas.hasPointerCapture(drag.id))canvas.releasePointerCapture(drag.id)
     drag=null;speed=0;front=true
-    target=yaw+Math.atan2(-sin(yaw),cos(yaw))
+    target=yaw+Math.atan2(sin((flight?-.175:0)-yaw),cos((flight?-.175:0)-yaw))
     pitchGoal=0
     pointer.set(0,0);lastLook=-5000
     hover=0;rest=0;dirty=true
@@ -1178,7 +1249,7 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
   }
   function reset(){home();onReset?.()}
   function keydown(e){
-    if(e.key==='Enter'||e.key===' '){if(!e.repeat)activate()}
+    if(e.key==='Enter'||e.key===' '){if(!e.repeat)flight?onAircraft?.():activate()}
     else if(e.key==='ArrowLeft') rotate(-PI/6)
     else if(e.key==='ArrowRight') rotate(PI/6)
     else if(e.key==='Home') reset()
@@ -1201,5 +1272,5 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
     renderer.dispose()
     canvas.remove()
   }
-  return {rotate,reset,dispose,cue,hint,react}
+  return {rotate,reset,dispose,cue,hint,react,setFlight}
 }

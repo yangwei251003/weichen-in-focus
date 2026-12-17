@@ -96,7 +96,7 @@ function diagram(){
   </svg>`
 }
 
-export function mountDrive(root,{tone,simple,onRun}){
+export function mountDrive(root,{tone,simple,onSignal}){
   const get=s=>root.querySelector(s)
   root.innerHTML=`<div class="motorLabel"><strong>无刷电机 · 六步换相</strong><button class="scopeSwitch" aria-expanded="false" aria-controls="escTiming" title="显示或隐藏三相开关状态">${icon('M2 17H6V7H12V17H18V7H22')}波形</button><output aria-live="off"></output></div>
     <button class="diagramTap" aria-label="点按电路，暂停并演示下一步" title="点按电路，单步换相">${diagram()}</button>
@@ -113,7 +113,9 @@ export function mountDrive(root,{tone,simple,onRun}){
   const teeth=root.querySelectorAll('.tooth')
   const steps=[...root.querySelectorAll('.phaseSteps button')]
   const rotor=get('.motorRotor')
-  const rates=[.5,1,2]
+  const home=document.getElementById("homeBase")
+  let onBench=false,onStage=false,mechanical=0
+  const signal=()=>onSignal({playing,visible,preview,rate,dir,step:index,mechanical})
   let index=-1,dir=1,position=.5,rate=1,visible=false,playing=false,preview=true,remaining=6
   let raf=0,last=0,begin=0,stop=0,tween=0
   const chartBox=get('.driveChart'),scope=get('.scopeSwitch'),sweep=get('.sweep')
@@ -149,8 +151,9 @@ export function mountDrive(root,{tone,simple,onRun}){
     phase(Math.floor(position+1e-6))
     const angle=simple()?Math.floor(position)+.5:position
     // The field leads the two-pole rotor by 60–120 degrees in the selected direction.
-    const mechanical=mod(angle+(dir<0?3:0))*60-150
+    mechanical=mod(angle+(dir<0?3:0))*60-150
     rotor.setAttribute('transform','rotate('+mechanical.toFixed(3)+')')
+    signal()
     if(!chartBox.hidden)sweep.setAttribute('transform','translate('+(25+mod(angle)*80)+' 0)')
   }
   function labels(){
@@ -159,11 +162,12 @@ export function mountDrive(root,{tone,simple,onRun}){
     reverse.setAttribute('aria-label',dir===1?'当前正转，切换为反转':'当前反转，切换为正转')
     reverse.innerHTML=icon('M20 10A8 8 0 1 0 18 17M15 10H20V5')+(dir===1?'正转':'反转')
     reverse.classList.toggle('backwards',dir<0)
-    speed.textContent=rates[rate]+'×'
-    speed.setAttribute('aria-label','当前演示速度 '+rates[rate]+' 倍，点击切换')
+    speed.textContent=rate+'×'
+    speed.setAttribute('aria-label','当前演示速度 '+rate+' 倍，点击切换')
     speed.title='切换演示速度'
-    root.style.setProperty('--flowTime',.6/rates[rate]+'s')
+    root.style.setProperty('--flowTime',.6/rate+'s')
     root.dataset.playing=String(playing)
+    if(index>=0)signal()
   }
   function frame(t){
     raf=0
@@ -172,7 +176,7 @@ export function mountDrive(root,{tone,simple,onRun}){
     const dt=last?Math.min(80,t-last):0
     last=t
     if(playing){
-      const delta=dt*rates[rate]/790
+      const delta=dt*rate/790
       position+=dir*(preview?Math.min(remaining,delta):delta)
       if(preview&&(remaining-=delta)<=0){playing=false;preview=false;labels()}
     }else if(tween){
@@ -206,7 +210,7 @@ export function mountDrive(root,{tone,simple,onRun}){
   play.onclick=()=>{
     settle();playing=!playing
     clicks=playing?6:0
-    labels();schedule();tone(playing?'switch':'key');onRun(playing)
+    labels();schedule();tone(playing?'switch':'key')
   }
   get('.diagramTap').onclick=get('.advanceDrive').onclick=()=>{settle();jump(index+dir)}
   steps.forEach((el,n)=>el.onclick=()=>jump(n))
@@ -215,18 +219,41 @@ export function mountDrive(root,{tone,simple,onRun}){
     settle();position+=3*dir;dir=-dir
     draw();labels();tone('turn',dir>0?1:0)
   }
-  speed.onclick=()=>{settle();rate=(rate+1)%rates.length;labels();tone('tick',rate*.5)}
-  document.addEventListener('visibilitychange',schedule)
-  const observer=new IntersectionObserver(([entry])=>{
-    visible=entry.isIntersecting&&entry.intersectionRatio>=.1
+  function setRate(value){
+    settle()
+    rate=value
+    if(!playing){playing=true;clicks=3;schedule()}
+    labels()
+  }
+  speed.onclick=()=>{
+    setRate(rate<1?1:rate<2?2:.5)
+    tone('tick',(rate-.5)/1.5)
+  }
+  const dialogs=[...document.querySelectorAll('dialog')]
+  function visibility(){
+    visible=(onBench||onStage)&&!document.hidden&&!dialogs.some(d=>d.open)
     root.dataset.visible=String(visible)
-    if(visible&&preview&&!playing){playing=!simple();if(!playing)preview=false;labels()}
+    if(visible&&onBench&&preview&&!playing){playing=!simple();if(!playing)preview=false;labels()}
+    signal()
     schedule()
+  }
+  document.addEventListener('visibilitychange',visibility)
+  const observer=new IntersectionObserver(entries=>{
+    for(const e of entries){
+      const seen=e.isIntersecting&&e.intersectionRatio>=.1
+      if(e.target===root)onBench=seen
+      else onStage=seen
+    }
+    visibility()
   },{threshold:.1})
   observer.observe(root)
+  observer.observe(home)
+  const modalObserver=new MutationObserver(visibility)
+  for(const d of dialogs)modalObserver.observe(d,{attributeFilter:['open']})
   const preference=new MutationObserver(()=>{
     if(simple()&&(playing||tween)){settle();playing=false;draw();labels();schedule()}
   })
   preference.observe(document.documentElement,{attributeFilter:['class']})
   labels();draw()
+  return {toggle:()=>play.click(),setRate}
 }

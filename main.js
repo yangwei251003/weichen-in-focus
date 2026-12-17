@@ -1,3 +1,4 @@
+import { connectFlight } from './flight.js'
 import { mountDrive } from './motor.js'
 import './motor.css'
 import { projects as original } from './projects.js'
@@ -91,7 +92,7 @@ async function listen(next){
   $('#soundInRoom').textContent=name
   for(const b of $$('[data-mix]'))b.setAttribute('aria-pressed',b.dataset.mix===mix)
   $('#mixNote').textContent=!running&&next!=='off'?'浏览器未开启音频，请轻点重试。':
-    {studio:'听听键帽回弹、落子和曲线的起伏。',light:'只留轻柔的操作反馈，适合边讲边试。',off:'安静浏览。所有提示仍可通过画面阅读。'}[mix]
+    {studio:'听听旋翼变速、琴弦振动与棋子落盘的声音。',light:'只留轻柔的操作反馈，适合边讲边试。',off:'安静浏览。所有提示仍可通过画面阅读。'}[mix]
 }
 function soundToggle(e){
   const btn=e.currentTarget
@@ -306,7 +307,6 @@ function carry(source,dest,layer,reverse=false){
 function touchProject(p){
   recent=p;remember('last',p.slug)
   welcome(p)
-  if(!$('#tourRoom').open&&character)character.cue(p.prop)
 }
 function change(index,quiet=false) {
   if(!quiet)finish()
@@ -736,7 +736,8 @@ $$('[data-proof]').forEach(el=>el.onclick=()=>{
   const h=honors[+el.dataset.proof]
   openAward(qualifications.indexOf(h),qualifications)
 })
-mountDrive($('#driveLab'),{tone,simple:()=>simple,onRun:running=>character?.hint(running)})
+const flight=connectFlight({simple:()=>simple,character:()=>character,tone})
+flight.attach(mountDrive($('#driveLab'),{tone,simple:()=>simple,onSignal:flight.receive}))
 
 const modal=$('#modal'),inside=$('.inside')
 let before, step=null,requestTop=false
@@ -1067,12 +1068,12 @@ async function mount(){
   loading=true
   try{
     const {createPortrait}=await import('./portrait.js')
-    character=createPortrait(holder,{reduced:simple,full:requestedMotion==='full',onActivate:()=>explain(),onProp:perform})
+    character=createPortrait(holder,{reduced:simple,full:requestedMotion==='full',onActivate:()=>explain(),onProp:perform,onAircraft:flight.toggle})
     $('#leftTurn').onclick=()=>{tone('turn',0);character.rotate(-Math.PI/4)}
     $('#rightTurn').onclick=()=>{tone('turn',1);character.rotate(Math.PI/4)}
     $('#reset').onclick=()=>{character.reset();tone('rewind')}
-    character.cue((tourRoom.open?activeWork:recent).prop)
-    if(tourRoom.open)session?.sync()
+    if(tourRoom.open){character.cue(activeWork.prop);session?.sync()}
+    else flight.refresh()
   }catch(error){
     console.warn('3D 初始化失败，使用静态渲染。',error)
     holder.innerHTML='<img src="./art/portrait.webp" alt="杨炜晨三维形象正面渲染">'
@@ -1216,6 +1217,7 @@ function closeRoom(){
   tourRoom.close()
   $('#scene').replaceChildren()
   $('#homeBase').append(figure)
+  flight.refresh()
   $('#homeBase').style.minHeight=''
   origin.focus?.focus({preventScroll:true})
   window.scrollTo({top:origin.y,behavior:'instant'})

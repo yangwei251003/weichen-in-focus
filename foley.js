@@ -69,6 +69,7 @@ function silence(v,t=.003){
   v.source.stop(now+t*5)
 }
 export function hush(){
+  stopRotors()
   for(const v of voices)silence(v,.002)
   recent.clear()
   hold=glide=null
@@ -296,4 +297,54 @@ export function play(tag='tick',value=.5,live=false,meta={}){
 if(typeof document!=='undefined'){
   document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()})
   globalThis.addEventListener?.('pagehide',hush)
+}
+
+// Two close blade-pass tones, quieter motor harmonics and a filtered slipstream.
+// These sources share the existing opt-in mixer, compressor and master volume.
+let rotor=null
+function stopRotors(){
+  if(!rotor)return
+  const {ctx,mix,sources}=rotor
+  rotor=null
+  const time=ctx.currentTime
+  glideTo(mix.gain,0,time,.018)
+  for(const s of sources)s.stop(time+.11)
+  sources[0].onended=()=>mix.disconnect()
+}
+function startRotors(){
+  const {ctx,buses}=graph
+  const mix=ctx.createGain(),sources=[],bands=[]
+  mix.gain.value=0
+  mix.connect(buses.material)
+  for(const [ratio,amount] of [[.989,.43],[1.012,.37],[2.02,.19],[3.98,.072]]){
+    const osc=ctx.createOscillator(),gain=ctx.createGain()
+    gain.gain.value=amount
+    osc.connect(gain).connect(mix)
+    sources.push(osc)
+    bands.push({osc,ratio})
+  }
+  const air=ctx.createBufferSource(),filter=ctx.createBiquadFilter()
+  const noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*1.8),ctx.sampleRate)
+  const channel=noise.getChannelData(0)
+  for(let i=0;i<channel.length;i++)channel[i]=Math.random()*2-1
+  air.buffer=noise
+  air.loop=true
+  filter.type='bandpass'
+  filter.Q.value=.76
+  air.connect(filter).connect(mix)
+  sources.push(air)
+  for(const s of sources)s.start()
+  return {ctx,mix,bands,filter,sources}
+}
+export function rotorAudio(power,dir=1){
+  if(power<.016||!volume||mode==='off'||graph?.ctx.state!=='running'||document.hidden){
+    stopRotors()
+    return
+  }
+  if(!rotor)rotor=startRotors()
+  const {ctx,bands,mix,filter}=rotor,now=ctx.currentTime
+  const pitch=62+159*power
+  for(const {osc,ratio} of bands)glideTo(osc.frequency,pitch*ratio,now,.046)
+  glideTo(filter.frequency,(dir>0?475:330)+1330*power,now,.065)
+  glideTo(mix.gain,(mode==='light'?.019:.066)*Math.pow(power,.78),now,.048)
 }

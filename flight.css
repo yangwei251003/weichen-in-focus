@@ -1,0 +1,58 @@
+/* The flight controls travel out of view when the shared portrait joins an exhibit. */
+#dock #flightStrip,#dock #flightStatus{display:none}
+#homeBase .figure{
+  background:radial-gradient(ellipse at 23% 38%,#fffdf7 0%,transparent 58%),
+    linear-gradient(145deg,#f2ede2,#f3ddc8 88%,#ecd1b9);
+  isolation:isolate
+}
+#homeBase .figure:before,#homeBase .figure:after{
+  display:none
+}
+#homeBase .handle,#flightStatus{z-index:2;pointer-events:none}
+#flightStatus{position:absolute;right:5%;top:20px;font:600 12px/1.5 var(--mon);color:#624631;display:flex;align-items:center;gap:8px}
+#flightStatus:before{content:"";width:6px;height:6px;border-radius:50%;background:#96765c;box-shadow:0 0 0 4px #9d78521a}
+#flightStatus.live:before{background:#da441b;box-shadow:0 0 0 4px #d9582324}
+#homeBase .portrait{height:clamp(250px,min(34vw,46svh),516px)}
+/* Keep the 44 px touch targets anchored to their own circles. */
+#homeBase .figureTools .circle{position:relative;inset:auto}
+#homeBase .figureTools{padding:0 0 9px;gap:clamp(6px,1vw,14px)}
+#flightStrip{display:flex;align-items:center;gap:clamp(8px,1vw,18px);width:89%;margin:auto;
+  border-block:1px solid #71461d34;padding:9px 0;font-size:14px;font-weight:560}
+#liftOff{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:24px;background:var(--ink);color:#fff;width:26%;max-width:108px;min-width:74px;height:40px}
+#liftOff svg{fill:none;width:17px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#liftOff[aria-pressed=true] svg{transform:scaleY(-1)}
+#liftOff[aria-pressed=true]{background:#ab3914}
+#throttle{margin:0;flex:1;min-width:36px;height:36px;cursor:ew-resize;appearance:none;-webkit-appearance:none;
+  background:linear-gradient(to right,#b7421d var(--pct),#ab805951 var(--pct)) center/100% 4px no-repeat}
+#throttle::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius:50%;border:3px solid #fff9ef;background:#b7421d;box-shadow:0 1px 5px #5f240642}
+#throttle::-moz-range-thumb{width:12px;height:12px;border-radius:50%;border:3px solid #fff9ef;background:#b7421d;box-shadow:0 1px 5px #5f240642}
+#flightStrip output{font:650 14px var(--mon);width:5ch;text-align:right;font-variant-numeric:tabular-nums}
+#homeBase .guideText{padding:10px 5% 13px;justify-content:space-between;flex-wrap:nowrap}
+#homeBase .guideText span{font-size:13px;text-align:left}
+#homeBase #resume{flex-shrink:0;background:none;padding:7px 0;color:#91380f}
+@media(min-width:751px) and (max-width:980px){
+  #homeBase .figureTools .circle{width:33px;height:33px}
+  #homeBase .figureTools{font-size:11px}
+  #homeBase .portrait{height:29vw}
+  #flightStrip{font-size:12px}
+}
+@media(max-width:750px){
+  .biography{row-gap:0}
+  .biography .bio{display:contents}
+  .bio .identity{grid-row:1;margin-bottom:15px}
+  #homeBase{grid-row:2}
+  #homeBase .portrait{height:clamp(184px,min(65vw,29svh),330px)}
+  #homeBase .handle{top:12px;left:5%}
+  #flightStatus{top:12px;font-size:11px}
+  #homeBase .figureTools{padding-bottom:5px;gap:8px}
+  #flightStrip{padding:4px 0;font-size:13px}
+  #liftOff{height:36px}
+  #homeBase .guideText{padding:2px 5% 5px}
+  #homeBase .guideText span{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bio .lesson{margin:10px 0 0;padding:9px 0}
+  .bio>p+p{margin-top:0}
+}
+@media(max-width:350px){
+  #homeBase .figureTools{font-size:10px;gap:5px}
+  #homeBase .figureTools .circle{width:32px;height:32px}
+}
