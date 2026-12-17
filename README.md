@@ -12,7 +12,7 @@
 
 ## 一次 90 秒的面试演示
 
-打开[作品目录](https://yangwei251003.github.io/weichen-in-focus/?motion=full#works)，展开「工程面试三站」（手机上点「工程三站」），进入「90 秒面试路线」。先在行动实验室核对两份资料的课时差异，再让对方移动一朵云，最后在能策里计算同样 10 千瓦时的分时电价。讲到哪一站都能停下来。也可以直接查看[我的一页简历](https://yangwei251003.github.io/weichen-in-focus/weichen.pdf)。
+打开[作品目录](https://yangwei251003.github.io/weichen-in-focus/?motion=full#works)，展开「工程面试三站」（手机上点「工程三站」），进入「90 秒面试路线」。先在行动实验室核对两份资料的课时差异，再让对方移动一朵云，最后在能策里计算同样 10 千瓦时的分时电价。讲到哪一站都能停下来。也可以直接查看[我的一页简历](https://yangwei251003.github.io/weichen-in-focus/weichen.pdf?v=27770d2601)。
 
 ## 浏览与分享
 
