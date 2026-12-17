@@ -1,0 +1,114 @@
+/* A compact, two-pole BLDC teaching diagram. */
+#driveLab{--source:#dc4114;--return:#087679;--wire:#a9a195;container-type:inline-size;font:500 13px/1.45 var(--sans);margin-top:13px;isolation:isolate}
+#driveLab button{color:inherit;font:inherit;min-width:0;position:relative}
+.motorLabel,.motorControls,.phaseSteps{display:flex;align-items:center}
+.motorLabel{justify-content:space-between;gap:4px}
+.motorLabel strong{font-weight:650;letter-spacing:.025em}
+.motorLabel output{font-size:12px;color:#655b4d;white-space:nowrap}
+.motorLabel b{color:#a33917;font:650 14px/1.3 var(--mon)}
+#driveLab .diagramTap{display:block;width:100%;padding:3px 0;background:radial-gradient(#9d784127 .75px,transparent .9px) center / 13px 13px;margin:7px 0 0;cursor:pointer}
+#driveLab .motorDrawing{width:100%;height:auto;max-height:194px;display:block;stroke:none;fill:none;overflow:visible;stroke-width:2.3}
+.motorDrawing text{font:650 13px var(--mon);text-anchor:middle;dominant-baseline:middle;fill:currentColor;stroke:none}
+.motorDrawing .part{font-size:11px;fill:#6c645a}
+.motorDrawing .plus,.motorDrawing .minus{font-size:18px}
+.motorDrawing .plus,.motorDrawing .hot{color:var(--source)}
+.motorDrawing .minus,.motorDrawing .cold{color:var(--return)}
+.motorDrawing .trace,.motorDrawing .wire{stroke:var(--wire)}
+.motorDrawing .insulator{stroke:var(--bg);stroke-width:7}
+.motorDrawing .supply{stroke:#302820;stroke-width:3.2}
+.motorDrawing .junction,.motorDrawing .pin{fill:var(--wire)}
+.motorDrawing [data-state=hot] .trace.feed,.motorDrawing [data-state=cold] .trace.drain{stroke:currentColor;stroke-width:3}
+.motorDrawing [data-state=hot] .junction.feed,.motorDrawing [data-state=cold] .junction.drain{fill:currentColor}
+.motorDrawing .blade{color:#8d867d;stroke:currentColor;fill:var(--bg);stroke-width:1.8}
+.motorDrawing .knife{transform:rotate(-32deg);transform-origin:0 21px;transition:transform .135s ease-out}
+.motorDrawing .tag,.motorDrawing .phaseCap{fill:#e6dfd2}
+.motorDrawing [data-state=hot]{color:var(--source)}
+.motorDrawing [data-state=cold]{color:var(--return)}
+.motorDrawing [data-state=hot] .upper,.motorDrawing [data-state=cold] .lower{color:inherit;stroke-width:3}
+.motorDrawing [data-state=hot] .upper .part,.motorDrawing [data-state=cold] .lower .part{fill:currentColor}
+.motorDrawing [data-state=hot] .upper .knife,.motorDrawing [data-state=cold] .lower .knife{transform:rotate(0)}
+.motorDrawing .liveRail,.motorDrawing [data-state]:not([data-state=off]) .wire{stroke:currentColor;stroke-width:3}
+.motorDrawing .starWire{stroke:#624733}
+.motorDrawing .travel,.motorDrawing [data-state]:not([data-state=off]) :is(.pin,.tag,.phaseCap){fill:currentColor}
+.motorDrawing .flow{stroke:#fffbdf;stroke-width:1.8;stroke-dasharray:3 14;opacity:0}
+#driveLab[data-visible=true][data-playing=true] .flow{opacity:1;animation:motorFlow var(--flowTime) linear infinite}
+@keyframes motorFlow{to{stroke-dashoffset:-34}}
+.motorDrawing .screw{fill:#39342f;stroke:#998871;stroke-width:1}
+.motorDrawing .slot{stroke:#ecdcc7;stroke-width:1}
+.motorDrawing .shaft{fill:#b7afa5}
+.motorDrawing .phaseCap{stroke:#fff9ea;stroke-width:1}
+.motorDrawing .excited{fill:currentColor;fill-opacity:.32;stroke:currentColor;stroke-width:2}
+.motorDrawing [data-state=off] .excited{fill:#262725;fill-opacity:.51;stroke:none}
+.motorDrawing [data-state=hot] .excited{stroke:#ff742f}
+.motorDrawing [data-state=cold] .excited{stroke:#16b8b5}
+.motorDrawing .tooth .phaseLetter{font-size:11px}
+.motorDrawing .magnet,.motorDrawing [data-state]:not([data-state=off]) .phaseLetter{fill:#fff;font-weight:700}
+.phaseSteps{gap:5px}
+#driveLab .phaseSteps button{height:35px;flex:1;text-align:left;display:flex;align-items:center;gap:6px;font:550 11px var(--mon);color:#716458}
+.phaseSteps button:after{content:"";height:3px;border-radius:1px;background:#d8d1c4;flex:1;transition:background .15s}
+#driveLab .phaseSteps button[aria-pressed=true]{color:#b2340c}
+.phaseSteps button[aria-pressed=true]:after{background:#de4519}
+.phaseSteps button:not([aria-pressed=true]):hover:after{background:#c99575}
+.motorControls{gap:7px;margin-top:2px}
+#driveLab .motorControls button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:39px;border:1px solid #d7cdbe;border-radius:22px;font-weight:580;transition:background-color .18s,color .18s}
+#driveLab .motorControls svg{width:16px;height:16px;stroke-width:2}
+#driveLab #lesson{background:var(--ink);color:white;border-color:transparent}
+#driveLab #lesson[aria-pressed=false] svg{fill:currentColor}
+#driveLab #lesson[aria-pressed=true] svg{stroke-width:3}
+#driveLab .motorControls .rateDrive{font-family:var(--mon);flex:.65}
+#driveLab .backwards svg{transform:scaleX(-1)}
+@media(hover:hover){
+ #driveLab .motorControls button:hover{background:#f1e8d9}
+ #driveLab #lesson:hover{background:#bb350d}
+}
+@container(max-width:400px){
+ #driveLab .motorControls{gap:5px}
+ #driveLab .motorControls button{min-height:41px;gap:3px;font-size:12px}
+ #driveLab .motorControls svg{width:14px;height:14px}
+ .motorDrawing .wire,.motorDrawing .trace,.motorDrawing .blade{stroke-width:2.7}
+ .motorDrawing .part{display:none}
+ .motorDrawing text.phaseLetter{font-size:15px}
+ .phaseSteps button:after{height:4px}
+ .motorLabel strong,.motorLabel output,.motorLabel b{font-size:12px}
+}
+@container(max-width:310px){
+ .motorLabel output{font-size:11px}
+ .motorLabel strong{letter-spacing:0}
+ #driveLab .phaseSteps button{gap:3px}
+}
+html.simple #driveLab .flow{animation:none;opacity:0}
+html.simple #driveLab *{transition:none}
+
+.motorLabel{justify-content:flex-start;gap:8px}
+.motorLabel output{margin-left:auto}
+#driveLab .scopeSwitch{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border:1px solid #d9c5b0;color:#853817;font-size:12px;border-radius:6px}
+#driveLab .scopeSwitch:after{content:'';position:absolute;inset:-8px -3px}
+#driveLab .scopeSwitch svg{height:15px;width:15px;stroke-width:2.2}
+#driveLab .scopeSwitch[aria-expanded=true]{background:#312922;color:#fff8ee;border-color:#312922}
+#driveLab .timingGraph{display:block;width:100%;height:auto;stroke-width:2.7;stroke-linecap:butt}
+.timingGraph .swath{stroke:#c84e173a;stroke-width:1;fill:#e889311b}
+.timingGraph .divider{stroke:#c9bcaa;stroke-width:1;stroke-dasharray:2 3}
+.timingGraph .edge{stroke:#504336;stroke-width:1.6}
+.timingGraph .sweep{stroke:#9c370e;stroke-width:1}
+.timingGraph .hi{stroke:var(--source)}
+.timingGraph .lo{stroke:var(--return)}
+.timingGraph .free{stroke:#978b7a;stroke-dasharray:5 4;stroke-width:2}
+.timingGraph text{stroke:none;fill:#3e322a;font:600 15px var(--mon);text-anchor:middle;dominant-baseline:middle}
+.driveChart{margin-top:6px;padding:8px 0 2px;border-block:1px solid #dcd3c5}
+.waveLegend{display:flex;align-items:center;gap:12px;margin-bottom:7px;font-size:12px;color:#655745}
+.waveLegend span{margin-right:auto}
+.waveLegend b,.waveLegend i{font-weight:550;font-style:normal;display:inline-flex;align-items:center;gap:4px}
+.waveLegend b:before,.waveLegend i:before{content:'';width:14px;border-top:2px solid var(--source)}
+.waveLegend b+b:before{border-color:var(--return)}
+.waveLegend i:before{border-top:2px dashed #978b7a}
+.driveNote{font-size:13px;margin:7px 0;color:#563923}
+@container(max-width:350px){
+ .motorLabel{gap:4px}
+ #driveLab .scopeSwitch{font-size:11px;padding:3px 5px;gap:2px}
+ .waveLegend{gap:7px;font-size:11px}
+ .driveNote{font-size:12px}
+}
+@container(max-width:280px){
+ #driveLab .scopeSwitch svg{display:none}
+ .motorLabel strong{font-size:11px}
+}

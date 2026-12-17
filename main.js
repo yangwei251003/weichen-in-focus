@@ -1,3 +1,5 @@
+import { mountDrive } from './motor.js'
+import './motor.css'
 import { projects as original } from './projects.js'
 import { extra } from './extra.js'
 import { honors } from './honors.js'
@@ -734,14 +736,7 @@ $$('[data-proof]').forEach(el=>el.onclick=()=>{
   const h=honors[+el.dataset.proof]
   openAward(qualifications.indexOf(h),qualifications)
 })
-$('#lesson').onclick=e=>{
-  const btn=e.currentTarget,on=btn.getAttribute('aria-pressed')!=='true'
-  btn.setAttribute('aria-pressed',on)
-  btn.querySelector('span').textContent=on?'灯亮了 · 再断开':'合上开关'
-  tone(on?'switch':'key')
-  if(on)character?.hint(true)
-  else character?.hint(false)
-}
+mountDrive($('#driveLab'),{tone,simple:()=>simple,onRun:running=>character?.hint(running)})
 
 const modal=$('#modal'),inside=$('.inside')
 let before, step=null,requestTop=false

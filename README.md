@@ -26,6 +26,14 @@
 
 [完整索引画面](docs/index.png) · [手机首页](docs/mobile.png) · [手机交互](docs/phone-guide.png) · [电气实训台](docs/pv-mobile.png) · [荣誉展架](docs/honors.png)
 
+## 无刷电机的六步换相
+
+进入[关于我](https://yangwei251003.github.io/weichen-in-focus/?motion=full&edition=4.3#about)，在电机旁点「波形」，选择 01 到 06 中的任意位置。朱红线表示电源送出电流的路径，青绿色标出回流，灰色为未导通的支路。点电路可以单步推进。反转时先交换流入与流出的相，再按相反顺序换相。初次进入自动演示一轮，减少动效时从静止画面开始。
+
+![电机剖面与三相开关状态](docs/motor.png)
+
+本图按一对极的理想电机绘制，参考 [Microchip 六步换相说明](https://developerhelp.microchip.com/xwiki/bin/view/applications/motors/control-algorithms/bldc/timed/)。波形表示桥臂的逻辑状态，速度倍率只控制演示节奏。未模拟开关死区、PWM 细节或机械负载。所有图形和动画均由本站代码生成。
+
 ## 性能、声音与操作
 
 首屏键盘由 Blender 渲染。构建时把键盘、向导和首排缩略图的小尺寸 WebP 内嵌进页面与入口脚本，等高清图解码完再切换。三维人物使用 Three.js，进入导览或接近人物时再下载，在屏幕外暂停渲染。低性能环境降低几何精度与像素比，WebGL 不可用时保留静态肖像、可重试按钮和站内实验。桌面与手机使用同一套交互。
@@ -54,6 +62,7 @@ python <项目目录>/tools/viewport.py http://127.0.0.1:5271/
 python <项目目录>/tools/drag.py http://127.0.0.1:5271/
 python <项目目录>/tools/touch.py http://127.0.0.1:5271/
 python <项目目录>/tools/first_frame.py http://127.0.0.1:5271/
+python <项目目录>/tools/motor.py http://127.0.0.1:5271/
 ```
 
 分别覆盖全量项目与证书、鼠标和模拟触屏浏览、多种屏幕尺寸及动效偏好、图像缩放拖动及位置恢复、触控取消和声音模式、高清资源不可用时的首屏显示。
