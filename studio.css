@@ -227,3 +227,19 @@ html.simple .experiment *{transition:none!important;animation:none!important}
 @media(max-width:369px){
   #actTools button,#actTools #doIt,#actTools :is(#rewind,#undo){font-size:12px;padding:7px 6px}
 }
+
+/* New entries can be compared in a single gallery on either layout. */
+#portrait.preparing{background:center / contain no-repeat url('/art/portrait.webp')}
+#archiveInfo #latest{white-space:nowrap;color:#a43714;border:1px solid #d6bba6;padding:7px 12px;border-radius:24px}
+#archiveInfo #latest[aria-pressed=true],#archiveInfo #latest:hover{background:#35271f;color:#fff;border-color:#35271f}
+#archiveInfo #found{margin-right:auto}
+#archiveInfo{column-gap:14px}
+@media(max-width:640px){
+  #works #archiveInfo #latest{min-width:69px;padding:5px 9px;font-size:12px}
+  #archiveInfo{column-gap:5px;flex-wrap:wrap}
+  #archiveInfo #found{margin:0 auto}
+}
+@media(max-width:370px){
+  #archiveInfo #found{font-size:10px;letter-spacing:-.03em}
+  #works #archiveInfo #latest{min-width:58px;padding-inline:5px;font-size:11px}
+}

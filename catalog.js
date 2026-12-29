@@ -129,11 +129,11 @@ export const catalog = [
     "slides": [],
     "story": "启动方式、导入步骤和诊断命令散落在不同地方，很难一起迁移。",
     "role": "我为 DeepSeek Harness 整理三组脚本，把常用任务另写成九套提示模板。",
-    "result": "可用隔离样例检查配置。上游主程序需另装，个人会话和密钥留在本机。",
-    "url": "https://github.com/yangwei251003/deepseek-harness-local-toolkit",
-    "repo": "https://github.com/yangwei251003/deepseek-harness-local-toolkit",
+    "result": "原仓库已无法公开访问。站内保留配置检查示例，不读取个人会话或密钥。",
+    "url": "",
+    "repo": "",
     "tech": "PowerShell",
-    "state": "查阅仓库",
+    "state": "站内演示",
     "art": 0
   },
   {
@@ -151,11 +151,11 @@ export const catalog = [
     "slides": [],
     "story": "模型选择原本能工作，新版宿主却需要一个额外的调用入口。",
     "role": "我在 Jesse-njx 的插件基础上改动三个源文件，补齐 prepareCall 接口。",
-    "result": "保留原有提供商选择与回退逻辑，仓库附本机回环验证和 MIT 归属。",
-    "url": "https://github.com/yangwei251003/deepseek-harness-local-toolkit/tree/main/plugins/dsh-polyglot-compat",
-    "repo": "https://github.com/yangwei251003/deepseek-harness-local-toolkit/tree/main/plugins/dsh-polyglot-compat",
+    "result": "沿用原有提供商选择与回退逻辑。原仓库已无法公开访问，站内可对照两套接口字段。",
+    "url": "",
+    "repo": "",
     "tech": "TypeScript",
-    "state": "查阅仓库",
+    "state": "站内演示",
     "art": 0
   },
   {
@@ -175,11 +175,11 @@ export const catalog = [
     ],
     "story": "把主题色并排摊开，深浅背景下的文字差异就一眼能看出来。",
     "role": "我沿用 KinGao294 的皮肤模块，加入九组配色和可选的本地图片入口。",
-    "result": "独立预览共展示 16 组色板，其中 7 组与桌宠来自原作。完整界面需安装宿主。",
-    "url": "https://yangwei251003.github.io/deepseek-harness-local-toolkit/skin/",
-    "repo": "https://github.com/yangwei251003/deepseek-harness-local-toolkit/tree/main/plugins/dsh-skin-local",
+    "result": "原版 16 组色板中，7 组与桌宠来自原作。原预览已下线，站内保留配色示意。",
+    "url": "",
+    "repo": "",
     "tech": "TypeScript / SVG",
-    "state": "打开原作",
+    "state": "站内演示",
     "art": 1
   },
   {
@@ -1766,5 +1766,306 @@ export const catalog = [
     "tech": "Electron / TypeScript",
     "state": "静态导览",
     "art": 1
+  },
+  {
+    "id": 116,
+    "title": "折光园",
+    "en": "Foldwalk",
+    "type": "三维动效",
+    "kind": "360° 全景漫游",
+    "slug": "foldwalk-360",
+    "intro": [
+      "走出朱廊，再从空中认一遍刚才的路。",
+      "朱廊框住了远处的塔。换到鸟瞰视角，才看清水面把两者隔开多远。"
+    ],
+    "brief": "走出朱廊，再从空中认一遍刚才的路。",
+    "slides": [
+      "西堤朱廊",
+      "鸟瞰照水塔"
+    ],
+    "story": "朱廊框住了远处的塔。换到鸟瞰视角，才看清水面把两者隔开多远。",
+    "role": "把全景影片和三维园区放在同一套坐标里。切换镜头，保留游客刚才的位置与朝向。",
+    "result": "两段全景短片、40 张全景图与 12 处地标可供浏览。园区由程序生成，步行导航仅限园内。",
+    "url": "https://yangwei251003.github.io/foldwalk-360/",
+    "repo": "https://github.com/yangwei251003/foldwalk-360",
+    "tech": "WebGL / Python / 光线追踪",
+    "state": "逛折光园",
+    "art": 2,
+    "batch": "20261229",
+    "keywords": "3D 全景视频 步行导航 虚拟相机"
+  },
+  {
+    "id": 117,
+    "title": "BenchLab 实验台",
+    "en": "BenchLab Studio",
+    "type": "电气硬件",
+    "kind": "本地电子实验台",
+    "slug": "benchlab-studio",
+    "intro": [
+      "接上负载，原本一半的分压还剩多少？",
+      "同一份电路图，接线时要看引脚，调试时要看信号。两张图能沿着同一根线读下去，故障才容易定位。"
+    ],
+    "brief": "接上负载，原本一半的分压还剩多少？",
+    "slides": [
+      "四级装配",
+      "逐线追踪",
+      "目标指令回放"
+    ],
+    "story": "同一份电路图，接线时要看引脚，调试时要看信号。两张图能沿着同一根线读下去，故障才容易定位。",
+    "role": "把主控选型、接线和固件回放串在一次实验里。先检查引脚与电平，再对照程序输出。",
+    "result": "网页可查看接线与虚拟总线样例。完整工作台在本地运行，仿真结果仍需实物复核。",
+    "url": "https://yangwei251003.github.io/benchlab-studio/",
+    "repo": "https://github.com/yangwei251003/benchlab-studio",
+    "tech": "Python / STM32 / Arduino / Pico / ESP32-C3",
+    "state": "看实验台",
+    "art": 3,
+    "batch": "20261229",
+    "keywords": "AI 电子实验室 单片机 电路 编译 PCB 嵌入式"
+  },
+  {
+    "id": 118,
+    "title": "精卫填海",
+    "en": "Jingwei · The Sea",
+    "type": "三维动效",
+    "kind": "五幕互动绘本",
+    "slug": "jingwei-sea",
+    "intro": [
+      "在岸边画一朵花，随精卫衔一枚石子。",
+      "故事从女娃手里的一朵花开始。等她化作精卫，手指再次抬起时，托住的已经是一双翅膀。"
+    ],
+    "brief": "在岸边画一朵花，随精卫衔一枚石子。",
+    "slides": [
+      "越过东海",
+      "山野花间",
+      "绘卷封面"
+    ],
+    "story": "故事从女娃手里的一朵花开始。等她化作精卫，手指再次抬起时，托住的已经是一双翅膀。",
+    "role": "用画、托、飞和投石串起五幕。让近处的草木与远山错开移动，视线跟着精卫越过海面。",
+    "result": "支持鼠标和触控。完整画面需要 WebGL 2，声音随互动开启。",
+    "url": "https://yangwei251003.github.io/jingwei-sea/",
+    "repo": "https://github.com/yangwei251003/jingwei-sea",
+    "tech": "Three.js / WebGL 2 / Web Audio",
+    "state": "翻开绘卷",
+    "art": 3,
+    "batch": "20261229",
+    "keywords": "3D 神话 山海经 山海绘卷"
+  },
+  {
+    "id": 119,
+    "title": "Relaydesk",
+    "en": "Relaydesk",
+    "type": "AI 与插件",
+    "kind": "跨设备工作台",
+    "slug": "relaydesk",
+    "intro": [
+      "离开书桌，也能在手机上审阅刚才的改动。",
+      "一台主机保存项目，另一台设备只负责查看与操作。合上笔记本之前，还要能收回这一次授权。"
+    ],
+    "brief": "离开书桌，也能在手机上审阅刚才的改动。",
+    "slides": [
+      "项目工作台",
+      "对话记录"
+    ],
+    "story": "一台主机保存项目，另一台设备只负责查看与操作。合上笔记本之前，还要能收回这一次授权。",
+    "role": "将配对、暂停和撤销集中在主机管理台，让设备的访问状态随时可查。",
+    "result": "网页提供客户端界面。需自行配置个人主机并配对，仅供本人使用。站内演示不连接设备。",
+    "url": "https://yangwei251003.github.io/relaydesk/",
+    "repo": "https://github.com/yangwei251003/relaydesk",
+    "tech": "JavaScript / Codex / Git",
+    "state": "打开工作台",
+    "art": 2,
+    "batch": "20261229",
+    "keywords": "多设备 远程 客户端"
+  },
+  {
+    "id": 120,
+    "title": "折序",
+    "en": "FoldLab",
+    "type": "创作设计",
+    "kind": "参数化包装设计",
+    "slug": "foldlab-carton",
+    "intro": [
+      "一张纸从刀版折成盒子，哪一面先立起来？",
+      "平面上严丝合缝的盒盖，换成厚纸也可能卡住。把纸厚带回展平图，再用白样验证插舌的余量。"
+    ],
+    "brief": "一张纸从刀版折成盒子，哪一面先立起来？",
+    "slides": [
+      "刀版与成盒",
+      "材质样张"
+    ],
+    "story": "平面上严丝合缝的盒盖，换成厚纸也可能卡住。把纸厚带回展平图，再用白样验证插舌的余量。",
+    "role": "用同一组毫米尺寸生成刀版和折叠预览。调整结构时，可以回到平面图核对切线与折线。",
+    "result": "选型图册收录 40 款结构及变体。可导出打样文件，批量制作前需实物试折。",
+    "url": "https://yangwei251003.github.io/foldlab-carton/",
+    "repo": "https://github.com/yangwei251003/foldlab-carton",
+    "tech": "JavaScript / SVG / PDF",
+    "state": "打开打样台",
+    "art": 2,
+    "batch": "20261229",
+    "keywords": "纸盒 纸样 包装盒 3D 白样"
+  },
+  {
+    "id": 121,
+    "title": "果冻屿 · 孤岛求生",
+    "en": "Jelly Tide",
+    "type": "游戏体验",
+    "kind": "三维群岛生存",
+    "slug": "jelly-tide",
+    "intro": [
+      "是修船出海，还是翻过雪山去点亮信标？",
+      "一壶水和一把斧头决定了第一天能走多远。等木筏离开海岸，岛上的火光就成了回程的路标。"
+    ],
+    "brief": "是修船出海，还是翻过雪山去点亮信标？",
+    "slides": [
+      "自由造岛",
+      "撑艇出发",
+      "风雨营地"
+    ],
+    "story": "一壶水和一把斧头决定了第一天能走多远。等木筏离开海岸，岛上的火光就成了回程的路标。",
+    "role": "把生存探险与自由造岛放在同一片海域。玩家既可以沿资源分布寻找出路，也可以亲手改写海岸线。",
+    "result": "生存模式有两条结局路线。自由创造模式支持造岛与搭桥，电脑和手机均可游玩。",
+    "url": "https://yangwei251003.github.io/jelly-tide/",
+    "repo": "https://github.com/yangwei251003/jelly-tide",
+    "tech": "Three.js / TypeScript",
+    "state": "登岛",
+    "art": 3,
+    "batch": "20261229",
+    "keywords": "3D 冒险 雾海航记"
+  },
+  {
+    "id": 122,
+    "title": "选价",
+    "en": "Xuanjia",
+    "type": "效率工具",
+    "kind": "本地采购与选型",
+    "slug": "xuanjia-local",
+    "intro": [
+      "单价更低的一单，加上运费还划算吗？",
+      "电子元件按数量分档定价。买十颗和买九颗有时只差一档，最终要比的是到手总价。"
+    ],
+    "brief": "单价更低的一单，加上运费还划算吗？",
+    "slides": [
+      "物料清单",
+      "商品比价"
+    ],
+    "story": "电子元件按数量分档定价。买十颗和买九颗有时只差一档，最终要比的是到手总价。",
+    "role": "把单品比价与电子物料清单放在同一个工作台。保留每条报价的来源，逐项核对规格与购买数量。",
+    "result": "Windows 本地工具，仓库提供源码、测试与脱敏界面。本站仅做示例报价演算，不查询实时报价。",
+    "url": "https://github.com/yangwei251003/xuanjia-local",
+    "repo": "https://github.com/yangwei251003/xuanjia-local",
+    "tech": "Windows / Python / Codex",
+    "state": "查阅仓库",
+    "art": 2,
+    "batch": "20261229",
+    "keywords": "BOM 购物 比价 电子元件 采购"
+  },
+  {
+    "id": 123,
+    "title": "芯片放学后",
+    "en": "After School · 8051",
+    "type": "互动教学",
+    "kind": "51 单片机漫画课",
+    "slug": "chip-comics-51",
+    "intro": [
+      "把一串 0 和 1，读成一排灯的明暗。",
+      "先读小闪和芯仔的两格对话，再遮住解释，试着从图里的线索独立作答。"
+    ],
+    "brief": "把一串 0 和 1，读成一排灯的明暗。",
+    "slides": [
+      "漫画课堂",
+      "分格原画"
+    ],
+    "story": "先读小闪和芯仔的两格对话，再遮住解释，试着从图里的线索独立作答。",
+    "role": "把 51 单片机的考点分成漫画和自测两条路径。客观题自动判分，简答和编程题留给读者对照复核。",
+    "result": "当前题库共 74 题，支持乱序模考、错题筛选与收藏，学习记录保存在当前浏览器。",
+    "url": "https://yangwei251003.github.io/chip-comics-51/",
+    "repo": "https://github.com/yangwei251003/chip-comics-51",
+    "tech": "JavaScript / 8051",
+    "state": "进入课堂",
+    "art": 2,
+    "batch": "20261229",
+    "keywords": "电气 单片机 复习 自测 模考"
+  },
+  {
+    "id": 124,
+    "title": "凌空 2 · 单双打",
+    "en": "AEROSTRIKE 2",
+    "type": "游戏体验",
+    "kind": "多人 3D 羽毛球",
+    "slug": "aerostrike-v2",
+    "intro": [
+      "搭档上网了，你该守住哪半片场地？",
+      "单打看对手和空当，双打还要照顾搭档身后的半场。同一拍回球，站位一变，选择就跟着变了。"
+    ],
+    "brief": "搭档上网了，你该守住哪半片场地？",
+    "slides": [
+      "双打对局",
+      "步法训练",
+      "凌空 2.5 封面"
+    ],
+    "story": "单打看对手和空当，双打还要照顾搭档身后的半场。同一拍回球，站位一变，选择就跟着变了。",
+    "role": "让镜头自动追球，把判断留给玩家。双打加入前后进攻、左右防守与补位，触屏也能控制回球。",
+    "result": "网页支持单打和双打，可与电脑搭档上场。2 至 4 人联机需另行启动局域网服务。",
+    "url": "https://yangwei251003.github.io/aerostrike-v2/play.html",
+    "repo": "https://github.com/yangwei251003/aerostrike-v2",
+    "tech": "Three.js / WebSocket",
+    "state": "进入球场",
+    "art": 3,
+    "batch": "20261229",
+    "keywords": "羽毛球 联机 体育 触屏 v2"
+  },
+  {
+    "id": 125,
+    "title": "凌空 · 单打初版",
+    "en": "AEROSTRIKE",
+    "type": "游戏体验",
+    "kind": "第一人称羽毛球",
+    "slug": "aerostrike-badminton",
+    "intro": [
+      "同一个击球点，能打出多深的落点？",
+      "高远球把对手调到底线，下一拍才有了网前的空当。第一人称视角里，这段距离需要自己判断。"
+    ],
+    "brief": "同一个击球点，能打出多深的落点？",
+    "slides": [
+      "单打相持",
+      "高点击球"
+    ],
+    "story": "高远球把对手调到底线，下一拍才有了网前的空当。第一人称视角里，这段距离需要自己判断。",
+    "role": "用击球时机和拍面方向区分高远、吊球与扣杀。保留辅助跑位，让初次上场的人先专注这一拍。",
+    "result": "初版面向电脑键鼠，包含单打对战和训练，可下载后离线运行。",
+    "url": "https://yangwei251003.github.io/aerostrike-badminton/",
+    "repo": "https://github.com/yangwei251003/aerostrike-badminton",
+    "tech": "Three.js / JavaScript",
+    "state": "单打练习",
+    "art": 2,
+    "batch": "20261229",
+    "keywords": "羽毛球 3D 体育 训练 v1"
+  },
+  {
+    "id": 126,
+    "title": "序单",
+    "en": "Relay Order Desk",
+    "type": "效率工具",
+    "kind": "自托管订单系统",
+    "slug": "relay-order-desk",
+    "intro": [
+      "从选购到售后，一笔订单怎样交接？",
+      "买家想知道下一步该做什么，商家需要核对订单记录。两边看到的界面各有侧重。"
+    ],
+    "brief": "从选购到售后，一笔订单怎样交接？",
+    "slides": [
+      "订阅界面",
+      "售后入口"
+    ],
+    "story": "买家想知道下一步该做什么，商家需要核对订单记录。两边看到的界面各有侧重。",
+    "role": "把套餐说明、进度和售后入口留在买家端，定价与核验交给独立的商家工作台。",
+    "result": "公开页仅展示买家界面。订单、支付核验与工单处理依赖自托管后端，演示不提交交易。",
+    "url": "https://yangwei251003.github.io/relay-order-desk/",
+    "repo": "https://github.com/yangwei251003/relay-order-desk",
+    "tech": "FastAPI / SQLite / JavaScript",
+    "state": "看买家端",
+    "art": 2,
+    "batch": "20261229",
+    "keywords": "商城 订阅 管理台"
   }
 ];

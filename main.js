@@ -383,6 +383,9 @@ function filters(root,values,select){
   })
 }
 const search=$('#searchbox'),galleryBox=$('#gallery'),workFilters=$('#workFilters')
+const latestBatch='20261229'
+const additions=projects.filter(p=>p.batch===latestBatch)
+let onlyNew=new URLSearchParams(location.search).get('batch')===latestBatch
 let category='',page=1,allAtOnce=false,access=0,onlySaved=false
 let chosen=[...new Set(stored('playlist',[]))].filter(k=>indexOfSlug.has(k))
 let filtered=[],detailProject=null
@@ -397,7 +400,7 @@ const keywords=[
   '控制原理 电气 闭环 反馈', '无人机 低空 飞行 模拟 Godot', '科普 3D 机械 动画', '文旅 旅行 地图'
 ]
 
-const corpus=projects.map(p=>[keywords[p.id],extraSearch[p.slug],p.title,p.en,p.slug,p.kind,p.state,p.tech,p.brief,p.role,p.result,p.story,p.subject,p.action,...p.slides].join(' ').toLowerCase())
+const corpus=projects.map(p=>[keywords[p.id],extraSearch[p.slug],p.keywords,p.title,p.en,p.slug,p.kind,p.state,p.tech,p.brief,p.role,p.result,p.story,p.subject,p.action,...p.slides].join(' ').toLowerCase())
 const visibleTiles=new Set()
 const tileObserver=new IntersectionObserver(entries=>{
   for(const {target,isIntersecting} of entries){
@@ -512,11 +515,18 @@ visit(0,false)
 function gallery(reset=true){
   if(reset)page=1
   const query=search.value.toLowerCase().trim().split(/\s+/)
-  const arr=onlySaved?chosen.map(k=>indexOfSlug.get(k)):sequenceList
+  const arr=onlySaved?chosen.map(k=>indexOfSlug.get(k)):onlyNew?additions:sequenceList
   filtered=arr.filter(p=>(!category||p.subject===category)&&(!access||access===(p.url?(p.url===p.repo?2:1):3))&&query.every(q=>corpus[p.id].includes(q)))
   const n=filtered.length,last=Math.max(1,Math.ceil(n/PER_PAGE))
   page=Math.min(last,page)
   const start=allAtOnce?0:(page-1)*PER_PAGE,stop=allAtOnce?n:Math.min(n,start+PER_PAGE)
+  // Category numbers describe the current collection, including custom playlists.
+  Array.from(workFilters.children).forEach((button,i)=>{
+    const total=i?arr.filter(p=>p.subject===subjects[i-1]).length:arr.length
+    button.querySelector('small').textContent=num(total)
+  })
+  $('#latest').setAttribute('aria-pressed',onlyNew)
+  $('#latest').textContent=onlyNew?'新收录 ×':'新收录 '+additions.length
   $('#count').textContent=n
   $('#filterControl span').textContent=category||'全部分类'
   $('#works').classList.toggle('hasSelection',!!chosen.length)
@@ -554,11 +564,7 @@ function gallery(reset=true){
   schedule()
 }
 filters(workFilters,subjects,type=>{category=type;tone('filter');foldFilters(false);gallery()})
-Array.from(workFilters.children).forEach((b,i)=>{
-  const n=document.createElement('small')
-  n.textContent=num(i?projects.filter(p=>p.subject===subjects[i-1]).length:projects.length)
-  b.append(n)
-})
+for(const button of workFilters.children)button.append(document.createElement('small'))
 const channels=$$('#channel button')
 function mode(i){
   access=i
@@ -566,11 +572,19 @@ function mode(i){
 }
 channels.forEach((b,i)=>b.onclick=()=>{mode(i);foldFilters(false);gallery();tone('filter')})
 search.oninput=()=>gallery()
-function resetGallery(saved=false){
+function resetGallery(saved=false,newOnly=false){
+  if(onlyNew!==newOnly){
+    onlyNew=newOnly
+    const url=new URL(location.href)
+    if(onlyNew)url.searchParams.set('batch',latestBatch)
+    else url.searchParams.delete('batch')
+    history.replaceState(history.state,'',url)
+  }
   onlySaved=saved;search.value='';mode(0);workFilters.firstElementChild.click()
 }
 $('#empty button').onclick=()=>{resetGallery();search.focus()}
 $('#chosen').onclick=()=>resetGallery(!onlySaved)
+$('#latest').onclick=()=>resetGallery(false,!onlyNew)
 $('#allAtOnce').onclick=()=>{tone('filter');allAtOnce=!allAtOnce;gallery()}
 $('#clearList').onclick=()=>{chosen=[];remember('playlist',[]);resetGallery()}
 $('#runList').onclick=()=>tour(indexOfSlug.get(chosen[0]),chosen.map(k=>indexOfSlug.get(k)))
@@ -1066,7 +1080,10 @@ function perform(){
 }
 function mount(){
   if(character)return
-  if(!loading)loading=mountPortrait().finally(()=>{loading=null})
+  if(!loading){
+    holder.classList.add('preparing')
+    loading=mountPortrait().finally(()=>{loading=null})
+  }
   return loading
 }
 async function mountPortrait(){
@@ -1080,6 +1097,7 @@ async function mountPortrait(){
     else flight.refresh()
   }catch(error){
     console.warn('3D 初始化失败，使用静态渲染。',error)
+    holder.classList.remove('preparing')
     holder.innerHTML='<img src="./art/portrait.webp" alt="杨炜晨三维形象正面渲染">'
     holder.nextElementSibling.hidden=true
     const retry=document.createElement('button')

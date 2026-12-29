@@ -1,6 +1,17 @@
 // Small, self-contained exhibits. Values and records are illustrative, not live data.
 // schema: scene | actions | first line | second line | outcomes
 const exhibits = {
+  'foldwalk-360': "parallax|西堤 长廊 水岸",
+  'benchlab-studio': "divider|空载 2kΩ 1kΩ",
+  'jingwei-sea': "seabird|衔石 乘风 投石",
+  'relaydesk': "devices|待配对 已授权 已撤销|||手机尚未取得项目访问权。/授权后，可以在手机上查看项目。/主机撤销授权，手机与项目断开。",
+  'foldlab-carton': "carton|展平 立边 合盖",
+  'jelly-tide': "island|营地 修船 登山|||先在营地备好食物和淡水。/沿海岸找到修船点，驶出海门。/沿山路攀上雪峰，点亮高地信标。",
+  'xuanjia-local': "pricing|5颗 9颗 10颗",
+  'chip-comics-51': "byte|0x0F 0x55 0xAA",
+  'aerostrike-v2': "formation|左右防守 前后进攻 轮转补位|||左右分区，防守两条直线。/搭档压到网前，你在后场等高球。/搭档退向右后场，你向左前方补位。",
+  'aerostrike-badminton': "shuttle|高远球 吊球 扣杀|||高远球越过头顶，把对手压向后场。/网前轻吊，迫使对手向前移动。/从高点下压，缩短对方反应时间。",
+  'relay-order-desk': "handoff|选购 核验 售后|选定套餐 比对订单 处理工单|买家 商家 商家|示例买家选定套餐，等待确认。/商家核对示例订单的状态。/售后工单与原订单关联，不必重复填写。",
   'agent-work-boundaries': "handoff|调研 设计 测试|访谈 效果图 操作记录|林同学 安同学 王同学|林同学接单，待归纳三条需求。/安同学接单，缺移动端排版。/王同学接单，待验证触屏返回。",
   'ai-super-image-art-director': "art|拼贴 木刻 几何|||山峰用纸块拼接，云层压在上方。/斜刻纹压暗山体，留下亮面。/把山、日、云压缩成三个形状。",
   'cli-anything-local': "terminal|图像 音频 文档|图片宽度 音频时长 文档页数|identify soxi pdfinfo|identify -format %w cover.png/soxi -D voice.wav/pdfinfo sample.pdf",
@@ -193,6 +204,113 @@ function render(s) {
     return box(x-41,h?34:43,82,53,h?I:W,5,h?I:T)+txt(x,h?65:74,words[j],13,h?W:I)+dot(x,h?98:107,h?6:3,h?O:T)
   })
   switch(k){
+  case 'parallax':{
+    // Close columns move faster than the pagoda visible across the water.
+    const x=235-75*v
+    d=box(10,6,300,121,'#f8ebd5')+sun(257,33,14)+box(10,92,300,35,'#b9dcd7')
+    d+=mountain(25,92,112,40,'#9aafa3')+mountain(78,92,154,60,'#7ba79d')
+    d+=times(3,j=>box(x-10+j*2,75-j*19,20-4*j,17,'#e5945f',0,I)+mountain(x-19+j*3,75-j*19,38-6*j,10,I))
+    d+=times(3,j=>line(x-20+j*8,98+6*j,x+20-j*6,98+6*j,W,2))
+    d+=times(7,j=>{
+      const col=40+72*j-v*141
+      return col<18||col>302?'':box(col-5,14,10,107,R,1)+line(col+2,16,col+2,117,O,3)
+    })+box(10,7,300,11,R,1)+box(10,119,300,8,I,1)+note(label+'  ·  照水塔',160,146)
+    r=['从西堤望去，照水塔在画面右侧。','沿长廊前行，近处的柱子退得更快。','移到水岸，回看塔与山的相对位置。'][i]
+    break
+  }
+  case 'divider':{
+    // 5 V input, two equal 1 kΩ resistors, load parallel to R2.
+    const volts=5/(2+[0,.5,1][i])
+    const resistor=(x,y,t)=>box(x-6,y,12,28,W,1,I)+txt(x+13,y+18,t,11,I,'start')
+    d=line(69,14,69,133)+line(69,72,194,72)+line(69,133,194,133)+line(194,72,194,85)+line(194,119,194,133)
+    d+=dot(69,14,4,O)+txt(39,18,'5 V')+resistor(69,29,'1kΩ')+resistor(69,88,'1kΩ')+dot(69,72,4,O)
+    d+=i?line(194,85,194,119)+resistor(194,88,label):dot(194,85,3,W,I)+dot(194,119,3,W,I)+txt(219,106,'开路',11)
+    d+=line(194,72,194,53,O,2)+pill(194,36,volts.toFixed(2)+' V',R,15,98)+line(58,134,80,134)+line(62,139,76,139)+line(66,144,72,144)
+    d+=box(276,16,11,116,T)+box(276,132-116*volts/5,11,116*volts/5,O)
+    r=i?'并入 '+label+' 负载后，输出降至 '+volts.toFixed(2)+' V。':'空载时，两只等值电阻平分 5 V 电压。'
+    break
+  }
+  case 'seabird':{
+    const x=48+111*v,y=91-55*4*v*(1-v),drop=clamp(4*v-3)
+    d=sun(240,38,21)+mountain(4,116,93,52,'#718d83')+mountain(45,116,94,29,'#92aba4')
+    d+=path('M48 91Q159 -19 270 91',G,1,'none',dash)
+    d+=times(3,j=>path('M14 '+(116+j*8)+' q9 -6 18 0 t18 0'.repeat(8),'#428984',2))
+    d+=group(path('M-5 0Q-13 -18 -28 -18Q-20 -2 -12 6L-21 11Q-3 13 12 3L21 3L14 -2Q11 -8 7 -3L4 -2Q2 -19 -9 -25Z',I,1,I)+dot(11,-1,1.3,W)+line(14,1,22,2,O,2),shift(x,y))
+    d+=dot(x+21,y+7+20*drop,4,O,I)+note('西山',36,149)+note('东海',278,149)
+    r=v<.1?'从西山衔起一枚石子。':v<.75?'借风抬升，掠过海岸。':v<1?'精卫松开鸟喙，石子向海面落去。':'石子落入东海。'
+    break
+  }
+  case 'devices':{
+    const c=i===1?O:G
+    d=box(24,30,94,68,W,6,I)+box(30,36,82,54,I)+line(71,97,71,112,I,4)+line(45,113,97,113,I,4)
+    d+=times(4,j=>line(40,48+j*9,97-(j%3)*10,48+j*9,j===0?O:W,2))
+    d+=box(244,19,48,96,I,8)+box(248,24,40,84,W,6)+line(260,30,276,30,I,2)
+    d+=line(118,65,244,65,c,2,i===1?'':dash)+dot(181,65,14,c)+txt(181,70,['?','✓','×'][i],16,W)
+    d+=i===1?times(4,j=>line(253,51+j*9,281-(j%3)*4,51+j*9,j===0?O:I,2)):dot(268,65,5,T)
+    d+=note('个人主机',71,138)+note(label,181,107)+note('手机',268,138)
+    break
+  }
+  case 'carton':{
+    // Project a four-wall net. Each corner follows a circular arc about its crease.
+    const t=Math.min(1,v*1.5)*Math.PI/2,lid=t+clamp(3*v-2)*Math.PI/2
+    const project=([x,y,z])=>[160+x*.96-y*.45,109+x*.22+y*.49-z*.94]
+    const panel=(verts,col)=>path('M'+verts.map(p=>project(p).join(',')).join('L')+'Z',I,1.25,col)
+    const h=34*Math.sin(t),e=34*Math.cos(t)
+    const A=[-39,-28,0],B0=[39,-28,0],C=[39,28,0],D=[-39,28,0]
+    const left=[-39,-28-e,h],right=[39,-28-e,h]
+    d=panel([A,B0,C,D],W)+panel([A,B0,right,left],'#f1ac78')+panel([A,D,[-39-e,28,h],[-39-e,-28,h]],M)
+    d+=panel([B0,C,[39+e,28,h],[39+e,-28,h]],'#ce582e')+panel([D,C,[39,28+e,h],[-39,28+e,h]],'#ef8554')
+    const end=x=>[x,-28-e-56*Math.cos(lid),h+56*Math.sin(lid)]
+    d+=panel([left,right,end(39),end(-39)],'#f8dbab')
+    d+=txt(14,23,v<2/3?'折边':'合盖',12,R,'start')+txt(14,41,Math.round((v<2/3?t:lid-t)*180/Math.PI)+'°',14,I,'start')
+    r=v===0?'刀版摊开，底面四周各连一块侧板。':v<=2/3?'四面沿底边抬起，盒身逐渐成形。':v<.999?'盒盖绕后侧折线转动。':'盒盖与底面平行，完成试折。'
+    break
+  }
+  case 'island':{
+    d=box(8,5,304,144,'#cfe6e1',8)+times(18,j=>line(19+j*61%269,18+j*37%120,29+j*61%269,18+j*37%120,W,2))
+    d+=path('M28 93Q28 69 66 62T132 86Q118 126 53 128Z M166 45Q169 7 235 17L268 47Q213 80 166 45Z M220 100Q263 59 297 109L249 136Z',W,3,'#8ab098')
+    d+=mountain(184,47,49,38,I)+mountain(194,32,29,23,W)+mountain(211,52,42,26,'#45594a')
+    d+=path('M48 106L66 80L84 106Z',I,1,M)+line(66,81,66,106)+path('M235 103h41l-7 9h-28Z M254 84v18h-17Z',I,1,W)
+    if(i)d+=path(i===1?'M92 90Q146 133 228 106':'M92 90Q110 44 183 37',R,2,'none',dash)
+    d+=mark([92,228,183][i],[90,106,37][i],10,R)+pill(68,25,label,I,11,62)
+    break
+  }
+  case 'pricing':{
+    const qty=[5,9,10][i],price=qty<10?3:2.5
+    d=txt(26,19,'示例报价 · 满 10 颗每颗减 0.50 元',12,G,'start')
+    d+=times(10,j=>box(26+27*j,33,21,24,j<qty?O:B,4)+dot(36+27*j,45,4,j<qty?W:T))
+    d+=txt(26,88,qty+' × '+price.toFixed(2)+' 元  +  6 元运费',14,I,'start')
+    d+=line(26,104,291,104,T)+txt(26,133,'到手价',12,G,'start')+txt(291,136,'¥ '+(qty*price+6).toFixed(2),24,R,'end')
+    r=['先把运费算进总价，再比较报价。','还差一颗就能拿到第二档价格。','十颗比九颗少花 2 元，运费相同。'][i]
+    break
+  }
+  case 'byte':{
+    const value=parseInt(label,16)
+    d=times(8,j=>{
+      const x=34+j*36,on=value>>(7-j)&1
+      return txt(x,27,'b'+(7-j),11,G)+dot(x,58,13,on?M:B)+dot(x,58,8,on?O:G)+txt(x,92,on,16,on?R:I)
+    })+pill(160,126,label+' = '+value,I,14,126)
+    r='按高电平点亮来读，'+value.toString(2).padStart(8,'0')+' 对应十进制 '+value+'。'
+    break
+  }
+  case 'formation':{
+    const pos=[[[111,103],[209,103]],[[160,122],[160,86]],[[108,86],[212,122]]][i]
+    d=box(70,5,180,144,'#235b51',0)+box(80,12,160,130,'none',0,W)
+    d+=times(2,j=>line(80,50+54*j,240,50+54*j,W,1)+line(160,12+92*j,160,50+92*j,W,1))+line(67,77,253,77,I,4)
+    d+=dot(115,28,6,W)+dot(205,44,6,W)+times(2,j=>{
+      const [x,y]=pos[j]
+      return dot(x,y,13,j?W:O)+txt(x,y+4,j?'友':'你',12,j?I:W)
+    })+txt(38,41,'对方',11,G)+txt(38,115,'我方',11,G)
+    break
+  }
+  case 'shuttle':{
+    const end=[278,190,254][i]
+    d=box(12,121,296,17,'#9cc4ae',2)+line(14,121,306,121)+line(155,89,155,121,I,3)
+    d+=times(5,j=>line(149,90+6*j,161,90+6*j,G,1))+dot(43,45,4,I)
+    d+=path(['M43 45Q208 -39 278 121','M43 45Q155 31 190 121','M43 45L254 121'][i],O,2.4,'none',dash)
+    d+=dot(end,121,5,R)+note('球网',155,150)+note('底线',282,150)
+    break
+  }
   case 'go':case 'xiangqi':case 'chess':return chessboard(k,n,selected)
   case 'handoff': case 'milestone':
     d+=line(36,75,287,75,T,2)+columns((j,x,on)=>dot(x,75,6,on?O:W,on?R:G)+txt(x,114,b[j],13,on?R:G)+txt(x,134,c[j],11))
@@ -508,7 +626,7 @@ function render(s) {
 }
 
 
-const sliders = new Set('align dial snow poly graph pv wave timeline receipt compare gold grid beacon courtyard milestone'.split(' '))
+const sliders = new Set('carton parallax seabird align dial snow poly graph pv wave timeline receipt compare gold grid beacon courtyard milestone'.split(' '))
 const checklists = new Set(['bits','select','fill','memory'])
 const alternative = new Set(['go','chess','xiangqi','paper','cake','verify'])
 const presser = new Set(['gate','key'])
@@ -800,6 +918,16 @@ export function mountExperiment(el,p,onChange=()=>{}) {
   paint(false)
   return {advance,reset,destroy,sync:()=>signal(false,{initial:true}),hint:()=>{
     const tips={
+      parallax:'盯住照水塔，再慢慢向右拖。哪根廊柱先从塔前经过？',
+      divider:'把负载看作和下方电阻并联的一条支路。先猜一猜，换成 1 kΩ 时，电压会不会刚好减半？',
+      seabird:'飞到弧线最高处时先停一下。再往前拖，看看石子何时离开鸟喙。',
+      carton:'留意左上的角度。侧板立到 90°，盒盖才开始向内转。',
+      devices:'先授权，再撤销。观察代表手机的图标，哪一步断开了它与主机的连接？',
+      island:'从营地出发，沿虚线分别找到海上的帆船和山顶的信标。',
+      pricing:'把九颗和十颗的总价记下来。第二档单价适用于整单，运费只收一次。',
+      byte:'从右往左依次是 1、2、4、8……把亮灯的位权加起来，核对下方的十进制读数。',
+      formation:'橙色代表你，白色代表搭档。搭档上网后，后场两个角由谁保护？',
+      shuttle:'先看羽毛球离网带有多高，再看落点到对面底线的距离。',
       pv:'先别看云。盯紧右边曲线最高的那个点，虚线是晴天留下的位置。',
       spiral:'先点内圈，再点外圈。沿着同一种颜色向外找，相邻两颗灯转过的角度始终一样。',
       charge:'先算傍晚的 10 千瓦时。换到深夜，少付的部分还没有算进设备损耗。',

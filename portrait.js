@@ -723,7 +723,9 @@ function makeGlints(scene){
 // Drag sideways on touchscreens; vertical gestures are reserved for scrolling.
 // The caller controls the lifetime and can rotate the bust by an angle in radians.
 export function createPortrait(container,{reduced=false,full=false,onActivate,onProp,onReset,onAircraft}={}) {
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'})
+  // The portrait is rendered on demand. Retain the last complete frame
+  // while the browser suspends animation or moves this canvas between views.
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true,powerPreference:'low-power'})
   const gl=renderer.getContext()
   const debug=gl.getExtension('WEBGL_debug_renderer_info')
   const software=debug && /swiftshader|llvmpipe|basic render/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL))
@@ -1050,17 +1052,29 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
     if(remote())renderCrew(flight.trip.feed)
     else{
       if(flight?.trip?.feed)flight.trip.feed.hidden=true
+      if(pendingSize){
+        const {w,h,ratio}=pendingSize
+        pendingSize=null
+        renderer.setPixelRatio(ratio)
+        renderer.setSize(w,h,false)
+      }
       renderer.render(scene,camera)
+      if(container.classList.contains('preparing')&&!gl.isContextLost())container.classList.remove('preparing')
     }
     const settling=abs(target-yaw)>.0005||abs(pitchGoal-pitch)>.0005||abs(speed)>.002
     // Software rasterizers finish each gesture, then wait for fresh input.
     if(!quiet&&(!onDemand||performing||!dragging&&settling))queue()
   }
+  let pendingSize=null
   function measure() {
     const w=container.clientWidth,h=container.clientHeight
     if(!w || !h) return
-    renderer.setPixelRatio(min(window.devicePixelRatio||1,software?Math.min(1,594/max(w,h)):low?1.25:2,1400/max(w,h)))
-    renderer.setSize(w,h,false)
+    const ratio=min(window.devicePixelRatio||1,software?Math.min(1,594/max(w,h)):low?1.25:2,1400/max(w,h))
+    // Reparenting the canvas can deliver duplicate resize notifications.
+    // Each setSize clears the frame, even if the drawing buffer did not change.
+    // Apply the resize and draw in the same frame, never across two frames.
+    pendingSize=canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio)?{w,h,ratio}:null
+    dirty=true
     camera.aspect=w/h
     depth=max(10.72,9.02/camera.aspect)
     camera.position.set(0,.05,depth)
@@ -1070,7 +1084,7 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
   }
   const sizes=new ResizeObserver(measure)
   const seen=new IntersectionObserver(entries=>{
-    active=entries[0].isIntersecting
+    active=entries[entries.length-1].isIntersecting
     dirty=true
     queue()
   })
@@ -1300,7 +1314,9 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
     else return
     e.preventDefault()
   }
-  const listeners={pointerleave:leave,pointerdown:down,pointermove:move,pointerup:up,pointercancel:up,lostpointercapture:up,keydown,webglcontextrestored:queue}
+  const listeners={pointerleave:leave,pointerdown:down,pointermove:move,pointerup:up,pointercancel:up,lostpointercapture:up,keydown,
+    webglcontextlost:()=>container.classList.add('preparing'),
+    webglcontextrestored:measure}
   for(const [key,fn] of Object.entries(listeners)) canvas.addEventListener(key,fn)
   document.addEventListener('visibilitychange',queue)
   function dispose(){

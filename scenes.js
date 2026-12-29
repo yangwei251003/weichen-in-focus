@@ -1,6 +1,17 @@
 // Original interaction briefs, keyed by repository so gallery order is independent of navigation.
 export const subjects=["棋类研习","电气硬件","三维动效","游戏体验","互动教学","数据研究","创作设计","生活文旅","职业实践","个人网站","效率工具","AI 与插件"]
 export const scenes={
+  "foldwalk-360":["三维动效","lens","沿朱廊移动取景点","对照廊柱与远塔的相对位置","焦环"],
+  "benchlab-studio":["电气硬件","chip","改变分压器的负载电阻","观察负载接入后的输出电压","插扣"],
+  "jingwei-sea":["三维动效","cloud","帮精卫把石子带到海上","沿山脊追踪飞行弧线","轻拨"],
+  "relaydesk":["AI 与插件","key","给一台示例设备授权或断开","检查主机与手机间的连线","接通"],
+  "foldlab-carton":["创作设计","paper","拖动折线，把纸板折成立体纸盒","观察前后侧板怎样竖起","折页"],
+  "jelly-tide":["游戏体验","orb","从营地选一条离岛路线","在海图上标出航道或雪山信标","水滴"],
+  "xuanjia-local":["效率工具","chart","试算不同采购数量的到手总价","比较阶梯价和运费对总价的影响","计数"],
+  "chip-comics-51":["互动教学","book","切换一个字节，看看哪几位亮起","把二进制灯阵读成十六进制数","翻页"],
+  "aerostrike-v2":["游戏体验","spark","替双打搭档补位","看两人的防守范围怎样变化","哨音"],
+  "aerostrike-badminton":["游戏体验","pen","从同一位置换三种回球","沿球路比较落点和过网高度","轻扣"],
+  "relay-order-desk":["效率工具","paper","跟踪一张示例订单","在买家与商家之间传递工单","纸卡过手"],
   "agent-work-boundaries":["AI 与插件","paper","移交一张任务单","核对承接人和未完项","纸卡过手"],
   "ai-super-image-art-director":["创作设计","lens","替换一个风格标签","对比两张示例构图","快门"],
   "cli-anything-local":["AI 与插件","key","选一个工具图标","翻到对应命令说明","键入"],

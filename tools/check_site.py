@@ -17,8 +17,24 @@ for w,h,m in [(1265,786,False),(390,844,True)]:
  def click(s):
   l=p.locator(s).first
   l.tap() if m else l.click()
+ # Confirm the new collection, search, and return path before the full census.
+ click('#latest')
+ assert 'batch=20261229' in p.url
+ assert p.locator('.tile').count()==11 and p.locator('#workFilters small').first.inner_text()=='11'
+ p.locator('#searchbox').fill('羽毛球')
+ assert p.locator('.tile').count()==2
+ p.locator('#searchbox').fill('BOM')
+ assert p.locator('.tile').count()==1
+ click('.open-card')
+ assert p.locator('#modalTitle').inner_text()=='选价'
+ assert p.locator('.copy .primary').get_attribute('href')=='https://github.com/yangwei251003/xuanjia-local'
+ click('#modal .close')
+ p.wait_for_selector('#modal',state='hidden')
+ assert p.locator('.tile').count()==1
+ click('#latest')
+ assert 'batch=' not in p.url and not p.locator('#searchbox').input_value()
  click('#allAtOnce')
- p.wait_for_function("document.querySelectorAll('.tile').length==98")
+ p.wait_for_function("document.querySelectorAll('.tile').length==109")
  results=p.evaluate("""async()=>{
  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], issues=[]
  async function check(urls){
@@ -91,8 +107,8 @@ for w,h,m in [(1265,786,False),(390,844,True)]:
  }return {count:visited.size,text,failed}}""")
  print('awards',certs,err[:5],flush=True)
  Path('coverage-'+str(w)+'.json').write_text(json.dumps([results,scenes,certs,err],ensure_ascii=False),encoding='utf8')
- assert results['items']==98 and not results['issues'],results
- assert scenes['count']==98 and not scenes['issues'],scenes['issues']
+ assert results['items']==109 and not results['issues'],results
+ assert scenes['count']==109 and not scenes['issues'],scenes['issues']
  assert certs['count']==40 and certs['text']==8 and not certs['failed'] and not err,[certs,err]
  p.close()
 b.close()
