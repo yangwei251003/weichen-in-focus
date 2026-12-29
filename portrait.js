@@ -994,6 +994,10 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
       item.position.set(-1.471+.023*cos(cycle*.5)-.077*(1-k),
         -.264+(fixed?.023:.067)*sin(cycle)-.31*(1-k)+elevation+(board?.046*impact:.101*dip),
         .76-.65*(1-k)+pointing*.11)
+      if(id==='companion'){
+        item.scale.multiplyScalar(1.54)
+        item.position.x-=.135
+      }
       const sparkle=id==='spark'
       const roll=id==='key'&&!quiet?.77*(1-smooth(t/.51)):0
       item.rotation.set(
@@ -1012,7 +1016,7 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
             .146+.212*sin(cycle*.73)+.47*deltaValue+(1-k)*.92,
             lean+.083*sin(cycle*.82)+deltaValue*(id==='paper'?.92:.31)-.092*dip)
         }
-        item.userData.update(level,board?impact:dip,drift,meta)
+        item.userData.update(id==='companion'?hover:level,board?impact:dip,drift,meta)
       }else if(id==='key'){
         item.rotation.x+=deltaValue*.42
         item.position.y-=dip*.191
@@ -1251,6 +1255,7 @@ export function createPortrait(container,{reduced=false,full=false,onActivate,on
   function cue(next){
     if(flight)setFlight(null)
     if(destroyed||(!props.has(next)&&next!=='hello'&&next!=='reset'))return
+    canvas.setAttribute('aria-label',next==='companion'?'杨炜晨与 AI 伙伴。拖动或用方向键旋转，点伙伴或按回车看三站面试演示。':defaultLabel)
     if(next==='reset'){name='reset';age=0;swapDelay=0;meta={};previous=null;home();return}
     const same=next===name&&props.has(next)
     if(props.has(next)){

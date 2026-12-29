@@ -10,6 +10,8 @@ import { catalog } from './catalog.js'
 import { scenes, subjects } from './scenes.js'
 import { play as tone, enable, hush, setVolume } from './foley.js'
 import { jacket } from './print.js'
+import { setupStudio, cases } from './studio.js'
+import { methodFor, methods, attachMethod } from './methods.js'
 const projects=[...original,...extra,...catalog].map((p,id)=>{
   const [subject,prop,action,reaction,sound]=scenes[p.slug]
   return {...p,artId:p.id??id,id,subject,prop,action,reaction,sound,art:p.art??p.slides.length,
@@ -24,15 +26,16 @@ function stored(name,defaultValue){
   try{return JSON.parse(localStorage.getItem(shelfKey+name))??defaultValue}catch{return defaultValue}
 }
 function remember(name,value){try{localStorage.setItem(shelfKey+name,JSON.stringify(value))}catch{}}
-let recent=indexOfSlug.get(stored('last',''))||projects[0]
+let recent=indexOfSlug.get(stored('last',''))||projects[1]
 const poster=p=>p.art?'./works/'+p.artId+'-0.webp':jacket(p)
 const pool=subjects.map(s=>projects.filter(p=>p.subject===s))
-const sequenceList=[]
-// Cycle through fields instead of pinning six entries to the front of the reel.
-const cycle=[2,1,0,4,5,7,3,9,6,8,10,11]
+const sequenceList=[...cases.map(c=>indexOfSlug.get(c.slug)),indexOfSlug.get('lixu-prompt-studio'),indexOfSlug.get('nengce-pilot')]
+// Start with work that can be tried in the AI studio, then alternate fields.
+const cycle=[11,4,3,7,1,10,2,5,0,9,6,8]
 const rounds=Math.max(...pool.map(group=>group.length))
 for(let round=0;round<rounds;round++)for(const i of cycle){
-  if(pool[i].length)sequenceList.push(pool[i].shift())
+  const p=pool[i].shift()
+  if(p&&!sequenceList.includes(p))sequenceList.push(p)
 }
 const order=new Map(sequenceList.map((p,i)=>[p.slug,i]))
 const edition=p=>number(order.get(p.slug)+1)
@@ -93,7 +96,7 @@ async function listen(next){
   $('#soundInRoom').textContent=name
   for(const b of $$('[data-mix]'))b.setAttribute('aria-pressed',b.dataset.mix===mix)
   $('#mixNote').textContent=!running&&next!=='off'?'浏览器未开启音频，请轻点重试。':
-    {studio:'听听旋翼变速、琴弦振动与棋子落盘的声音。',light:'只留轻柔的操作反馈，适合边讲边试。',off:'安静浏览。所有提示仍可通过画面阅读。'}[mix]
+    {studio:'听听芯片点亮、琴弦振动与棋子落盘的声音。',light:'只留轻柔的操作反馈，适合边讲边试。',off:'安静浏览。所有提示仍可通过画面阅读。'}[mix]
 }
 function soundToggle(e){
   const btn=e.currentTarget
@@ -121,7 +124,7 @@ startFull.className='startFull'
 startFull.textContent='完整动效 ↗'
 startFull.onclick=()=>setMotion('full')
 $('.pitch .eyebrow').append(startFull)
-const opening=$('#opening'),stage=$('.stage'), instrument=$('.instrument')
+const opening=$('#opening'),stage=$('.stage'), instrument=$('.instrument'),coverPage=$('#cover'),reel=$('#screening')
 let playing=false, sequence=[]
 function finish(){
   if(!playing)return
@@ -129,22 +132,21 @@ function finish(){
   opening.hidden=true
   for(const a of sequence)a.cancel()
   sequence=[]
-  stage.inert=false
+  coverPage.inert=false
   $('#header').inert=false
 }
 function play(requested=false){
   finish()
   if(simple&&!requested)return
-  stage.inert=true
+  coverPage.inert=true
   $('#header').inert=true
   playing=true
   opening.hidden=false
   const lens=$('.lens')
   const mobile=innerWidth<751
-  // Focus enters the right lens, then the glint reaches the switch.
+  // The familiar eyeglass mark now opens onto the AI partner's display.
   sequence.push(animate($('.glint'),[{translate:'-150px',opacity:0},{opacity:1,offset:.5},{translate:'165px',opacity:0}],630,100))
   sequence.push(animate($('.introSpark'),[{scale:'.38',rotate:'-45deg'},{scale:'1.15',offset:.6},{scale:'1',rotate:'0deg'}],485))
-  sequence.push(animate($('.spark'),[{translate:'0 -24px'},{translate:'0 11px',offset:.51},{translate:'0 -5px',offset:.74},{translate:'0'}],380,717))
   const y=mobile?-innerHeight*.17:-innerHeight*.05
   const dx=lens.clientWidth*.228
   const move=(x,dy,k,ang)=>'translate('+x+'px,'+dy+'px) rotate('+ang+'deg) scale('+k+')'
@@ -154,20 +156,17 @@ function play(requested=false){
     {transform:move(-dx*.7,y*.9,1.8,1),offset:.68},
     {transform:move(-dx,y,mobile?12:6,0)}
   ],{duration:1250,easing:'cubic-bezier(.35,.12,.52,1)',fill:'both'}))
-  sequence.push(animate(instrument,[{transform:'scale(.48) rotate(-19deg)'},{transform:'none'}],1200))
-  for(let [i,cap] of $$('.cap').entries()){
-    sequence.push(animate(cap,[{transform:'translateY(-90px) rotate(-35deg) scale(.4)',opacity:0},{transform:'none',opacity:1}],480,665+i*75))
-  }
-  sequence.push(animate($('.pitch'),[{transform:'translateY(26px)',opacity:0},{opacity:1}],390,824))
-  sequence.push(animate($('.hostFace'),[{translate:'0 42%',opacity:0},{translate:'0 -5%',opacity:1,offset:.76},{translate:'0 0',opacity:1}],496,720))
-  sequence.push(animate($('.thumbnails'),[{translate:'0 40px',opacity:0},{translate:'0 0',opacity:1}],395,845))
+  sequence.push(animate($('.apparatus'),[{transform:'translateY(26px) scale(.72)'},{transform:'none'}],830,300))
+  sequence.push(animate($('.manifesto'),[{transform:'translateY(18px)',opacity:0},{opacity:1}],395,700))
+  sequence.push(animate($('#inHand'),[{scale:'.25',opacity:0},{scale:1.05,opacity:1,offset:.8},{scale:1}],380,850))
+  sequence.push(animate($('.choiceStrip'),[{translate:'0 28px',opacity:0},{translate:'0 0',opacity:1}],370,843))
   const exit=opening.animate([{opacity:1},{opacity:0}],{duration:190,delay:1060,fill:'forwards'})
   sequence.push(exit)
-  exit.onfinish=()=>{finish();exposeTrail(featured[current]);if(requested)tone('key')}
+  exit.onfinish=()=>{finish();studio.wake();if(requested)tone('key')}
 }
 $('#skip').onclick=finish
 for(const event of ['wheel','touchmove','pointerdown'])window.addEventListener(event,e=>{if(playing && !e.target.closest('#skip'))finish()},{passive:true})
-$('#replay').onclick=()=>{change(0);window.scrollTo({top:0,behavior:'instant'});play(true)}
+$('#replay').onclick=()=>{window.scrollTo({top:0,behavior:'instant'});play(true)}
 let seen=false
 try{seen=sessionStorage.getItem('studio-intro')==='1'}catch{}
 if(!seen&&!location.hash&&!simple&&!scrollY&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward'){
@@ -176,11 +175,12 @@ if(!seen&&!location.hash&&!simple&&!scrollY&&performance.getEntriesByType('navig
 }
 // The first frame is complete even when the larger image is still streaming.
 const keyboard=$('.keyArt')
-const previews=import.meta.glob('./previews/[0-9]*.webp',{eager:true,query:'?inline',import:'default'})
+const previews=import.meta.glob('./previews/[0-9]*.webp',{eager:true,query:'?url',import:'default'})
 const firstFrame=$('.board').src
 const smallCover=p=>!p.id?firstFrame:previews['./previews/'+p.artId+'.webp']||poster(p)
 const crispImages=new Map()
 for(const el of $$('img[data-hd]')){
+  if(reel.contains(el))continue
   const source=el.dataset.hd
   if(!crispImages.has(source)){
     const full=new Image()
@@ -188,7 +188,8 @@ for(const el of $$('img[data-hd]')){
     full.src=source
     crispImages.set(source,full.decode().then(()=>full.src,()=>null))
   }
-  crispImages.get(source).then(src=>{if(src&&el.isConnected)el.src=src})
+  const startURL=el.src
+  crispImages.get(source).then(src=>{if(src&&el.isConnected&&el.src===startURL)el.src=src})
 }
 for(const item of $$('.cap,.keyArt,.thumb,.circle')){
   if(item.getAttribute('aria-label'))item.title=item.getAttribute('aria-label')
@@ -279,7 +280,7 @@ function fitTitle(){
 window.addEventListener('resize',fitTitle)
 document.fonts.ready.then(fitTitle)
 function swapFocus(from,dir){
-  if(simple||scrollY>innerHeight)return
+  if(simple||reel.hidden)return
   $('.outgoing')?.remove()
   const img=from.querySelector('img')
   if(!img?.complete)return
@@ -349,7 +350,24 @@ function change(index,quiet=false) {
     animate(ribbon,[{opacity:.1,translate:dir*22+'% 0'},{opacity:1,translate:'0'}],620)
   }
 }
-if(recent.id&&!location.hash)change(order.get(recent.slug),true)
+function present(p) {
+  if(reel.hidden){
+    reel.hidden=false
+    for(const img of reel.querySelectorAll('img[data-hd]')){
+      const copy=new Image()
+      copy.src=img.dataset.hd
+      copy.decode().then(()=>img.src=copy.src,()=>{})
+    }
+  }
+  change(order.get(p.slug),true)
+  requestAnimationFrame(fitTitle)
+}
+$('#closeReel').onclick=()=>{
+  reel.hidden=true
+  if(location.hash==='#screening')history.replaceState(null,'',location.pathname+location.search+'#works')
+  $('#works').scrollIntoView({behavior:'instant'})
+  $('#showReel').focus({preventScroll:true})
+}
 $$('.thumb').forEach((e,i)=>e.onclick=()=>change(i))
 $('.controls .next').onclick=()=>change(current+1)
 $('.controls .prev').onclick=()=>change(current-1)
@@ -368,7 +386,7 @@ exhibit.addEventListener('pointerup',e=>{
 })
 exhibit.addEventListener('pointercancel',()=>x0=null)
 stage.addEventListener('pointermove',e=>{
-  if(simple||current||e.pointerType!=='mouse')return
+  if(simple||featured[current].id||e.pointerType!=='mouse')return
   instrument.style.setProperty('--x',e.clientX/innerWidth*2-1)
   instrument.style.setProperty('--y',e.clientY/innerHeight*2-1)
 })
@@ -386,7 +404,7 @@ const search=$('#searchbox'),galleryBox=$('#gallery'),workFilters=$('#workFilter
 const latestBatch='20261229'
 const additions=projects.filter(p=>p.batch===latestBatch)
 let onlyNew=new URLSearchParams(location.search).get('batch')===latestBatch
-let category='',page=1,allAtOnce=false,access=0,onlySaved=false
+let category='',method='',page=1,allAtOnce=false,access=0,onlySaved=false
 let chosen=[...new Set(stored('playlist',[]))].filter(k=>indexOfSlug.has(k))
 let filtered=[],detailProject=null
 const PER_PAGE=12
@@ -400,7 +418,31 @@ const keywords=[
   '控制原理 电气 闭环 反馈', '无人机 低空 飞行 模拟 Godot', '科普 3D 机械 动画', '文旅 旅行 地图'
 ]
 
-const corpus=projects.map(p=>[keywords[p.id],extraSearch[p.slug],p.keywords,p.title,p.en,p.slug,p.kind,p.state,p.tech,p.brief,p.role,p.result,p.story,p.subject,p.action,...p.slides].join(' ').toLowerCase())
+const corpus=projects.map(p=>{
+  const {label,prompt,check}=methodFor(p)
+  return [keywords[p.id],extraSearch[p.slug],p.keywords,p.title,p.en,p.slug,p.kind,p.state,p.tech,p.brief,p.role,p.result,p.story,p.subject,p.action,label,prompt,check,...p.slides].join(' ').toLowerCase()
+})
+$('#capability').innerHTML=`<label>${icon('neural')}<select id="method" aria-label="按 AI 用法筛选作品">
+  <option value="">全部 AI 用法</option>${Object.entries(methods).map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('')}
+  </select></label>
+  <div class="methodTabs" role="group" aria-label="按 AI 用法筛选作品">
+    <button data-method="">${icon('neural')}全部 AI 用法</button>
+    ${Object.entries(methods).map(([id,label])=>'<button data-method="'+id+'">'+label+'<small></small></button>').join('')}
+  </div>
+  <button id="showReel">作品放映台 ${icon('right')}</button>`
+function applyMethod(id){
+  method=$('#method').value=id
+  tone('filter')
+  gallery()
+}
+$('#method').onchange=e=>applyMethod(e.target.value)
+for(const tab of $$('.methodTabs button'))tab.onclick=()=>applyMethod(tab.dataset.method)
+$('#showReel').onclick=()=>{
+  present(filtered.includes(recent)?recent:filtered[0]||featured[0])
+  history.replaceState(null,'',location.pathname+location.search+'#screening')
+  reel.scrollIntoView({behavior:'instant'})
+  $('#details').focus({preventScroll:true})
+}
 const visibleTiles=new Set()
 const tileObserver=new IntersectionObserver(entries=>{
   for(const {target,isIntersecting} of entries){
@@ -431,14 +473,11 @@ function pin(key){
   else refreshList()
 }
 // A short, independent tour. Switching stops never resets the gallery.
-const routeNotes=[
-  [1,'阳光变弱时，功率峰值会怎样移动？','拖动云影，观察橙色曲线与晴天虚线的峰顶。','曲线用来解释趋势，单位和参数见完整仿真。未核对实物测量。'],
-  [5,'再点亮一圈，螺旋会变成什么样？','切换内、中、外圈，比较点亮 24、56 和 96 颗灯时的排列。','完整原作可用同一段合成信号比较三种光纹。实板供电与装配待测。'],
-  [4,'同样买 10 千瓦时，深夜能少付多少？','先选傍晚，再选深夜。算出两张账单的差，再看原作的 15 分钟策略回放。','线上案例只读，重算需要本机环境。示例电价无法证明实际收益。']
-]
-const stops=routeNotes.map(([id],index)=>{
+const routeNotes=cases.slice(0,3)
+const engineering=routeNotes.map(c=>indexOfSlug.get(c.slug))
+const stops=engineering.map((p,index)=>{
   const button=document.createElement('button')
-  button.textContent=num(index+1)+' '+projects[id].title
+  button.textContent=num(index+1)+' '+p.title
   button.onclick=()=>visit(index)
   $('#stops').append(button)
   return button
@@ -447,8 +486,8 @@ let station=0
 function visit(index,audible=true){
   if(audible)tone("route",index/2)
   station=index
-  const [id,q,experiment,scope]=routeNotes[index]
-  const project=projects[id]
+  const {ask,assist,check,result}=routeNotes[index]
+  const project=engineering[index]
   stops.forEach((s,j)=>s.setAttribute('aria-pressed',String(j===index)))
   const frame=$('#tourCover'), notice=frame.querySelector('span'), retry=frame.querySelector('button')
   function loadStation(){
@@ -470,28 +509,28 @@ function visit(index,audible=true){
       retry.hidden=false
     }
     frame.append(photo)
-    photo.src=cover(id)
+    photo.src=poster(project)
   }
   retry.onclick=loadStation
   loadStation()
-  $('#question').textContent=q
-  $('#experiment').textContent=experiment
-  $('#role').textContent=project.role
-  $('#scope').textContent=scope
+  $('#question').textContent=ask
+  $('#experiment').textContent=assist
+  $('#role').textContent=check
+  $('#scope').textContent=result
   $('#tryWork').href=project.url
   $('#tryWork').textContent='打开'+project.title+' ↗'
-  $('#detailWork').onclick=e=>openProject(id,e.currentTarget)
+  $('#detailWork').onclick=e=>openProject(project.id,e.currentTarget)
   $('#nextWork').textContent=index===routeNotes.length-1?'回到首站 ↺':'下一站 →'
   $('#nextWork').onclick=()=>visit((index+1)%routeNotes.length)
 }
-$('#playThree').onclick=()=>{
-  const line=routeNotes.map(([id])=>projects[id])
-  tour(line[station],[...line.slice(station),...line.slice(0,station)])
+function interview(){
+  tour(engineering[0],engineering)
+  coachStep('prompt')
 }
-$('#interview').onclick=()=>{
-  const line=['weichen-career-lab','dianqi-practice-lab','nengce-pilot'].map(slug=>indexOfSlug.get(slug))
-  tour(line[0],line)
-}
+$('#interview').onclick=interview
+$('#playThree').onclick=()=>tour(engineering[station],[...engineering.slice(station),...engineering.slice(0,station)])
+$('#energy').onclick=()=>tour(projects[1],[projects[1],projects[5],projects[4]])
+$('#pitchRoute').onclick=()=>tour(projects[17],[projects[17],projects[1],projects[4]])
 function foldFilters(open){
   $('#works').classList.toggle('filtering',open)
   $('#filterControl').setAttribute('aria-expanded',open)
@@ -516,19 +555,25 @@ function gallery(reset=true){
   if(reset)page=1
   const query=search.value.toLowerCase().trim().split(/\s+/)
   const arr=onlySaved?chosen.map(k=>indexOfSlug.get(k)):onlyNew?additions:sequenceList
-  filtered=arr.filter(p=>(!category||p.subject===category)&&(!access||access===(p.url?(p.url===p.repo?2:1):3))&&query.every(q=>corpus[p.id].includes(q)))
+  const subset=method?arr.filter(p=>methodFor(p).id===method):arr
+  for(const tab of $$('.methodTabs button')){
+    const id=tab.dataset.method
+    tab.setAttribute('aria-pressed',id===method)
+    if(id)tab.querySelector('small').textContent=num(arr.filter(p=>methodFor(p).id===id).length)
+  }
+  filtered=subset.filter(p=>(!category||p.subject===category)&&(!access||access===(p.url?(p.url===p.repo?2:1):3))&&query.every(q=>corpus[p.id].includes(q)))
   const n=filtered.length,last=Math.max(1,Math.ceil(n/PER_PAGE))
   page=Math.min(last,page)
   const start=allAtOnce?0:(page-1)*PER_PAGE,stop=allAtOnce?n:Math.min(n,start+PER_PAGE)
   // Category numbers describe the current collection, including custom playlists.
   Array.from(workFilters.children).forEach((button,i)=>{
-    const total=i?arr.filter(p=>p.subject===subjects[i-1]).length:arr.length
+    const total=i?subset.filter(p=>p.subject===subjects[i-1]).length:subset.length
     button.querySelector('small').textContent=num(total)
   })
   $('#latest').setAttribute('aria-pressed',onlyNew)
   $('#latest').textContent=onlyNew?'新收录 ×':'新收录 '+additions.length
   $('#count').textContent=n
-  $('#filterControl span').textContent=category||'全部分类'
+  $('#filterControl span').textContent=category||(access?channels[access].textContent:'全部分类')
   $('#works').classList.toggle('hasSelection',!!chosen.length)
   $('#filterControl').classList.toggle('condition',!!access||!!category)
   galleryBox.dataset.found=n
@@ -540,16 +585,22 @@ function gallery(reset=true){
   visibleTiles.clear();tileObserver.disconnect()
   galleryBox.innerHTML=filtered.slice(start,stop).map(p=>`<article class="tile" data-id="${p.id}">
     <button class="open-card" aria-label="查看《${esc(p.title)}》">
-      <span class="visual" style="--tile:${color(p)}"><img loading="lazy" decoding="async" src="${poster(p)}" alt=""></span>
+      <span class="visual" style="--tile:${color(p)}"><img loading="lazy" decoding="async" src="${poster(p)}" alt=""><span class="promptPreview" aria-hidden="true">${esc(methodFor(p).prompt)}</span></span>
       <span class="meta"><b>${esc(p.title)}</b>${icon('out')}</span>
       <span class="tech"><i>${edition(p)}</i>${esc(p.kind)}</span>
       <span class="summary">${esc(p.brief)}</span></button>
+    <button class="useAI" aria-label="查看《${esc(p.title)}》的 AI 协作示例，${methodFor(p).label}">${icon('neural')}AI · ${methodFor(p).label} ${icon('right')}</button>
     <button class="pin" data-pin="${p.slug}"></button>
     <button class="try" aria-label="和杨炜晨一起试《${esc(p.title)}》"><img src="./art/guide.webp" alt="">一起试试</button>
    </article>`).join('')
   $$('.tile').forEach((el,i)=>{
     const p=projects[+el.dataset.id]
     el.querySelector('.open-card').onclick=e=>openProject(p.id,e.currentTarget)
+    el.querySelector('.useAI').onclick=e=>{
+      openProject(p.id,e.currentTarget)
+      $('#methodNote details').open=true
+      $('#methodNote summary').focus({preventScroll:true})
+    }
     el.querySelector('.try').onclick=()=>tour(p,filtered)
     tileObserver.observe(el.querySelector('.visual'))
     if(i<12)animate(el,[{translate:'0 8px'},{translate:'0'}],145,Math.min(3,i)*20)
@@ -558,7 +609,7 @@ function gallery(reset=true){
   $('#pages').innerHTML=n<=PER_PAGE||allAtOnce?'':Array.from({length:last},(_,i)=>'<button aria-label="第 '+(i+1)+' 页" aria-current="'+(page===i+1)+'">'+(i+1)+'</button>').join('')
   $$('#pages button').forEach((b,i)=>b.onclick=()=>{
     tone('filter');page=i+1;gallery(false)
-    $('#archiveTools').scrollIntoView({behavior:'instant',block:'start'})
+    $('#archiveInfo').scrollIntoView({behavior:'instant',block:'start'})
     $('.open-card')?.focus({preventScroll:true})
   })
   schedule()
@@ -580,7 +631,7 @@ function resetGallery(saved=false,newOnly=false){
     else url.searchParams.delete('batch')
     history.replaceState(history.state,'',url)
   }
-  onlySaved=saved;search.value='';mode(0);workFilters.firstElementChild.click()
+  onlySaved=saved;search.value='';method=$('#method').value='';mode(0);workFilters.firstElementChild.click()
 }
 $('#empty button').onclick=()=>{resetGallery();search.focus()}
 $('#chosen').onclick=()=>resetGallery(!onlySaved)
@@ -751,6 +802,9 @@ $$('[data-proof]').forEach(el=>el.onclick=()=>{
   const h=honors[+el.dataset.proof]
   openAward(qualifications.indexOf(h),qualifications)
 })
+const homeBase=$('#homeBase')
+const flightLink=()=>['#homeBase','#flightStrip','#driveLab'].includes(location.hash)
+homeBase.dataset.view=flightLink()?'flight':'ai'
 const flight=connectFlight({simple:()=>simple,character:()=>character,tone})
 flight.attach(mountDrive($('#driveLab'),{tone,simple:()=>simple,onSignal:flight.receive}))
 
@@ -790,12 +844,18 @@ function restore(){
   detailProject=null
   if(requestTop){
     requestTop=false
-    history.replaceState(null,'',location.pathname+location.search+'#top')
-    window.scrollTo({top:0,behavior:'instant'})
-    $('#details').focus({preventScroll:true})
+    history.replaceState(null,'',location.pathname+location.search+'#screening')
+    // popstate fires before the browser restores the previous scroll offset.
+    // The new destination should win after history traversal has finished.
+    requestAnimationFrame(()=>{
+      if(reel.hidden||modal.open||tourRoom.open)return
+      reel.scrollIntoView({behavior:'instant'})
+      $('#details').focus({preventScroll:true})
+    })
     return
   }
-  const trigger=before.id!==undefined?document.querySelector('#gallery [data-id="'+before.id+'"] .open-card')||$('#searchbox'):before.focus
+  const trigger=before.focus?.isConnected?before.focus:
+    before.id!==undefined?document.querySelector('#gallery [data-id="'+before.id+'"] .open-card')||$('#searchbox'):null
   trigger?.focus({preventScroll:true})
   requestAnimationFrame(()=>{
     if(!modal.open && !tourRoom.open && document.activeElement===document.body)trigger?.focus({preventScroll:true})
@@ -823,6 +883,7 @@ function openProject(i,trigger){
       <h2 id="modalTitle">${esc(p.title)}</h2></div>
       <button class="liveDemo"><img src="./art/guide.webp" alt=""><span><b>跟我一起试试</b><small>${esc(p.action)}</small></span>${icon('right')}</button>
       <div class="story">
+       <div id="methodNote"></div>
        <div class="decision"><h3>我的取舍</h3><p>${esc(p.role)}</p>
        <h3>验证到哪一步</h3><p>${esc(p.result)}</p></div>
        <details><summary>展开创作手记</summary><p>${esc(p.story)}</p>
@@ -830,16 +891,17 @@ function openProject(i,trigger){
        </details>
       </div>
       <div class="actions">${p.url?link(p.state,p.url,'primary'):'<a class="primary localPlay" href="#play-'+p.slug+'">站内演示 '+icon('right')+'</a>'}${p.repo!==p.url?link('GitHub 源码',p.repo,'smallLink'):''}</div>
-      <div class="caseTools"><button data-pin="${p.slug}"></button><button id="moveHere">移到首屏</button><button id="share">复制链接</button></div>
+      <div class="caseTools"><button data-pin="${p.slug}"></button><button id="moveHere">移到放映台</button><button id="share">复制链接</button></div>
     </div></div>`,'work-'+p.slug,trigger)
-  const originImg=trigger?.querySelector('img')||(!trigger&&scrollY<innerHeight*.7?(p.id?art:keyboard).querySelector('img'):null)
+  const originImg=trigger?.querySelector('img')||(!trigger&&!reel.hidden?(p.id?art:keyboard).querySelector('img'):null)
   const carryIn=()=>{if(originImg)carry(originImg,$('.showcase'),modal)}
   $('.story details').ontoggle=()=>tone('film')
+  attachMethod($('#methodNote'),p,{tone,icon,esc,tryIt:()=>{ $('.liveDemo').click();coachStep('prompt') }})
   refreshList()
   if(!p.url)$('.localPlay').onclick=e=>{e.preventDefault();$('.liveDemo').click()}
   $('.liveDemo').onclick=()=>{inside.querySelector('video')?.pause();tour(p,filtered.includes(p)?filtered:sequenceList)}
   $('#moveHere').onclick=()=>{
-    change(order.get(p.slug))
+    present(p)
     requestTop=true
     dismiss()
   }
@@ -970,11 +1032,20 @@ function openAward(index,items=list){
 function goToView(){
   const hash=location.hash.slice(1)
   if(tourRoom.open){closeRoom();return}
+  if(hash==='ai-tour'){
+    history.replaceState(null,'',location.pathname+location.search+'#ai')
+    $('#ai').scrollIntoView({behavior:'instant'})
+    interview()
+    return
+  }
   const lab=hash.startsWith('play-')?indexOfSlug.get(hash.slice(5)):null
   if(lab){
     const forward=history.state?.lab
     if(!forward)history.replaceState(null,'',location.pathname+location.search+'#works')
-    tour(lab,sequenceList,!!forward);return
+    const guided=history.state?.interview&&engineering.includes(lab)
+    tour(lab,guided?engineering:sequenceList,!!forward)
+    if(guided)coachStep('prompt')
+    return
   }
   const project=projects.find(p=>'work-'+p.slug===hash)
   const record=/^record-[1-9][0-9]*$/.test(hash)?honors[Number(hash.slice(7))-1]:null
@@ -1009,6 +1080,13 @@ function goToView(){
 window.addEventListener('popstate',goToView)
 window.addEventListener('keydown',e=>{
   if(playing){finish();if(e.key!=='Tab')e.preventDefault();return}
+  // Handle stacked dialogs before native CloseWatcher dismisses the top
+  // dialog. Two quick Escape presses should not discard the underlying notes.
+  if(e.key==='Escape'&&tourRoom.open&&!soundMenu.getClientRects().length){
+    e.preventDefault()
+    if(!e.repeat)leaveLayer()
+    return
+  }
   if(e.target.matches('input,video,canvas,select')||e.target.closest('.experiment') || e.altKey||e.metaKey||e.ctrlKey)return
   const delta=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0
   if(!delta)return
@@ -1016,7 +1094,8 @@ window.addEventListener('keydown',e=>{
   else if(modal.open)step?.(delta)
   else if(e.target.closest('.figure'))character?.rotate(delta*Math.PI/4)
   else if(e.target.closest('.shelf')){selectAward(focusAward+delta);if(e.target.closest('.rack'))rack.children[focusAward].focus({preventScroll:true})}
-  else if(scrollY<stage.offsetHeight*.56)change(current+delta)
+  else if(!reel.hidden&&Math.abs(reel.getBoundingClientRect().top)<innerHeight*.52)change(current+delta)
+  else if(e.target.closest('#cover'))studio.turn(delta)
   else return
   e.preventDefault()
 })
@@ -1027,16 +1106,23 @@ function frame(){
   const h=innerHeight,y=scrollY
   $('#header').classList.toggle('scrolled',y>32)
   $('#header').style.setProperty('--scroll',y/Math.max(1,document.documentElement.scrollHeight-h))
-  const here=$('#about').getBoundingClientRect().top<h*.4||y+h>=document.documentElement.scrollHeight-5?2:$('#honors').getBoundingClientRect().top<h*.4?1:0
-  $$('nav a').forEach((a,i)=>a.classList.toggle('on',i===here))
-  stage.style.setProperty('--film',simple?0:Math.min(1,y/h))
+  const workHere=$('#works').getBoundingClientRect().top<h*.4||!reel.hidden&&reel.getBoundingClientRect().top<h*.4
+  const here=$('#about').getBoundingClientRect().top<h*.4||y+h>=document.documentElement.scrollHeight-5?3:$('#honors').getBoundingClientRect().top<h*.4?2:workHere?1:0
+  $$('nav a').forEach((a,i)=>{
+    if(a.classList.contains('on')!==(i===here))a.classList.toggle('on',i===here)
+    if(i===here&&!a.hasAttribute('aria-current'))a.setAttribute('aria-current','location')
+    if(i!==here&&a.hasAttribute('aria-current'))a.removeAttribute('aria-current')
+  })
+  const offset=reel.hidden?0:Math.max(0,-reel.getBoundingClientRect().top)
+  stage.style.setProperty('--film',simple?0:Math.min(1,offset/h))
   if(!simple){
-    $('#top').style.setProperty('--passing',Math.min(1,y/(.84*h)))
+    $('#top').style.setProperty('--passing',Math.min(1,offset/(.84*h)))
+    if(y<=coverPage.offsetHeight+100)coverPage.style.setProperty('--scrollY',Math.min(1,y/h))
     const indexY=$('#works').getBoundingClientRect().top
     $('#works').style.setProperty('--arrival',Math.max(0,Math.min(1,(h-indexY)/(.68*h))))
   }
   $('.shelf').style.setProperty('--rise',simple?0:Math.max(0,Math.min(1,($('.shelf').getBoundingClientRect().top/h-.18)*1.25)))
-  exhibit.style.setProperty('--depth',simple?0:Math.min(1,y/h))
+  exhibit.style.setProperty('--depth',simple?0:Math.min(1,offset/h))
   for(const el of $$('.sectionHead,.certificate')){
     const v=el.getBoundingClientRect().top/h
     el.style.setProperty(el.classList.contains('sectionHead')?'--enter':'--rise',simple?0:Math.max(0,Math.min(1,(v-.6)*2.4)))
@@ -1055,6 +1141,29 @@ const holder=$('#portrait'), figure=$('.figure'),tourRoom=$('#tourRoom')
 let loading,origin,session,activeWork=recent,walk=sequenceList,turn=0
 let visiting=false,nextDetail=null,labModule
 const selectProject=$('#whichWork')
+const coach=$('#coach'),showCoach=$('#showCoach')
+// On narrow screens the note sits in the layout between the portrait
+// and its controls, so a longer prompt can wrap without covering the face.
+figure.querySelector('.figureTools').before(coach)
+const [askAI,validate,hideCoach]=coach.querySelectorAll('button')
+function coachStep(step){
+  if(step&&!$('#insight').hidden)explain(false)
+  const entering=coach.hidden
+  coach.hidden=!step
+  showCoach.setAttribute('aria-expanded',!!step)
+  if(!step)return
+  const m=methodFor(activeWork)
+  askAI.setAttribute('aria-pressed',step==='prompt')
+  validate.setAttribute('aria-pressed',step==='check')
+  $('#coach small').textContent=m.label+'示例'
+  $('#coach p').textContent=m[step]
+  if(entering)animate(coach,[{opacity:.2,translate:'0 9px'},{opacity:1,translate:'0'}],190)
+  else animate($('#coach p'),[{opacity:.2,translate:'0 4px'},{opacity:1,translate:'0'}],180)
+}
+showCoach.onclick=()=>{tone('filter');coachStep(coach.hidden?'prompt':null)}
+askAI.onclick=()=>coachStep('prompt')
+validate.onclick=()=>coachStep('check')
+hideCoach.onclick=()=>{coachStep(null);showCoach.focus({preventScroll:true})}
 function welcome(p){
   $('.guideText span').textContent='《'+p.title+'》 · '+p.action
   figure.dataset.cue=p.prop
@@ -1063,6 +1172,7 @@ function welcome(p){
 function explain(open=$('#insight').hidden){
   if(!tourRoom.open){tour(recent);origin.ask=true;return}
   if(!session&&open)return
+  if(open)coachStep(null)
   $('#insight').hidden=!open
   $('#hint').setAttribute('aria-pressed',open)
   $('#hint').textContent=open?'收起':'提示'
@@ -1076,7 +1186,27 @@ $('#hint').onclick=()=>explain()
 $('#insight button').onclick=()=>explain(false)
 function perform(){
   if(tourRoom.open)session?.advance()
+  else if(homeBase.dataset.view==='ai')interview()
   else tour(recent)
+}
+function refreshHome(){
+  if(!homeBase.contains(figure))return
+  if(homeBase.dataset.view==='flight')flight.refresh()
+  else character?.cue('companion')
+}
+function setProfileMode(view){
+  const air=view==='flight'
+  if(!air&&homeBase.dataset.view==='flight'){
+    voyage.cancel()
+    flight.end(true)
+  }
+  homeBase.dataset.view=view
+  for(const btn of $$('#profileMode button'))btn.setAttribute('aria-pressed',btn.dataset.mode===view)
+  $('#motorPanel').hidden=!air
+  $('#evidence').hidden=air
+  $('.bioHelp').textContent=air?'拖动旋转 · 点无人机起降':'拖动旋转 · 点 AI 伙伴'
+  flight.wake()
+  refreshHome()
 }
 function mount(){
   if(character)return
@@ -1089,21 +1219,23 @@ function mount(){
 async function mountPortrait(){
   try{
     const {createPortrait}=await import('./portrait.js')
-    character=createPortrait(holder,{reduced:simple,full:requestedMotion==='full',onActivate:()=>explain(),onProp:perform,onAircraft:flight.toggle})
+    character=createPortrait(holder,{reduced:simple,full:requestedMotion==='full',
+      onActivate:()=>tourRoom.open||homeBase.dataset.view==='flight'?explain():interview(),
+      onProp:perform,onAircraft:flight.toggle})
     $('#leftTurn').onclick=()=>{tone('turn',0);character.rotate(-Math.PI/4)}
     $('#rightTurn').onclick=()=>{tone('turn',1);character.rotate(Math.PI/4)}
     $('#reset').onclick=()=>{character.reset();tone('rewind')}
     if(tourRoom.open){character.cue(activeWork.prop);session?.sync()}
-    else flight.refresh()
+    else refreshHome()
   }catch(error){
     console.warn('3D 初始化失败，使用静态渲染。',error)
     holder.classList.remove('preparing')
     holder.innerHTML='<img src="./art/portrait.webp" alt="杨炜晨三维形象正面渲染">'
-    holder.nextElementSibling.hidden=true
+    figure.querySelector('.figureTools').hidden=true
     const retry=document.createElement('button')
     retry.className='retry'
     retry.textContent='静态肖像 · 重试 3D'
-    retry.onclick=()=>{holder.replaceChildren();holder.nextElementSibling.hidden=false;mount()}
+    retry.onclick=()=>{holder.replaceChildren();figure.querySelector('.figureTools').hidden=false;mount()}
     holder.append(retry)
   }
 }
@@ -1121,6 +1253,7 @@ async function pick(n){
   if(lastScene)lastScene.getAnimations().forEach(a=>a.cancel())
   session?.destroy();session=null
   turn=n;const p=activeWork=walk[n]
+  if(!coach.hidden)coachStep('prompt')
   hush();tone(walk.length>1&&n===walk.length-1&&walk.length<=12?'route':'film');touchProject(p)
   character?.cue(p.prop)
   $('#scene').replaceChildren()
@@ -1158,6 +1291,7 @@ async function pick(n){
       if(!$('#insight').hidden)explain(false)
       tone(p,value,progress,meta)
       if(!progress){
+        if(!coach.hidden)coachStep('check')
         animate($('#prompt'),[{translate:'0 4px'},{translate:'0'}],200)
         animate($('.ex-result'),[{opacity:.45,translate:'0 4px'},{opacity:1,translate:'0 0'}],235)
         if(walk.length>1&&walk.length<=12&&turn===walk.length-1&&!completed){
@@ -1210,7 +1344,7 @@ function tour(p=recent,line=sequenceList,viaHistory=false){
   walk=route.slice()
   const focus=document.activeElement
   const anchor=viaHistory?null:modal.open?$('.liveDemo'):
-    scrollY<stage.offsetHeight*.58?$('.hostFace img'):
+    scrollY<coverPage.offsetHeight*.58?$('#inHand'):
     focus?.closest('.tile')?.querySelector('.visual')||(figure.contains(focus)?$('#resume'):focus!==document.body?focus:null)
   origin={y:scrollY,focus,anchor}
   $('#homeBase').style.minHeight=figure.offsetHeight+'px'
@@ -1222,7 +1356,7 @@ function tour(p=recent,line=sequenceList,viaHistory=false){
   openLens(anchor)
   $('#endTour').focus({preventScroll:true})
   document.getElementById('missing-link')?.remove()
-  if(!viaHistory)history.pushState({...history.state,lab:p.slug},'','#play-'+p.slug)
+  if(!viaHistory)history.pushState({...history.state,lab:p.slug,interview:line===engineering},'','#play-'+p.slug)
   visiting=true
   menu();pick(walk.indexOf(p));mount()
 }
@@ -1232,14 +1366,14 @@ function exitLab(){
 }
 function closeRoom(){
   if(!tourRoom.open)return
-  explain(false);hideMixer();clearTimeout(completionTimer)
+  explain(false);coachStep(null);hideMixer();clearTimeout(completionTimer)
   visiting=false;generation++
   session?.destroy();session=null
   hush()
   tourRoom.close()
   $('#scene').replaceChildren()
-  $('#homeBase').append(figure)
-  flight.refresh()
+  homeBase.append(figure)
+  refreshHome()
   $('#homeBase').style.minHeight=''
   origin.focus?.focus({preventScroll:true})
   window.scrollTo({top:origin.y,behavior:'instant'})
@@ -1257,24 +1391,51 @@ function restoreStep(undo){
   clearTimeout(completionTimer);completed=false
   $('#forwardOne').textContent='下一件 →'
   explain(false);hush();session?.reset(undo);tone('rewind')
+  if(!coach.hidden)coachStep('prompt')
 }
 $('#rewind').onclick=()=>restoreStep(false)
 $('#undo').onclick=()=>restoreStep(true)
 $('#toWork').onclick=()=>{nextDetail=activeWork;exitLab()}
 $('#endTour').onclick=exitLab
-tourRoom.oncancel=e=>{e.preventDefault();if(!$('#insight').hidden)explain(false);else exitLab()}
+function leaveLayer(){
+  if(!$('#insight').hidden)explain(false)
+  else if(!coach.hidden)hideCoach.click()
+  else exitLab()
+}
+tourRoom.oncancel=e=>{e.preventDefault();leaveLayer()}
 tourRoom.onclick=e=>{if(e.target===tourRoom)exitLab()}
-$('#tour').onclick=()=>tour(scrollY<stage.offsetHeight*.58?featured[current]:recent)
+const studio=setupStudio({indexOfSlug,simple:()=>simple,tone,icon,openProject,tour})
+$('#tour').onclick=()=>tour($('#ai').getBoundingClientRect().bottom>innerHeight*.35?studio.project():recent)
 $('.hostFace').onclick=()=>tour(featured[current])
 $('#resume').onclick=()=>tour(recent)
+$('#aiIntro').onclick=interview
+for(const link of $$('#evidence a'))link.onclick=e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+  e.preventDefault()
+  openProject(indexOfSlug.get(link.hash.slice(6)).id,link)
+}
 welcome(recent)
 const voyage=initVoyage({flight,crew:()=>character,prepare:mount,simple:()=>simple,tone,finish,hideMixer})
+setProfileMode(homeBase.dataset.view)
+for(const btn of $$('#profileMode button'))btn.onclick=()=>{
+  if(btn.dataset.mode===homeBase.dataset.view)return
+  setProfileMode(btn.dataset.mode)
+  history.replaceState(history.state,'',btn.dataset.mode==='flight'?'#homeBase':'#about')
+  tone('filter')
+}
+window.addEventListener('hashchange',()=>{
+  if(flightLink()||location.hash==='#about'){
+    const view=flightLink()?'flight':'ai'
+    if(homeBase.dataset.view!==view)setProfileMode(view)
+  }
+})
 const observer=new IntersectionObserver(entries=>{
   if(entries.some(e=>e.isIntersecting)){observer.disconnect();mount()}
 },{rootMargin:'480px'})
 observer.observe(holder)
 awards()
 gallery()
+if(location.hash==='#screening')present(recent)
 goToView()
 pref.addEventListener('change',()=>{
   if(['full','reduced'].includes(requestedMotion))return

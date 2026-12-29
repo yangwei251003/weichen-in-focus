@@ -435,13 +435,70 @@ function gear({base:b,trim:t,moving:m,pivot:p}){
   }
 }
 
-const builds={chess,xiangqi,go,book,chip,lens,orb,paper,cat,chart,pen,light,cloud,gear}
+// A small real-time companion based on the ceramic character in the cover.
+// The head, eyes and greeting arm have independent pivots. Its position in
+// portrait.js stays clear of the cheeks as the human turns towards it.
+function companion({base:b,trim:t,moving:m,pivot:head,group}){
+  const white=0xfff9ee,orange=0xff5b24,coal=0x23232a,glass=0x101821
+  b.box(white,0,-.22,0,.37,.30,.30,.108)
+  b.box(coal,0,-.095,0,.19,.072,.16,.025)
+  b.box(orange,0,-.216,.15,.225,.14,.018,.018)
+  t.box(C.ivory,-.069,-.216,.162,.024,.09,.01,.003,turn(0,0,-.34))
+  t.box(C.ivory,-.039,-.216,.162,.024,.09,.01,.003,turn(0,0,.34))
+  t.box(C.ivory,-.054,-.226,.162,.042,.015,.01,.003)
+  t.box(C.ivory,.045,-.216,.162,.025,.089,.01,.004)
+  t.box(coal,0,-.34,.095,.21,.026,.012,.003)
+  for(const s of [-1,1]){
+    b.sphere(coal,s*.096,-.37,0,.064,.053,.064)
+    b.box(white,s*.108,-.404,.008,.135,.11,.157,.047,turn(.05,0,s*.13))
+    t.box(orange,s*.111,-.456,.015,.137,.04,.153,.015,turn(.05,0,s*.13))
+    b.sphere(coal,s*.19,-.163,0,.04)
+  }
+  b.line(white,[[.207,-.156,0],[.24,-.203,.011],[.248,-.27,.04]],.041)
+  b.sphere(orange,.247,-.265,.041,.049,.036,.047)
+  b.sphere(coal,.244,-.309,.06,.047,.054,.05)
+  const hand=new T.Group(),arm=new Kit(hand)
+  group.add(hand)
+  hand.position.set(-.197,-.153,.008)
+  arm.line(white,[[0,0,0],[-.068,-.031,.02],[-.128,-.003,.038]],.043)
+  arm.box(orange,-.132,-.001,.036,.043,.088,.096,.016,turn(0,0,-.36))
+  arm.sphere(coal,-.174,.021,.055,.05,.052,.045)
+  for(let i=0;i<3;i++)arm.line(white,[[-.17,.021,.054],[-.221+i*.011,.023+i*.028,.065],[-.24+i*.021,.03+i*.032,.077]],.014,4)
+  arm.bake()
+  head.position.set(0,-.068,0)
+  m.box(white,0,.207,0,.674,.441,.445,.153)
+  m.box(coal,0,.207,.106,.644,.408,.342,.157)
+  m.box(glass,0,.207,.169,.595,.366,.249,.118)
+  m.line(coal,[[.098,.42,0],[.11,.46,0],[.125,.524,0]],.012)
+  m.sphere(orange,.125,.534,0,.043)
+  const eyes=new T.Group(),lights=new Kit(eyes,0xfefefe,4)
+  head.add(eyes)
+  eyes.position.set(0,.22,.295)
+  for(const s of [-1,1]){
+    m.sphere(orange,s*.336,.205,.012,.053,.131,.121)
+    m.sphere(white,s*.372,.205,.012,.026,.10,.094)
+    m.sphere(coal,s*.392,.205,.012,.015,.069,.066)
+    m.box(orange,s*.178,.164,.294,.05,.013,.009,.006)
+    lights.box(0xffedc2,s*.106,0,0,.049,.113,.015,.017)
+  }
+  m.line(0xfff1c3,[[-.036,.155,.298],[0,.136,.299],[.036,.155,.298]],.011,6)
+  lights.bake().material.emissive.setRGB(.6,.47,.25)
+  return (hover,beat,time)=>{
+    const wave=hover*(.84+.34*sin(time*11.5))
+    hand.rotation.z=-.53-.09*sin(2.4*time)-wave
+    head.rotation.set(-.12+.06*sin(time*2.1),.17+.14*sin(time*.8)-hover*.24,.06+.04*cos(time*1.6)-hover*.18)
+    eyes.scale.y=1-.92*Math.pow(max(0,sin(time*1.35)),185)
+    eyes.position.x=.012*sin(time*1.7)-.01*hover
+  }
+}
+
+const builds={chess,xiangqi,go,book,chip,lens,orb,paper,cat,chart,pen,light,cloud,gear,companion}
 export const miniatureNames=Object.keys(builds)
 
 export function makeMiniature(name){
   const group=new T.Group(),pivot=new T.Group()
   const base=new Kit(group),trim=new Kit(group,0x675c54,51),moving=new Kit(pivot,0x51464b,37)
-  const update=builds[name]({base,trim,moving,pivot})
+  const update=builds[name]({base,trim,moving,pivot,group})
   const fixed=base.bake()
   const accents=trim.bake()
   moving.bake()

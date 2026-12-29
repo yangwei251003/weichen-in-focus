@@ -48,6 +48,7 @@ with sync_playwright() as pw:
    print('restored',v.evaluate(vals))
    if v.evaluate(vals)[0]:p.screenshot(path='drag-fail.png')
    assert not v.evaluate(vals)[0]
+  click('#allAtOnce')
   for index in [1,6,7]:
    sel='.tile[data-id="'+str(index)+'"] .open-card'
    move(sel);last=p.evaluate('scrollY')

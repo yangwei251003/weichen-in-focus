@@ -1,0 +1,119 @@
+@font-face{font-family:Geist;src:url('/fonts/geist.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Mono;src:url('/fonts/geist-mono.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Song;src:url('/fonts/serif.woff2') format('woff2');font-weight:800;font-display:swap}
+:root{--bg:#f9f7f1;--ink:#24211f;--muted:#514d46;--accent:#b3340a;--rule:#d9d3c9;--mono:Mono,monospace;--title:Geist,Song,serif;font:16px/1.75 Geist,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,dd,dl,ul{margin:0}
+a,button{color:inherit;text-decoration:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a:hover{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:3px solid #d65621;outline-offset:4px}
+a,button{touch-action:manipulation}
+nav,main{width:min(960px,89vw);margin-inline:auto}
+nav,header,.degree,footer,.subtitle,h2,.cases>a,.folio,li{display:flex;align-items:center}
+nav{padding:23px 0;border-bottom:1px solid var(--rule);gap:25px;font-size:14px;font-weight:590}
+nav a:first-child{margin-right:auto}
+nav button{border:0;padding:9px 21px;background:var(--ink);border-radius:50px;color:var(--bg)}
+nav button:hover{background:var(--accent)}
+header{padding:51px 0 31px;justify-content:space-between;gap:22px}
+.folio{font-size:14px;gap:10px;font-weight:640}
+.folio i{font:800 31px/1 sans-serif;color:#ee4b1d}
+h1{font:800 clamp(43px,6vw,72px)/1.17 var(--title);letter-spacing:-.04em;margin:17px 0 12px}
+h1 span{font:540 14px/1.55 var(--mono);letter-spacing:.085em;white-space:nowrap}
+.subtitle{gap:.64em;font-weight:610;font-size:clamp(16px,2.4vw,24px)}
+.subtitle strong,h2 a,.cases h3 span,footer a:last-child{color:var(--accent)}
+.subtitle b{font-weight:450;color:#9b8a7d}
+header img{width:132px;aspect-ratio:4/5;object-position:50% 28%;object-fit:cover;border-radius:15px}
+.scan{display:none}
+.degree{padding:16px 0;gap:21px;border-block:1px solid var(--ink);font-size:16px;font-weight:560}
+.degree span:last-child{margin-left:auto}
+.summary{font-size:17px;color:var(--muted);margin-top:22px}
+section{margin-top:39px}
+h2{font:800 29px/1.45 var(--title);gap:14px;border-bottom:1px solid var(--rule);padding-bottom:10px;margin-bottom:19px}
+h2 small{font:500 12px/1.35 var(--mono);color:#857868;letter-spacing:.115em}
+h2 a{margin-left:auto;font:570 14px/1.55 Geist,"Microsoft YaHei",sans-serif}
+.cases{display:grid;grid-template-columns:1fr 1fr;gap:23px 43px}
+.cases>a{align-items:flex-start;gap:12px;border-radius:9px}
+.cases img{width:62px;height:62px;object-fit:contain;transition:transform .21s}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.cases>a:hover img{transform:translateY(-4px) rotate(-6deg)}}
+.cases h3{font-size:18px;letter-spacing:-.01em}
+.cases h3 span{font-size:13px;display:inline-block;font-weight:500;white-space:nowrap;margin-left:4px}
+.cases p,dd p,.skills{font-size:15px;line-height:1.8;color:var(--muted)}
+.cases p{margin-top:4px}
+.experience{display:grid;grid-template-columns:155px 1fr;row-gap:15px}
+dt,time{font:480 14px/1.95 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+ul{list-style:none;padding:0;margin-bottom:16px}
+li{justify-content:space-between;gap:24px;font-size:15px;padding:3px 0}
+li time{flex:none}
+.skills strong{color:var(--ink)}
+footer{justify-content:space-between;gap:13px;margin:35px 0 66px;border-top:2px solid var(--ink);padding-top:18px;font-weight:610;font-size:15px}
+@media screen and (max-width:800px){
+ .degree{flex-wrap:wrap;gap:3px 18px}
+ .degree span:last-child{margin:0}
+ .cases{grid-template-columns:1fr}
+ li{display:block;padding-block:6px}
+ li time{display:block}
+}
+@media screen and (max-width:580px){
+ nav{gap:14px;padding:16px 0;font-size:13px}
+ nav span,h2 small{display:none}
+ nav button{padding:9px 16px}
+ header{padding:29px 0 18px;align-items:flex-start;position:relative;gap:8px}
+ header img{position:absolute;right:0;top:29px;width:76px;border-radius:9px}
+ .folio{font-size:12px;gap:7px}
+ .folio i{font-size:22px}
+ h1{font-size:42px;margin:10px 0 14px}
+ h1 span{display:block;font-size:11px;margin-top:6px}
+ .subtitle{font-size:clamp(13px,4.3vw,18px);gap:.43em}
+ .degree{display:grid;gap:0;font-size:14px;padding:12px 0}
+ .degree strong{font-size:16px}
+ .summary,.cases p,dd p,.skills,li{font-size:14px;line-height:1.85}
+ .summary{margin-top:17px}
+ section{margin-top:26px}
+ h2{font-size:24px;margin-bottom:14px}
+ h2 a{font-size:13px}
+ .cases img{width:44px;height:44px}
+ .cases>a{gap:10px}
+ .cases h3{font-size:16px}
+ .cases h3 span{font-size:12px}
+ .cases{gap:18px}
+ .experience{grid-template-columns:1fr;gap:1px}
+ dd{margin-bottom:10px;font-size:15px}
+ dt,time{font-size:12px}
+ footer{margin:28px 0 43px;flex-wrap:wrap;gap:7px;font-size:13px}
+}
+@page{size:A4;margin:12mm 14mm}
+@media print{
+ :root{background:white;color:#171412;font-size:10pt;line-height:1.56;--muted:#312f2b}
+ main{width:100%}
+ nav,h2 a{display:none}
+ header{padding:0 0 4mm;gap:5mm}
+ header>img{order:2}
+ .scan{display:grid;margin-left:auto;justify-items:center;font-size:8pt;line-height:1.15;color:#26211e}
+ .scan img{width:30.42mm;aspect-ratio:1;border-radius:0;object-fit:contain}
+ .folio{font-size:9pt}
+ .folio i{font-size:15pt}
+ h1{font-size:29pt;margin:2mm 0}
+ h1 span{font-size:9pt}
+ .subtitle{font-size:13pt}
+ header img{width:24mm;border-radius:2mm}
+ .degree{font-size:10pt;padding:2.4mm 0}
+ .summary{font-size:10pt;margin-top:3mm}
+ section{margin-top:5mm}
+ h2{font-size:15pt;margin:0 0 3mm;padding-bottom:1.6mm}
+ h2 small{font-size:8pt}
+ .cases{gap:3.6mm 6mm}
+ .cases>a{gap:2.2mm}
+ .cases img{width:10.8mm;height:10.8mm}
+ .cases h3{font-size:10.5pt}
+ .cases h3 span{font-size:8.5pt}
+ .cases p,dd p,.skills,li{font-size:9.3pt;line-height:1.56}
+ .cases p{margin-top:1mm}
+ .experience{grid-template-columns:34mm 1fr;row-gap:2mm}
+ dt,time{font-size:8.5pt;line-height:1.8}
+ li{padding:.6mm 0;gap:4mm}
+ ul{margin-bottom:3mm}
+ footer{font-size:9pt;margin:4mm 0 0;padding-top:2.7mm}
+ footer a:last-child{font-size:0}
+ footer a:last-child:before{content:"yangwei251003.github.io/weichen-in-focus/ai-v5/#ai-tour";font:500 8.5pt var(--mono)}
+ section,header,footer,li,.cases>a{break-inside:avoid}
+}

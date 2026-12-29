@@ -1,9 +1,7 @@
 /* A pair of flight controls styled like the black keys of the opening work. */
-#flyNav,#homeBase #flyAway{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:640;white-space:nowrap}
-#flyNav{font-size:14px;min-height:40px}
-#flyNav svg,#flyAway svg{width:23px;height:23px;color:#c34415;transition:transform .27s}
-#flyNav:hover svg,#flyAway:hover svg{transform:translateY(-2px) rotate(-14deg)}
-#flyNav[aria-expanded=true] svg{color:var(--accent);transform:rotate(45deg)}
+#homeBase #flyAway{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:640;white-space:nowrap}
+#flyAway svg{width:23px;height:23px;color:#c34415;transition:transform .27s}
+#flyAway:hover svg{transform:translateY(-2px) rotate(-14deg)}
 #homeBase #flyAway{background:#28231f;color:#fff8eb;border-radius:40px;padding:0 18px;height:40px;font-size:14px}
 #homeBase #flyAway svg{color:#ff925c;width:20px;height:20px}
 #homeBase .guideText>span,#dock #flyAway{display:none}
@@ -60,14 +58,12 @@
 @media(hover:hover){
   .flyControls button:hover{background:#fff2}#flyHome:hover{background:#ffab74}
 }
-@media(max-width:1240px){#flyNav span{display:none}#flyNav{min-width:32px}}
 @media(min-width:961px) and (max-width:1050px){.extras{gap:8px}#tour{font-size:0;gap:0}}
 @media(max-width:750px),(pointer:coarse){
   #pilotHint span:first-child{display:none}#pilotHint span:last-child{display:block}
   #stick{width:104px;height:104px}
 }
 @media(max-width:750px){
-  #flyNav svg{height:21px;width:21px}
   #homeBase .guideText{padding:6px 4% 8px;gap:28px}
   #homeBase #flyAway{height:35px;font-size:13px;padding:0 14px}
   #homeBase #resume{font-size:13px}
@@ -105,7 +101,7 @@
   #flyHome{padding:0 12px}
   #skyTitle{font-size:13px}
 }
-html.simple #pilotHint,html.simple #flyNav svg,html.simple #flyAway svg{transition:none}
+html.simple #pilotHint,html.simple #flyAway svg{transition:none}
 #skyFinder{
   --line:linear-gradient(#ed622d,#ed622d);
   position:absolute;

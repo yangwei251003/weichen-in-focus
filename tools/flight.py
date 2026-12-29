@@ -34,7 +34,7 @@ with sync_playwright() as pw:
         p.on('pageerror',lambda e:errors.append(str(e)))
         p.on('console',lambda m:errors.append(m.text[:210]) if m.type=='error' else None)
         p.add_init_script('('+instrument+')()')
-        p.goto(base+'?motion=full&edition=4.4#about',wait_until='domcontentloaded',timeout=60000)
+        p.goto(base+'?motion=full#homeBase',wait_until='domcontentloaded',timeout=60000)
         p.wait_for_selector('#homeBase #portrait canvas')
         p.evaluate('document.fonts.ready')
         p.wait_for_timeout(500)

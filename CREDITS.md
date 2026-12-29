@@ -1,6 +1,8 @@
 # 作品来源与许可
 
-另有 15 项见[延伸展区与原始许可](EXTRA-CREDITS.md)，补充 75 项见[作品与原图出处](CATALOG-CREDITS.md)。
+第五版的 AI 伙伴、芯片、六件微缩道具和互动电路图为本站原创。建模脚本见 [studio_art.py](tools/studio_art.py)，三维伙伴见 [portrait-props.js](portrait-props.js)。分享图由首页构图直接渲染。二维码由 Segno 编码本站网址。新简历与案例据个人原始简历、公开项目文档及演示整理，示例指令为本次编写。
+
+另有 15 项见[延伸展区与原始许可](EXTRA-CREDITS.md)，补充 75 项见[作品与原图出处](CATALOG-CREDITS.md)，后续 11 项见[新增收录](ADDITIONS.md)。
 
 本站展示杨炜晨在 GitHub 账号 [yangwei251003](https://github.com/yangwei251003) 发布的作品。项目截图、模型和演示内容的来源如下。各项目的第三方软件及资料仍按各自许可使用，本站源码许可不改变它们的归属。
 

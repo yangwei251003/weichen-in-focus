@@ -39,7 +39,7 @@ with sync_playwright() as pw:
             this.addEventListener('ended',()=>blades.delete(this))
             return start.apply(this,args)
           }""")
-        p.goto(base+'?motion=full&edition=4.5#about',wait_until='domcontentloaded')
+        p.goto(base+'?motion=full#homeBase',wait_until='domcontentloaded')
         p.wait_for_selector('#homeBase canvas')
         p.evaluate('document.fonts.ready')
         press('#audio')
@@ -113,7 +113,7 @@ with sync_playwright() as pw:
         condition("!blades.size")
         assert p.locator('#portrait canvas').bounding_box()['y']>0
         print(width,'movement, detail, return passed',flush=True)
-        press('#flyNav')
+        press('#flyAway')
         state('launch')
         press('#flyAuto')
         state('free')

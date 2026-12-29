@@ -9,7 +9,7 @@ export function connectFlight({character,simple,tone}){
   const frame={time:0,lift:0,power:0,dir:1,step:0,wake:0,impulse:0,attention:0,angle:0,moving:false}
   let drive,command,raf=0,last=0,velocity=0,climb=0,airborne=false
   const toggle=()=>{if(!frame.trip)drive.toggle()}
-  const refresh=()=>{if(home.contains(status))character()?.setFlight(frame)}
+  const refresh=()=>{if(home.dataset.view==='flight'&&home.contains(status))character()?.setFlight(frame)}
   button.onclick=toggle
   throttle.oninput=()=>drive.setRate(+throttle.value)
   throttle.onchange=()=>tone('tick',(+throttle.value-.5)/1.5)
@@ -23,7 +23,7 @@ export function connectFlight({character,simple,tone}){
       status.classList.toggle('live',stage!=='待机')
     }
   }
-  const active=()=>!document.hidden&&(frame.trip?!frame.trip.suspended:command.visible)
+  const active=()=>!document.hidden&&(frame.trip?!frame.trip.suspended:home.dataset.view==='flight'&&command.visible)
   function schedule(){
     if(!raf&&active())raf=requestAnimationFrame(tick)
   }

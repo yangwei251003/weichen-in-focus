@@ -2,13 +2,13 @@
 // schema: scene | actions | first line | second line | outcomes
 const exhibits = {
   'foldwalk-360': "parallax|西堤 长廊 水岸",
-  'benchlab-studio': "divider|空载 2kΩ 1kΩ",
+  'benchlab-studio': "divider|空载 2kΩ 1kΩ 500Ω",
   'jingwei-sea': "seabird|衔石 乘风 投石",
   'relaydesk': "devices|待配对 已授权 已撤销|||手机尚未取得项目访问权。/授权后，可以在手机上查看项目。/主机撤销授权，手机与项目断开。",
   'foldlab-carton': "carton|展平 立边 合盖",
   'jelly-tide': "island|营地 修船 登山|||先在营地备好食物和淡水。/沿海岸找到修船点，驶出海门。/沿山路攀上雪峰，点亮高地信标。",
   'xuanjia-local': "pricing|5颗 9颗 10颗",
-  'chip-comics-51': "byte|0x0F 0x55 0xAA",
+  'chip-comics-51': "byte|0x00 0x81 0xFF 0x0F 0x55 0xAA",
   'aerostrike-v2': "formation|左右防守 前后进攻 轮转补位|||左右分区，防守两条直线。/搭档压到网前，你在后场等高球。/搭档退向右后场，你向左前方补位。",
   'aerostrike-badminton': "shuttle|高远球 吊球 扣杀|||高远球越过头顶，把对手压向后场。/网前轻吊，迫使对手向前移动。/从高点下压，缩短对方反应时间。",
   'relay-order-desk': "handoff|选购 核验 售后|选定套餐 比对订单 处理工单|买家 商家 商家|示例买家选定套餐，等待确认。/商家核对示例订单的状态。/售后工单与原订单关联，不必重复填写。",
@@ -220,7 +220,7 @@ function render(s) {
   }
   case 'divider':{
     // 5 V input, two equal 1 kΩ resistors, load parallel to R2.
-    const volts=5/(2+[0,.5,1][i])
+    const volts=5/(2+[0,.5,1,2][i])
     const resistor=(x,y,t)=>box(x-6,y,12,28,W,1,I)+txt(x+13,y+18,t,11,I,'start')
     d=line(69,14,69,133)+line(69,72,194,72)+line(69,133,194,133)+line(194,72,194,85)+line(194,119,194,133)
     d+=dot(69,14,4,O)+txt(39,18,'5 V')+resistor(69,29,'1kΩ')+resistor(69,88,'1kΩ')+dot(69,72,4,O)

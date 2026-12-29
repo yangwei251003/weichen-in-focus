@@ -21,7 +21,7 @@ with sync_playwright() as pw:
  for w,h in [(320,640),(360,740),(375,812),(393,852),(430,932),(768,1024),(1024,768),(1280,720),(1536,864),(1920,1080)]:
   p.set_viewport_size({'width':w,'height':h})
   p.evaluate('document.fonts.ready')
-  a=p.evaluate('''()=>{let r=sel=>document.querySelector(sel).getBoundingClientRect();return [document.body.scrollWidth-innerWidth,r('nav').left-r('.brand').right,r('.extras').left-r('nav').right,innerWidth>750?r('.thumbnails').left-r('.controls').right:r('.thumbnails').top-r('.controls').bottom,r('.bottom').top-r('.pitch .actions').bottom]}''')
+  a=p.evaluate('''()=>{let r=sel=>document.querySelector(sel).getBoundingClientRect();return [document.body.scrollWidth-innerWidth,r('nav').left-r('.brand').right,r('.extras').left-r('nav').right,r('.bar').width,r('#partner').width,r('.stripTitle').top-r('.frontActions').bottom]}''')
   print(w,a,flush=True)
   assert a[0]<=0 and min(a[1:])>=0
  verify('?motion=auto',False)

@@ -11,7 +11,7 @@ with sync_playwright() as pw:
   p.set_default_timeout(12000)
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
-  p.goto(url+'?motion='+mode+'&edition=4.4#about',wait_until='domcontentloaded',timeout=55000)
+  p.goto(url+'?motion='+mode+'#homeBase',wait_until='domcontentloaded',timeout=55000)
   p.wait_for_selector('#lesson')
   p.locator('#driveLab').scroll_into_view_if_needed()
   p.wait_for_timeout(310)

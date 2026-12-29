@@ -7,17 +7,17 @@ const ease=t=>t*t*(3-2*t)
 const smooth=(a,b,k,dt)=>mix(a,b,1-Math.exp(-k*dt))
 const {PI,sin,cos,abs,hypot}=Math
 const text=(el,t)=>{if(el.textContent!==t)el.textContent=t}
-const route=['荣誉展架','作品图册','首页放映台']
+const route=['荣誉展架','作品集','AI 实践']
 const steering=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyA','KeyD']
 
 export function initVoyage({flight,crew,prepare,simple,tone,finish,hideMixer}){
   const sky=$('#sky'),body=$('#airFrame'),shadow=$('#airShadow'),lens=$('#airLens')
   const home=$('#homeBase'),hand=$('#portrait'),status=$('#flightStatus')
-  const away=$('#flyAway'),nav=$('#flyNav'),stick=$('#stick'),knob=stick.querySelector('i')
+  const away=$('#flyAway'),stick=$('#stick'),knob=stick.querySelector('i')
   const title=$('#skyTitle'),read=$('#pilotMode'),mark=$('#pilotMark'),hint=$('#pilotHint')
   const auto=$('#flyAuto'),cam=$('#flyCam'),back=$('#flyHome'),exit=$('#flyExit')
   const finder=$('#skyFinder'),meter=$('#skyMeter i'),trail=pen($('#wakeTrail'))
-  const locked=[hand,$('#driveLab'),$('#flightStrip'),$('.figureTools')]
+  const locked=[hand,$('#driveLab'),$('#flightStrip'),$('.figureTools'),$('#profileMode')]
   const pressed=new Set()
   const dial={x:0,y:0,id:null},pose={x:0,y:0,yaw:0,pitch:0,roll:0,span:0,mix:0}
   const plan={advance,feed:$('#crewFeed'),cheer:0,skyY:0,mix:0,speed:0,pan:0,near:0,doppler:0,duck:0,lookX:0,lookY:0,suspended:false}
@@ -138,9 +138,7 @@ export function initVoyage({flight,crew,prepare,simple,tone,finish,hideMixer}){
     const token=++generation
     source=button
     sky.hidden=false
-    nav.title='飞回手中'
-    nav.setAttribute('aria-label',nav.title)
-    for(const el of [away,nav])el.setAttribute('aria-expanded','true')
+    away.setAttribute('aria-expanded','true')
     for(const el of locked)el.inert=true
     width=0;measure()
     ready=false;station=-1;elapsed=depth=coast=0
@@ -191,12 +189,10 @@ export function initVoyage({flight,crew,prepare,simple,tone,finish,hideMixer}){
       air=null
     }
     sky.hidden=true
-    nav.title='无人机飞行导览'
-    nav.setAttribute('aria-label',nav.title)
     body.style.visibility='hidden'
     trail.clear()
     for(const el of locked)el.inert=false
-    for(const el of [away,nav])el.setAttribute('aria-expanded','false')
+    away.setAttribute('aria-expanded','false')
     mode=''
     if(ready)flight.end(hard)
     else{text(status,'待机');status.classList.remove('live')}
@@ -229,7 +225,7 @@ export function initVoyage({flight,crew,prepare,simple,tone,finish,hideMixer}){
   // Compute the title from the currently rendered card, respecting filters,
   // pagination and list view. Use the site's existing detail/award handlers.
   function inspect(){
-    let label='',location='03 / 关于我'
+    let label='',location='04 / 关于我'
     link=null
     if(returning())label='返回掌心'
     else if(mode==='launch')label='掌上起飞'
@@ -240,7 +236,7 @@ export function initVoyage({flight,crew,prepare,simple,tone,finish,hideMixer}){
       if(above('#about')){
         label='杨炜晨 · 掌上试飞'
       }else if(above('.honorWrap')){
-        location='02 / 荣誉'
+        location='03 / 荣誉'
         const near=nearest('.awards:not([hidden]) .award',center)
         const rack=$('.rack [aria-current=true]')
         if(near){
@@ -252,14 +248,18 @@ export function initVoyage({flight,crew,prepare,simple,tone,finish,hideMixer}){
         }
         label||='荣誉展架'
       }else if(above('#works')){
-        location='01 / 作品'
+        location='02 / 作品'
         const tile=nearest('.tile',center)
         link=tile?.querySelector('.open-card')
         label=tile?.querySelector('.meta b').textContent||'作品图册'
-      }else{
-        location='00 / 首页'
+      }else if(!$('#screening').hidden&&above('#screening')){
+        location='02 / 放映台'
         label=$('#heroTitle').textContent
         link=$('#details')
+      }else{
+        location='01 / AI 实践'
+        link=$('#caseDetail')
+        label=link?.dataset.title||'AI 应用案例'
       }
     }
     text(mark,mode==='leg'?'0'+(2-station)+' / 航线':returning()?'W–01':location)
@@ -516,6 +516,7 @@ export function initVoyage({flight,crew,prepare,simple,tone,finish,hideMixer}){
       if(!busy()||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
       e.preventDefault()
       if(!ready||returning())return
+      if(a.hash==='#ai'){stop(true);$('#ai').scrollIntoView({behavior:'instant'});return}
       leg(['#honors','#works','#top','#about'].indexOf(a.hash))
     })
   }
@@ -524,7 +525,7 @@ export function initVoyage({flight,crew,prepare,simple,tone,finish,hideMixer}){
     enterFree()
     link.click()
   }
-  for(const launch of [away,nav])launch.onclick=()=>start(launch)
+  away.onclick=()=>start(away)
   auto.onclick=()=>{togglePilot();stick.focus({preventScroll:true})}
   cam.onclick=()=>{camera();stick.focus({preventScroll:true})}
   back.onclick=returnHome
