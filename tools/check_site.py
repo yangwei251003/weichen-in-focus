@@ -57,8 +57,8 @@ for w,h,m in [(1265,786,False),(390,844,True)]:
  click('.award')
  p.wait_for_selector('.zoomview img')
  certs=check('checkRecords')
- assert results['titles']==results['prompts']==results['checks']==109
- assert scenes['tours']==scenes['notes']==109
+ assert results['titles']==results['prompts']==results['checks']==107
+ assert scenes['tours']==scenes['notes']==107
  assert certs['photos']==40 and certs['written']==8
  click('#modal .close')
  p.wait_for_selector('#modal',state='hidden')

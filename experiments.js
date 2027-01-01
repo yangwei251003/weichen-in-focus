@@ -99,14 +99,12 @@ const exhibits = {
   'shukan-city-explorer': "bars|总量 人均|甲城 乙城|180 120|总量相同单位下，甲城领先。/示例人口分别为六份和三份，乙城人均更高。",
   'stm32-ai-mentor': "chip|输入 输出 计时|按键 灯珠 定时器|状态 亮灭 节拍|按下时检查引脚电平变化。/观察输出切换时的灯珠。/比较相邻两次闪烁的时间。",
   'stm32-learning-workbench': "document|串口 引脚 定时|串口笔记 引脚笔记 定时笔记|第03页 第08页 第12页|两端的速率设置应一致。/输入和输出的方向不同。/一个周期由若干计数拍组成。",
-  'twilight-gilded-portfolio': "gold|晨光 暮色",
   'visual-expression-atlas': "lens|推镜 变焦",
   'wechat-official-article-designer': "layout|宽栏 窄栏|||手机宽栏容纳更多文字。/减少每行字数，段落向下延伸。",
   'weichen-career-lab': "verify|96 112 先核对",
   'wenya-starmap': "stars|单词 短语 句子",
   'xinghai-hub': "select|阅读 练习 复盘|阅读 练习 复盘|✓ ✓ ✓|",
   'xinjian-manyou': "school|正门 侧门 看路牌",
-  'yuemumu-rewards-platform': "score|签到 志愿 展示",
   'zhishang-youshu': "paper|折边剪 外沿剪",
   'zhiwei-ai-learning': "handoff|提问 举例 追问|学生 导师 同伴|为什么 看例子 再问问|学生交出一道问题。/导师举一个可以观察的例子。/同伴追问，换个条件还成立吗？",
   'zhiyin-lianchuang-web': "handoff|接件 排版 交付|画册 画册 画册|核页数 核边距 核成品|确认画册总页数。/对照安全区检查裁切。/对照样张复核装订顺序。",
@@ -596,18 +594,12 @@ function render(s) {
   case 'loop':
     d=path('M160 25L61 113H255Z',O,2,'none',dash)+times(3,j=>pill([160,61,255][j],[32,110,110][j],a[j],i===j?I:B))+mark(160,78,10)
     r=['温度升高，温差扩大。','温差扩大，散热加快。','散热加快，减缓升温。'][i];break
-  case 'gold':
-    d=box(14,12,292,131,I,9)+times(49,j=>group(line(160,33,160,69,'hsl(38 75% '+(42+39*Math.cos(j*.128-6*v))+'%)',5.5),spin(j*360/49,160,77)))+dot(160,77,15,M)
-    r='移动光源，金属纹路依次接住高光。';break
   case 'verify':
     d=times(2,j=>dot(91+j*135,73,49,n===j?I:W,n===j||n===2?O:T,3)+txt(91+j*135,83,a[j],31,n===j?W:I))+txt(159,80,'≠',24,R)
     r=n<0?'同一门课，两份资料。客户问起学时，你怎么回答？':n===2?'2 条记录，1 组冲突，能直接承诺的有 0 条。先核对课纲版本。':'如果答 '+a[n]+' 学时，另一份却写着 '+a[1-n]+'。再查查两份资料的版本。';break
   case 'stars':
     d=box(10,9,300,136,I,8)+times(23,j=>dot(20+17*j%285,20+27*j%113,1.1,T))+path('M55 94L157 38 260 90',G,1.2,'none',dash)+columns((j,x,on)=>mark(x,j===1?38:90,on?19:9,on?O:W)+txt(x,j===1?75:125,a[j],12,W))
     r=['试着读出 star。','把词连成 a bright star。','说一句完整的话：I see a bright star.'][i];break
-  case 'score':
-    d=txt(117,83,count,38)+txt(200,83,'积分',15,G)+times(14,j=>box(20+20*j,111,15,8,j<count%15?O:T,1))
-    r='示例积分 · '+(count?label+' +'+[1,2,3][i]:'点一次实践卡增加积分。');break
   case 'paper':{
     // One half-cut reflects around the crease. Outer cuts cannot form a central hole.
     const edge=i||0
@@ -626,7 +618,7 @@ function render(s) {
 }
 
 
-const sliders = new Set('carton parallax seabird align dial snow poly graph pv wave timeline receipt compare gold grid beacon courtyard milestone'.split(' '))
+const sliders = new Set('carton parallax seabird align dial snow poly graph pv wave timeline receipt compare grid beacon courtyard milestone'.split(' '))
 const checklists = new Set(['bits','select','fill','memory'])
 const alternative = new Set(['go','chess','xiangqi','paper','cake','verify'])
 const presser = new Set(['gate','key'])
@@ -730,7 +722,7 @@ export function mountExperiment(el,p,onChange=()=>{}) {
     }
     buttons.forEach((button,j)=>{
       let picked=checklists.has(k)?s.flags[j]:press?s.held:s.n===j
-      if(!['counter','count','score','sort'].includes(k))button.setAttribute('aria-pressed',String(picked))
+      if(!['counter','count','sort'].includes(k))button.setAttribute('aria-pressed',String(picked))
     })
     if(notify&&!progress&&signature(s)!==signature(committed)){
       trail.push(committed)
@@ -764,7 +756,6 @@ export function mountExperiment(el,p,onChange=()=>{}) {
       s.v=(s.count%10)/9
     }
     if(k==='chaser'){s.count=(s.count+[1,2,4][j])%8;s.v=s.count/7}
-    if(k==='score'){s.count+=[1,2,3][j];s.v=s.count%15/14}
     paint()
   }
   function release(){

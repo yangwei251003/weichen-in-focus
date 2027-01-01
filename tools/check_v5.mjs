@@ -129,21 +129,21 @@ export async function checkArchive({images=false}={}){
     methods[label]=tiles.length
     assert(tiles.length>0&&tiles.every(t=>t.querySelector('.useAI').textContent.includes(label)),label)
   }
-  assert(Object.values(methods).reduce((a,b)=>a+b,0)===109,'AI methods coverage')
+  assert(Object.values(methods).reduce((a,b)=>a+b,0)===107,'AI methods coverage')
   choose('model')
   query('分压')
   assert(!!$('.tile [data-pin="benchlab-studio"]'),'combined filters')
   query('no-such-xyz123')
   assert(!$('#empty').hidden,'empty state')
   $('#empty button').click()
-  assert($('#method').value===''&&$('#count').textContent==='109','reset method')
+  assert($('#method').value===''&&$('#count').textContent==='107','reset method')
   for(const button of all('#workFilters button').slice(1)){
     button.click()
     assert(all('.tile').length===Number(button.querySelector('small').textContent),'subject '+button.textContent)
   }
   $('#workFilters button').click()
   const list=all('.tile')
-  assert(list.length===109,'archive count')
+  assert(list.length===107,'archive count')
   assert(list[0].querySelector('b').textContent==='电气实训台','ranking')
   assert(!list.slice(0,12).some(t=>t.querySelector('b').textContent.includes('动效观察室')),'keyboard prominence')
   for(const im of all('.tile .visual img,.rack img,#cover img,#about img'))srcs.add(im.src)
@@ -166,7 +166,7 @@ export async function checkArchive({images=false}={}){
     }
     if(i%10===9)await tick()
   }
-  for(const [name,items] of Object.entries({titles,prompts,checks}))assert(items.size===109,name)
+  for(const [name,items] of Object.entries({titles,prompts,checks}))assert(items.size===107,name)
   const queue=[...srcs].filter(s=>s&&!s.startsWith('data:'))
   if(images)for(let i=0;i<queue.length;i+=6)await Promise.all(queue.slice(i,i+6).map(async src=>{
     const img=new Image()
