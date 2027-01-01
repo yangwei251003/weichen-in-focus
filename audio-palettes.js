@@ -39,7 +39,6 @@ const byWork = {
   'client-intelligence-platform':'digest', 'stm32-learning-workbench':'tab',
   'zhiying-vite-prototype':'label', 'lingualens':'cue',
   'personal-brand-website':'ruler', 'gridwatch':'circuit',
-  'twilight-gilded-portfolio':'brassKnob','yuemumu-rewards-platform':'credit',
   'real-world-learning-mentor':'prompt','on-demand-tools':'switchLock',
 
 
@@ -74,7 +73,6 @@ const actions={
   switchLock:[380,.247,.03,.66],nib:[634,.114,.046,.75,.068],
   divider:[359,.148,.058,1.18,.092], aperture:[680,.161,.019,.79,.019],
   gauge:[527,.162,.043,1.48], counter:[606,.215,.026,1.25],
-  brassKnob:[485,.191,.034,1.68,.023], credit:[481,.21,.05,1.5],
   slot:[358,.25,.021,1.71,.082], bind:[270,.35,.061,1.77,.036], pin:[570,.23,.028,1.6],
   measure:[471,.21,.031,1.81], count:[410,.29,.042,1.42], knock:[378,.3,.052,.8],
   locate:[588,.19,.051,1.51], type:[374,.31,.046,1.63], flip:[502,.26,.037,.65,.04],

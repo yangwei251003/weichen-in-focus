@@ -34,7 +34,7 @@ for w,h,m in [(1265,786,False),(390,844,True)]:
  click('#latest')
  assert 'batch=' not in p.url and not p.locator('#searchbox').input_value()
  click('#allAtOnce')
- p.wait_for_function("document.querySelectorAll('.tile').length==109")
+ p.wait_for_function("document.querySelectorAll('.tile').length==107")
  results=p.evaluate("""async()=>{
  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], issues=[]
  async function check(urls){
@@ -107,8 +107,8 @@ for w,h,m in [(1265,786,False),(390,844,True)]:
  }return {count:visited.size,text,failed}}""")
  print('awards',certs,err[:5],flush=True)
  Path('coverage-'+str(w)+'.json').write_text(json.dumps([results,scenes,certs,err],ensure_ascii=False),encoding='utf8')
- assert results['items']==109 and not results['issues'],results
- assert scenes['count']==109 and not scenes['issues'],scenes['issues']
+ assert results['items']==107 and not results['issues'],results
+ assert scenes['count']==107 and not scenes['issues'],scenes['issues']
  assert certs['count']==40 and certs['text']==8 and not certs['failed'] and not err,[certs,err]
  p.close()
 b.close()
